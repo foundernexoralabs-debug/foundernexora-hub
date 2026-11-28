@@ -37,6 +37,7 @@ export const navItems: NavItem[] = [
   { label: 'Projects', href: '/projects', group: 'primary', order: 4 },
   { label: 'Zero to Proof', href: '/zero-to-proof', group: 'primary', order: 5 },
   { label: 'About', href: '/company', group: 'primary', menu: 'Company', order: 6 },
+  { label: 'Partners', href: '/partners', group: 'primary', menu: 'Company', order: 6.5 },
   { label: 'Contact', href: '/contact', group: 'primary', menu: 'Company', order: 7 },
   { label: 'Open Renor', href: RENOR_APP_URL, group: 'secondary', order: 0 },
   // Footer columns: every part of the company, on every page.
@@ -84,6 +85,7 @@ export const navItems: NavItem[] = [
   { label: 'About', href: '/company', group: 'footer', menu: 'Company', order: 6 },
   { label: 'Projects', href: '/projects', group: 'footer', menu: 'Company', order: 7 },
   { label: 'Zero to Proof', href: '/zero-to-proof', group: 'footer', menu: 'Company', order: 8 },
+  { label: 'Partners', href: '/partners', group: 'footer', menu: 'Company', order: 8.5 },
   { label: 'Contact', href: '/contact', group: 'footer', menu: 'Company', order: 9 },
   { label: 'Privacy', href: '/privacy', group: 'footer', menu: 'Legal', order: 10 },
   { label: 'Terms', href: '/terms', group: 'footer', menu: 'Legal', order: 11 },

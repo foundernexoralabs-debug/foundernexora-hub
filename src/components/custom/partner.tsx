@@ -5,8 +5,11 @@
 // placeholder. What Renor is comes from the site's approved copy (src/lib/business/partners.ts).
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUpRight,
+  Building2,
   CalendarDays,
+  Globe,
   HeartHandshake,
   Instagram,
   MapPin,
@@ -20,12 +23,15 @@ import { FounderOrb } from '@/components/custom/founder-orb';
 import { FEATURE_ICONS, FeatureStatusBadge } from '@/components/custom/launch';
 import { Button } from '@/components/ui/button';
 import {
+  displayUrl,
   formatPartnerDate,
   isDraft,
   missingFields,
   PARTNER_MESSAGE,
+  PARTNERS_BASE_PATH,
   type PartnerProfile,
   type PartnerView,
+  partnerSentence,
   partnerView,
   RENOR_APP,
   RENOR_INTRO,
@@ -118,8 +124,18 @@ export function PartnerDraftBanner({ partner }: { partner: PartnerProfile }) {
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 
-export function PartnerHero({ view }: { view: PartnerView }) {
-  const name = view.athlete?.name;
+export function PartnerHero({
+  view,
+  sentence,
+  fallbackLabel = 'Renor partnerships',
+}: {
+  view: PartnerView;
+  /** One sentence introducing the partnership (partnerSentence). */
+  sentence: string;
+  /** The pill's text while there is no public name. */
+  fallbackLabel?: string;
+}) {
+  const name = view.profile?.name;
   return (
     <section className="relative isolate overflow-hidden border-b border-border px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24">
       <HeroGrid />
@@ -131,16 +147,13 @@ export function PartnerHero({ view }: { view: PartnerView }) {
         <FounderOrb state="active" className="size-20 sm:size-24" />
         <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold tracking-[0.08em] uppercase shadow-xs">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-orb-2" />
-          {name ? `Renor × ${name}` : 'Renor partnerships'}
+          {name ? `Renor × ${name}` : fallbackLabel}
         </p>
         <h1 className="mt-6 font-display type-title text-balance">
           {PARTNER_MESSAGE.lead} <span className="text-link">{PARTNER_MESSAGE.highlight}</span>
         </h1>
         <p className="mt-6 max-w-2xl type-lead text-pretty text-muted-foreground">
-          {name
-            ? `${name} is Renor’s first athlete partner.`
-            : 'Renor’s first athlete partnership.'}{' '}
-          {RENOR_SUMMARY}
+          {sentence} {RENOR_SUMMARY}
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <ExploreRenorButton />
@@ -218,16 +231,16 @@ export function AboutRenor() {
 
 /* ── The partner ──────────────────────────────────────────────────────── */
 
-function FightDetails({ fight }: { fight: NonNullable<PartnerView['fight']> }) {
+function EventDetails({ event }: { event: NonNullable<PartnerView['event']> }) {
   const rows = [
-    { icon: CalendarDays, term: 'Date', detail: fight.date ? formatPartnerDate(fight.date) : null },
-    { icon: Ticket, term: 'Event', detail: fight.event },
-    { icon: MapPin, term: 'Venue', detail: fight.venue },
+    { icon: CalendarDays, term: 'Date', detail: event.date ? formatPartnerDate(event.date) : null },
+    { icon: Ticket, term: 'Event', detail: event.name },
+    { icon: MapPin, term: 'Venue', detail: event.venue },
   ].filter((row) => row.detail);
   return (
-    <div data-testid="partner-fight" className="mt-10 rounded-2xl border border-border bg-card">
+    <div data-testid="partner-event" className="mt-10 rounded-2xl border border-border bg-card">
       <h3 className="border-b border-border px-5 py-4 font-display text-lg font-semibold tracking-tight sm:px-6">
-        Fight details
+        {event.heading}
       </h3>
       {rows.length ? (
         <dl className="divide-y divide-border">
@@ -240,9 +253,9 @@ function FightDetails({ fight }: { fight: NonNullable<PartnerView['fight']> }) {
           ))}
         </dl>
       ) : null}
-      {fight.officialUrl ? (
+      {event.officialUrl ? (
         <div className="border-t border-border px-5 py-3 sm:px-6">
-          <NewTab href={fight.officialUrl} className={TEXT_LINK}>
+          <NewTab href={event.officialUrl} className={TEXT_LINK}>
             Official event page <ArrowUpRight aria-hidden="true" className="size-4" />
           </NewTab>
         </div>
@@ -251,15 +264,43 @@ function FightDetails({ fight }: { fight: NonNullable<PartnerView['fight']> }) {
   );
 }
 
+/** The partner's named projects: what they have made or are building, each with its own link. */
+function ProjectList({ projects }: { projects: PartnerView['projects'] }) {
+  if (!projects.length) return null;
+  return (
+    <div data-testid="partner-projects" className="mt-10">
+      <h3 className="font-display text-lg font-semibold tracking-tight">Projects</h3>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {projects.map((project) => (
+          <li key={project.name} className="rounded-2xl border border-border bg-card p-5">
+            <p className="font-semibold">{project.name}</p>
+            {project.description ? (
+              <p className="mt-1.5 type-meta text-pretty text-muted-foreground">
+                {project.description}
+              </p>
+            ) : null}
+            {project.url ? (
+              <NewTab href={project.url} className={`${TEXT_LINK} mt-1 break-all`}>
+                {displayUrl(project.url)}
+                <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+              </NewTab>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function PartnerSection({ view }: { view: PartnerView }) {
-  const athlete = view.athlete;
-  if (!athlete) return null;
-  const photo = athlete.photo;
+  const profile = view.profile;
+  if (!profile) return null;
+  const photo = profile.photo;
   return (
     <section
       id="partnership"
       aria-labelledby="partnership-title"
-      data-testid="partner-athlete"
+      data-testid="partner-profile"
       className={SECTION}
     >
       <div
@@ -284,39 +325,57 @@ export function PartnerSection({ view }: { view: PartnerView }) {
         <div>
           <Eyebrow>The partnership</Eyebrow>
           <h2 id="partnership-title" className="mt-4 font-display type-heading text-balance">
-            Meet {athlete.name}
+            Meet {profile.name}
           </h2>
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 type-meta text-muted-foreground">
             <span className="rounded-full border border-border bg-card px-3 py-1 font-semibold text-foreground">
-              {athlete.sport}
+              {profile.chip}
             </span>
-            Renor’s first athlete partner
+            {profile.line}
           </p>
+          {profile.organisation ? (
+            <p
+              data-testid="partner-organisation"
+              className="mt-3 flex items-center gap-2 type-meta text-muted-foreground"
+            >
+              <Building2 aria-hidden="true" className="size-4 shrink-0" />
+              {profile.organisation}
+            </p>
+          ) : null}
           {view.partnershipSummary ? (
             <p data-testid="partner-summary" className="mt-6 type-lead text-pretty">
               {view.partnershipSummary}
             </p>
           ) : null}
-          {athlete.intro ? (
+          {profile.intro ? (
             <figure data-testid="partner-intro" className="mt-8 border-l-2 border-orb-2 pl-5">
-              <blockquote className="type-lead text-pretty">{athlete.intro}</blockquote>
+              <blockquote className="type-lead text-pretty">{profile.intro}</blockquote>
               <figcaption className="mt-3 type-meta text-muted-foreground">
-                {athlete.name}, in their own words
+                {profile.name}, in their own words
               </figcaption>
             </figure>
           ) : null}
-          {athlete.instagram ? (
-            <p className="mt-6">
-              <NewTab href={athlete.instagram.url} className={TEXT_LINK}>
-                <Instagram aria-hidden="true" className="size-4" />@{athlete.instagram.handle} on
-                Instagram
-              </NewTab>
+          {profile.website || profile.instagram ? (
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+              {profile.website ? (
+                <NewTab href={profile.website.url} className={`${TEXT_LINK} break-all`}>
+                  <Globe aria-hidden="true" className="size-4 shrink-0" />
+                  {profile.website.display}
+                </NewTab>
+              ) : null}
+              {profile.instagram ? (
+                <NewTab href={profile.instagram.url} className={TEXT_LINK}>
+                  <Instagram aria-hidden="true" className="size-4" />@{profile.instagram.handle} on
+                  Instagram
+                </NewTab>
+              ) : null}
             </p>
           ) : null}
-          {view.fight ? <FightDetails fight={view.fight} /> : null}
+          {view.event ? <EventDetails event={view.event} /> : null}
+          <ProjectList projects={view.projects} />
           <p className="mt-8 type-meta text-pretty text-muted-foreground">
-            Renor supports {athlete.name}’s ambition. This is a partnership, not a product review:
-            it does not mean {athlete.name} uses or endorses any particular Renor feature.
+            Renor supports {profile.name}’s ambition. This is a partnership, not a product review:
+            it does not mean {profile.name} uses or endorses any particular Renor feature.
           </p>
         </div>
       </div>
@@ -384,6 +443,11 @@ export function PartnerClosing() {
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <ExploreRenorButton />
+          <Button asChild variant="outline" size="xl">
+            <Link href={PARTNERS_BASE_PATH}>
+              About Renor Partners <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
@@ -398,7 +462,7 @@ export function PartnerPage({ partner }: { partner: PartnerProfile }) {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PartnerDraftBanner partner={partner} />
-      <PartnerHero view={view} />
+      <PartnerHero view={view} sentence={partnerSentence(partner)} />
       <AboutRenor />
       <PartnerSection view={view} />
       <CharitySection view={view} />
