@@ -7,6 +7,12 @@
 //   - an external link is https and verified by a person before it is added;
 //   - a social channel without a confirmed URL stays null and is never guessed.
 
+import {
+  RELEASE_9_LIVE,
+  RELEASE_9_LIVE_ON,
+  withRelease9Milestone,
+  withRelease9RenorAreas,
+} from '@/lib/business/release-9';
 import { RENOR_WEB_PREVIEW_URL } from '@/lib/business/renor-links';
 
 export const STATUS = {
@@ -123,7 +129,7 @@ export interface RenorArea {
   screenshot?: { src: string; alt: string; width: number; height: number };
 }
 
-export const RENOR_AREAS: readonly RenorArea[] = [
+const BASE_RENOR_AREAS: readonly RenorArea[] = [
   {
     id: 'chat',
     name: 'Chat AI',
@@ -179,7 +185,7 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       'Editable files, an isolated live preview and section-by-section edits',
     ],
     limits:
-      'Sites have no photography or imagery yet. Export is a ZIP download; publishing to a public address is not set up. Check every detail before you publish: small invented phrases can still slip in.',
+      'Photos are the ones you add: there is no stock library. Export is a ZIP download; publishing to a public address is not set up. Check every detail before you publish: small invented phrases can still slip in.',
     screenshot: {
       src: '/assets/renor/builder-desktop.webp',
       alt: 'Renor Website Builder: the heading “Describe what you want to build”, page-type choices such as Landing page and Pricing page, and three starting directions.',
@@ -198,9 +204,15 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       'Projects that keep their builds and verification together',
       'Renor remembers facts you ask it to keep, and forgets them when you ask',
     ],
-    limits: 'Deadlines and memory are new in this release and still being proven in daily use.',
+    limits: 'Deadlines and memory are still being proven in daily use.',
   },
 ];
+
+/** Renor's areas as the site shows them: Release 9's additions join only once it is live. */
+export const RENOR_AREAS: readonly RenorArea[] = withRelease9RenorAreas(
+  BASE_RENOR_AREAS,
+  RELEASE_9_LIVE,
+);
 
 /**
  * What kind of step a build-log entry records, read from its own detail line:
@@ -224,7 +236,23 @@ export interface Milestone {
   kind: MilestoneKind;
 }
 
-export const MILESTONES: readonly Milestone[] = [
+const BASE_MILESTONES: readonly Milestone[] = [
+  {
+    date: '2026-11-13',
+    title: 'Release 7: quicker, and one continuous Chat',
+    detail:
+      'Rooms open faster, Chat is one continuous conversation that remembers what matters to you, and what you say on your phone shows on your computer within seconds. Settings gained Delete all my data, with Undo.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-11-12',
+    title: 'Releases 2 to 6, in six days',
+    detail:
+      'From 7 to 12 November: Renor in 12 languages, every room on your own computer with Ollama, photos in Builder sites, safer GitHub changes, and a plan shown before anything starts. Each release’s notes are on What’s new.',
+    where: 'app',
+    kind: 'shipped',
+  },
   {
     date: '2026-10-21',
     title: 'Renor’s first full release, frozen and tested',
@@ -281,6 +309,12 @@ export const MILESTONES: readonly Milestone[] = [
     kind: 'shipped',
   },
 ];
+
+/** The build log, newest first. Release 9's entry joins the top only once it is live. */
+export const MILESTONES: readonly Milestone[] = withRelease9Milestone(
+  BASE_MILESTONES,
+  RELEASE_9_LIVE_ON,
+);
 
 export const MILESTONE_WHERE = {
   app: 'In the Renor app',

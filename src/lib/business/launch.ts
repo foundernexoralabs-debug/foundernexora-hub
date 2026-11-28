@@ -9,6 +9,7 @@
 //   - the storyboard adds up to 60 seconds and every shot names a real screen;
 //   - the beta invitation is a mailto to the one public address: there is no form backend.
 import { CONTACT_EMAIL, RENOR_LABS_STORE_URL } from '@/lib/business/ecosystem';
+import { RELEASE_9_LIVE, withRelease9Features } from '@/lib/business/release-9';
 
 /* ── Feature status ────────────────────────────────────────────────────── */
 
@@ -44,7 +45,12 @@ export type FeatureIcon =
   | 'card'
   | 'rocket'
   | 'monitor'
-  | 'puzzle';
+  | 'puzzle'
+  | 'key'
+  | 'laptop'
+  | 'agents'
+  | 'wand'
+  | 'archive';
 
 export interface Feature {
   id: string;
@@ -54,7 +60,7 @@ export interface Feature {
   icon: FeatureIcon;
 }
 
-export const FEATURES: readonly Feature[] = [
+const BASE_FEATURES: readonly Feature[] = [
   {
     id: 'chat',
     title: 'Chat that keeps context',
@@ -135,7 +141,7 @@ export const FEATURES: readonly Feature[] = [
   {
     id: 'billing',
     title: 'Paid plans',
-    text: 'Pro, Plus and Max at £12, £29 and £79 a month. Billing is not live: nothing can be bought yet.',
+    text: 'Lifetime: one payment, no renewal, Renor on your own local models. Pro, Plus and Max (£12, £29 and £79 a month) are paused. Billing is not live: nothing can be bought yet.',
     status: 'planned',
     icon: 'card',
   },
@@ -161,6 +167,9 @@ export const FEATURES: readonly Feature[] = [
     icon: 'puzzle',
   },
 ];
+
+/** Every feature card, with Release 9's cards (before the planned ones) once it is live. */
+export const FEATURES: readonly Feature[] = withRelease9Features(BASE_FEATURES, RELEASE_9_LIVE);
 
 /* ── Who it is for, how it works ───────────────────────────────────────── */
 

@@ -46,8 +46,6 @@ const control = [
 ] as const;
 
 const heroShot = TOUR.find((shot) => shot.id === 'code');
-/** Plan & usage: the one real screen not covered by the four-area tour. */
-const planShot = TOUR.find((shot) => shot.id === 'plan');
 
 export default function RenorPage() {
   return (
@@ -321,16 +319,9 @@ export default function RenorPage() {
             <article className="flex flex-col rounded-2xl border border-border bg-card p-7">
               <p className="text-sm font-semibold">Plans</p>
               <p className="mt-3 flex-1 type-copy text-muted-foreground">
-                Free is open today. Pro, Plus and Max are £12, £29 and £79 a month, and open when
-                checkout goes live. Nothing is on sale yet.
+                Free is open today. Lifetime is one payment, with no renewal, for Renor on your own
+                local models. The monthly plans are paused, and nothing is on sale yet.
               </p>
-              {planShot ? (
-                <ThemedShot
-                  shot={planShot}
-                  sizes="(min-width: 768px) 24rem, 100vw"
-                  className="mt-5 rounded-tile shadow-none"
-                />
-              ) : null}
               <Link
                 href="/renor/plans"
                 className="mt-5 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"

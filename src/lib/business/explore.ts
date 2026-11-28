@@ -10,6 +10,7 @@ import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 export type DestinationId =
   | 'renor'
   | 'capabilities'
+  | 'whats-new'
   | 'renor-app'
   | 'renor-beta'
   | 'launch-kit'
@@ -53,6 +54,12 @@ export interface Destination {
 }
 
 export const DESTINATIONS: Record<DestinationId, Destination> = {
+  'whats-new': {
+    title: 'What’s new',
+    text: 'What changed in Renor, release by release, in plain words.',
+    href: '/renor/whats-new',
+    icon: 'checklist',
+  },
   renor: {
     title: 'Renor',
     text: 'The AI workspace for chat, code, websites and projects, with every feature’s status.',
@@ -86,7 +93,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   plans: {
     title: 'Plans',
-    text: 'Free, Pro, Plus and Max, with weekly AI credits. Free is open today; paid plans open when checkout goes live.',
+    text: 'Free is open today. Lifetime is one payment for Renor on your own local models; the monthly plans are paused.',
     href: '/renor/plans',
     icon: 'layers',
   },
@@ -156,6 +163,7 @@ export type ExplorePage =
   | 'home'
   | 'renor'
   | 'capabilities'
+  | 'whats-new'
   | 'launch-kit'
   | 'storyboard'
   | 'plans'
@@ -184,6 +192,10 @@ export const EXPLORE: Record<ExplorePage, ExploreSet> = {
   },
   renor: {
     title: 'Try it, then see where it is going.',
+    destinations: ['renor-app', 'capabilities', 'whats-new', 'plans'],
+  },
+  'whats-new': {
+    title: 'Try what is new, or see everything Renor does.',
     destinations: ['renor-app', 'capabilities', 'plans', 'zero-to-proof'],
   },
   capabilities: {

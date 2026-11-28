@@ -58,8 +58,9 @@ describe('plans', () => {
   });
 
   it('express allowances as numbers: weekly credits, projects, concurrent jobs and models', () => {
-    expect(PLANS.map((entry) => entry.allowances.creditsPerWeek)).toEqual([50, 600, 1800, 6000]);
-    expect(PLANS.map((entry) => entry.allowances.activeProjects)).toEqual([2, 10, 30, 100]);
+    // Free matches the app's own plan table (api/_lib/plans.js on main): 100 credits, 5 projects.
+    expect(PLANS.map((entry) => entry.allowances.creditsPerWeek)).toEqual([100, 600, 1800, 6000]);
+    expect(PLANS.map((entry) => entry.allowances.activeProjects)).toEqual([5, 10, 30, 100]);
     expect(PLANS.map((entry) => entry.allowances.concurrentJobs)).toEqual([1, 2, 4, 8]);
     for (const entry of PLANS) {
       const { creditsPerWeek, activeProjects, concurrentJobs } = entry.allowances;
@@ -96,7 +97,7 @@ describe('plans', () => {
       expect(entry?.action.note, id).toMatch(/no payment/i);
     }
     expect(earlyListHref('Plus')).toContain('subject=Renor%20Plus');
-    expect(PAID_PLANS_NOTICE).toMatch(/open when checkout goes live/);
+    expect(PAID_PLANS_NOTICE).toMatch(/monthly plans, Pro, Plus and Max, are paused/);
     expect(PAID_PLANS_NOTICE).toMatch(/nothing can be bought and nothing is charged/);
     expect(page()).toContain('Paid plans are not on sale yet.');
     expect(page()).toContain('PAID_PLANS_NOTICE');

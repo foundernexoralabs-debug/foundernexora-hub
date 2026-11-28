@@ -1,6 +1,12 @@
-// @polsia:user-owned — Renor's Free, Pro, Plus and Max plans: the single source for the plans page.
+// @polsia:user-owned — Renor's plans: Free, Lifetime and the monthly Pro, Plus and Max. The
+// single source for the plans page, the capabilities page and the Renor Guide.
 //
 // Free is real: its button opens Renor, where you create an account.
+// Lifetime (founder rule, 25 November 2026): one payment, no renewal, Renor on your own LOCAL
+// models only. Cloud AI providers and API keys are not part of it: they are separate plans. It is
+// built in the app and not on sale; its price is Stripe's and is not published until it is.
+// Monthly plans are PAUSED (founder directive, 7 November 2026: only Free and Lifetime for now),
+// matching the app's "Monthly plans are paused for new purchases".
 // Prices were APPROVED by the founder on 31 October 2026 (£0 / £12 / £29 / £79 a month). The
 // allowances are still PLANNED: the credit unit is being set, so they are labelled as planned.
 // Paid plans are NOT on sale: no checkout exists until it is verified end to end and the founder
@@ -74,7 +80,7 @@ export const PRICES_APPROVED_ON = '31 October 2026';
 
 /** Said plainly on the page: why Pro, Plus and Max cannot be bought yet. */
 export const PAID_PLANS_NOTICE =
-  'Pro, Plus and Max open when checkout goes live. Until then nothing can be bought and nothing is charged.';
+  'The monthly plans, Pro, Plus and Max, are paused while Free and Lifetime come first. Checkout is not live yet, so nothing can be bought and nothing is charged.';
 
 /** The heading over every plan's allowances, and the one honest line about why. */
 export const ALLOWANCES_LABEL = 'Planned allowances';
@@ -95,8 +101,8 @@ export const PLANS: readonly Plan[] = [
       note: 'Opens Renor, where you create your free account.',
     },
     allowances: {
-      creditsPerWeek: 50,
-      activeProjects: 2,
+      creditsPerWeek: 100,
+      activeProjects: 5,
       concurrentJobs: 1,
       models: 'Efficient models for everyday chat, code and websites',
     },
@@ -145,6 +151,41 @@ export const PLANS: readonly Plan[] = [
     },
   },
 ];
+
+/**
+ * Lifetime: the one-payment plan. Its rule is fixed and said the same way everywhere:
+ * one payment, no renewal, local models only; cloud providers are separate plans.
+ * tests/unit/plans.test.ts holds every line to it.
+ */
+export const LIFETIME = {
+  id: 'lifetime',
+  name: 'Lifetime',
+  forWho: 'For people who run AI on their own computer.',
+  /** The three terms, in the order they are shown. */
+  terms: ['One payment', 'No renewal', 'Local models only'],
+  summary: 'One payment, no renewal: Renor on your own local models.',
+  includes: [
+    'Chat, Code AI, the Website Builder, Projects, Notes and Tasks',
+    'AI on your own local models, such as Ollama or LM Studio, with no credits used',
+    'All 12 interface languages',
+  ],
+  notIncluded:
+    'Cloud AI providers and API keys are not included in Lifetime: they are separate plans.',
+  price: 'Price published when it goes on sale',
+  state: 'not-on-sale',
+  action: earlyList('Lifetime'),
+} as const satisfies {
+  id: string;
+  name: string;
+  forWho: string;
+  terms: readonly string[];
+  summary: string;
+  includes: readonly string[];
+  notIncluded: string;
+  price: string;
+  state: 'not-on-sale';
+  action: PlanAction;
+};
 
 const numberFormat = new Intl.NumberFormat('en-GB');
 
@@ -208,7 +249,11 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'Are these prices final?',
-    a: `Yes. The prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are not on sale yet: they open when checkout goes live. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published.`,
+    a: `Yes. The prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are paused and not on sale yet. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published.`,
+  },
+  {
+    q: 'What is Lifetime?',
+    a: 'One payment for Renor on your own local models, such as Ollama or LM Studio. It never renews. Cloud AI providers and API keys are not included: they are separate plans. Lifetime is not on sale yet, and its price is published when it is.',
   },
 ];
 

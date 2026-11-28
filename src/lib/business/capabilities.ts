@@ -3,7 +3,9 @@
 // The single source for /renor/capabilities and for the `featureList` in Renor's structured data
 // (src/lib/business/search-identity.ts), so search engines read the same claims people do.
 //
-// Checked against the Renor app's main branch at 546cb65 (Launch v1, merged 31 October 2026):
+// Checked against the Renor app's main branch at ca4e1d99 (Release 7, live on app.renor.app) on
+// 28 November 2026. Release 9's additions live in release-9.ts and join only when its switch is on.
+// Statuses:
 //   live     in the app today, and its core workflow has passed a real run;
 //   preview  in the app and usable, still being proven: new in this release, proven so far only
 //            by scripted tests, or a real run that was partial;
@@ -12,6 +14,11 @@
 // item reads as available, or a status here contradicts the /renor feature cards (launch.ts).
 import { STATUS, type StatusKey } from '@/lib/business/ecosystem';
 import { PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
+import {
+  RELEASE_9_LIVE,
+  withRelease9Areas,
+  withRelease9Capabilities,
+} from '@/lib/business/release-9';
 
 export type CapabilityStatus = Extract<StatusKey, 'live' | 'preview' | 'planned'>;
 
@@ -36,9 +43,9 @@ export const CAPABILITY_STATUS: Record<CapabilityStatus, { label: string; descri
 
 /** When, and against what, every status below was last checked. */
 export const CAPABILITIES_CHECKED = {
-  iso: '2026-10-31',
-  label: '31 October 2026',
-  release: 'Launch v1',
+  iso: '2026-11-28',
+  label: '28 November 2026',
+  release: 'Release 7',
 } as const;
 
 export type CapabilityAreaId =
@@ -98,7 +105,7 @@ export const RENOR_APP_ADDRESS = 'https://app.renor.app';
 /** The Renor app's host as people type it: "app.renor.app". */
 export const RENOR_APP_HOST = new URL(RENOR_APP_ADDRESS).host;
 
-export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
+const BASE_CAPABILITY_AREAS: readonly CapabilityArea[] = [
   {
     id: 'chat',
     name: 'Chat',
@@ -127,7 +134,7 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
     icon: 'globe',
     room: { path: '/builder', label: 'Open the Website Builder' },
     limit:
-      'Sites use artwork drawn for them, not photography. Publishing to a public address is not set up yet, and every detail is worth checking before you publish.',
+      'Photos are the ones you add: there is no stock library. Publishing to a public address is not set up yet, and every detail is worth checking before you publish.',
   },
   {
     id: 'workspace',
@@ -177,7 +184,13 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
   },
 ];
 
-export const CAPABILITIES: readonly Capability[] = [
+/** Every room, with Release 9's wording once it is live. */
+export const CAPABILITY_AREAS: readonly CapabilityArea[] = withRelease9Areas(
+  BASE_CAPABILITY_AREAS,
+  RELEASE_9_LIVE,
+);
+
+const BASE_CAPABILITIES: readonly Capability[] = [
   /* ── Chat ─────────────────────────────────────────────────────────── */
   {
     id: 'chat-conversations',
@@ -333,7 +346,7 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'builder-design',
     area: 'builder',
     name: 'A look that fits the brief',
-    text: 'Takes its design direction from the tone of your brief, in your colours, with artwork drawn for your business instead of stock photos.',
+    text: 'Takes its design direction from the tone of your brief, in your colours, with your own photos where you add them, never stock photos.',
     status: 'preview',
     feature: 'builder',
   },
@@ -468,7 +481,7 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'access-account',
     area: 'access',
     name: 'Free account',
-    text: `Sign up with your email, or continue with Google. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card.`,
+    text: `Sign up with your email. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card.`,
     status: 'live',
   },
   {
@@ -490,7 +503,7 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'access-paid-plans',
     area: 'access',
     name: 'Paid plans',
-    text: `${listOf(paidPlans.map((plan) => plan.name))}, at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
+    text: `Lifetime, one payment with no renewal for Renor on your own local models, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
     status: 'planned',
     feature: 'billing',
   },
@@ -511,6 +524,12 @@ export const CAPABILITIES: readonly Capability[] = [
     feature: 'extensions',
   },
 ];
+
+/** Every capability, with Release 9's additions and wording once it is live. */
+export const CAPABILITIES: readonly Capability[] = withRelease9Capabilities(
+  BASE_CAPABILITIES,
+  RELEASE_9_LIVE,
+);
 
 /** The capabilities in one area, most available first. */
 export function capabilitiesIn(area: CapabilityAreaId): Capability[] {

@@ -25,7 +25,7 @@ import {
   RENOR_AREAS,
   STATUS,
 } from '@/lib/business/ecosystem';
-import { PAID_PLANS_NOTICE, PLAN_FAQ, PLANS } from '@/lib/business/plans';
+import { LIFETIME, PAID_PLANS_NOTICE, PLAN_FAQ, PLANS } from '@/lib/business/plans';
 import {
   availabilityLabel,
   listedPlugins,
@@ -34,6 +34,13 @@ import {
   REFUND_NOTE,
   SEPARATE_FROM_PLANS,
 } from '@/lib/business/plugins';
+import {
+  RELEASE_9_GROUPS,
+  RELEASE_9_LIVE_ON,
+  RELEASE_9_STILL_PROVING,
+  RELEASE_9_SUMMARY,
+} from '@/lib/business/release-9';
+import { LATEST_RELEASE, releaseNotes, WHATS_NEW_PATH } from '@/lib/business/releases';
 
 /** Where an answer comes from: shown as a link under every answer. */
 export interface KnowledgeSource {
@@ -79,7 +86,8 @@ const paid = PLANS.filter((plan) => plan.state === 'not-on-sale');
 
 function planLine(plan: (typeof PLANS)[number]): string {
   const a = plan.allowances;
-  const price = plan.price.amount === 0 ? '£0' : `${plan.price.label} per month (not on sale yet)`;
+  const price =
+    plan.price.amount === 0 ? '£0' : `${plan.price.label} per month (paused, not on sale yet)`;
   return `${plan.name}: ${price}. Planned allowances: ${numberFormat.format(a.creditsPerWeek)} AI credits per week, ${a.activeProjects} active projects, ${a.concurrentJobs} agent job${a.concurrentJobs === 1 ? '' : 's'} at once.`;
 }
 
@@ -93,6 +101,27 @@ const planEntries: KnowledgeEntry[] = PLANS.map((plan) => ({
       : `${planLine(plan)} ${plan.forWho} ${PAID_PLANS_NOTICE} You can join the early list by email from the Plans page.`,
   source: { label: 'Plans', href: '/renor/plans' },
 }));
+
+const lifetimeEntry: KnowledgeEntry = {
+  id: 'plan-lifetime',
+  title: 'What is Renor Lifetime and how much does it cost?',
+  keywords: ['lifetime', 'one payment', 'one-time', 'pay once', 'local models', 'ollama'],
+  answer: `${LIFETIME.name}: ${LIFETIME.summary} ${LIFETIME.notIncluded} It is not on sale yet, and its price is published when it is. You can join the early list by email from the Plans page.`,
+  source: { label: 'Plans', href: '/renor/plans' },
+};
+
+/** Release 9's own answer: present only once its switch is on. */
+const release9Entries: KnowledgeEntry[] = RELEASE_9_LIVE_ON
+  ? [
+      {
+        id: 'release-9',
+        title: 'What is in Renor Release 9?',
+        keywords: ['release 9', 'mac', 'background', 'keys saved', 'export', 'agents', 'composio'],
+        answer: `Release 9 brings ${RELEASE_9_SUMMARY.charAt(0).toLowerCase()}${RELEASE_9_SUMMARY.slice(1)} ${RELEASE_9_GROUPS[1]?.notes[0] ?? ''} Still being proven with real AI providers: ${RELEASE_9_STILL_PROVING.join(' ')}`,
+        source: { label: 'What’s new · Release 9', href: `${WHATS_NEW_PATH}#release-9` },
+      },
+    ]
+  : [];
 
 const planFaqEntries: KnowledgeEntry[] = PLAN_FAQ.map((item, index) => ({
   id: `plan-faq-${index + 1}`,
@@ -178,7 +207,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'Is Renor free? Do I need to pay?',
     keywords: ['free', 'cost', 'pay', 'payment', 'paid', 'trial', 'money', 'charge'],
     answer:
-      'Yes. Renor is free to use while it is in preview, and the Free plan is open today. Pro, Plus and Max are not on sale yet: they open when checkout goes live, so nothing can be bought and nothing is charged.',
+      'Yes. Renor is free to use while it is in preview, and the Free plan is open today. Lifetime and the monthly plans are not on sale yet, so nothing can be bought and nothing is charged.',
     source: { label: 'Plans', href: '/renor/plans' },
   },
   {
@@ -196,10 +225,12 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
       'tiers',
       'compare',
     ],
-    answer: `${PLANS.map(planLine).join(' ')} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
+    answer: `${PLANS.map(planLine).join(' ')} ${LIFETIME.name}: ${LIFETIME.summary} ${LIFETIME.notIncluded} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
     source: { label: 'Plans', href: '/renor/plans' },
   },
   ...planEntries,
+  lifetimeEntry,
+  ...release9Entries,
   ...planFaqEntries,
   {
     id: 'billing-refunds',
@@ -235,7 +266,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'paid-plans-buy',
     title: 'Can I buy or upgrade to a paid plan now?',
     keywords: ['buy', 'upgrade', 'checkout', 'card', 'early list', 'waitlist', 'subscribe'],
-    answer: `Not yet. ${PAID_PLANS_NOTICE} To hear when ${paid.map((plan) => plan.name).join(', ')} open, use “Join the early list” on the Plans page: it opens your email app, and no payment is taken.`,
+    answer: `Not yet. ${PAID_PLANS_NOTICE} To hear when Lifetime or ${paid.map((plan) => plan.name).join(', ')} open, use “Join the early list” on the Plans page: it opens your email app, and no payment is taken.`,
     source: { label: 'Plans', href: '/renor/plans' },
   },
   {
@@ -394,10 +425,8 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'latest-release',
     title: 'What is new? Latest Renor release.',
     keywords: ['new', 'latest', 'release', 'update', 'changelog', 'milestone', 'version'],
-    answer: latest
-      ? `Latest milestone (${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(latest.date))}): ${latest.title}. ${latest.detail}`
-      : 'See the dated build log on Zero to Proof.',
-    source: { label: 'Zero to Proof · Build log', href: '/zero-to-proof' },
+    answer: `${LATEST_RELEASE.title} is the newest Renor release, live since ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${LATEST_RELEASE.date}T00:00:00Z`))}. ${releaseNotes(LATEST_RELEASE).slice(0, 3).join(' ')} Every release is listed on What’s new${latest ? `, and the dated build log is on Zero to Proof` : ''}.`,
+    source: { label: 'What’s new', href: `${WHATS_NEW_PATH}#${LATEST_RELEASE.id}` },
   },
   {
     id: 'hire-founder',

@@ -2,6 +2,7 @@
 // grid, the three-step "how it works", and a screenshot frame that follows the theme.
 // Content lives in src/lib/business/launch.ts.
 import {
+  Archive,
   Code2,
   Cpu,
   CreditCard,
@@ -9,14 +10,18 @@ import {
   Gauge,
   GitPullRequest,
   Globe,
+  KeyRound,
+  Laptop,
   type LucideIcon,
   MessageSquare,
   Mic,
   Monitor,
+  Network,
   NotebookPen,
   Puzzle,
   Rocket,
   Search,
+  WandSparkles,
   Youtube,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -47,6 +52,11 @@ const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
   rocket: Rocket,
   monitor: Monitor,
   puzzle: Puzzle,
+  key: KeyRound,
+  laptop: Laptop,
+  agents: Network,
+  wand: WandSparkles,
+  archive: Archive,
 };
 
 /** Feature statuses share the site's badge tones: available reads as live, beta as preview. */
