@@ -11,6 +11,7 @@ import { BuildLogTeaser, HomeCta, HowWeWork, ProductBento } from '@/components/c
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
 import { CAPABILITIES_PATH } from '@/lib/business/capabilities';
+import { LATEST_RELEASE, WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 
@@ -92,6 +93,19 @@ export default function HomePage() {
               </Link>
               .
             </p>
+            <Link
+              href={`${WHATS_NEW_PATH}#${LATEST_RELEASE.id}`}
+              className="group mt-4 inline-flex min-h-11 items-center gap-2.5 rounded-full border border-border bg-card/80 py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-semibold shadow-xs backdrop-blur-sm transition-colors hover:border-brand-500/60"
+            >
+              <span className="rounded-full bg-brand-600 px-2.5 py-1 text-sm font-semibold text-white dark:bg-brand-400 dark:text-brand-900">
+                New
+              </span>
+              What’s new in {LATEST_RELEASE.title}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 text-link transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
           </div>
           <div className="relative mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center sm:max-w-md">
             <div
