@@ -13,7 +13,7 @@
 // tests/unit/capabilities.test.ts fails the build if a status falls outside these three, a planned
 // item reads as available, or a status here contradicts the /renor feature cards (launch.ts).
 import { STATUS, type StatusKey } from '@/lib/business/ecosystem';
-import { PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
+import { FREE_FOR_EVERYONE, PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
 import {
   RELEASE_9_LIVE,
   withRelease9Areas,
@@ -457,7 +457,7 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     id: 'models-own-key',
     area: 'models',
     name: 'Bring your own key',
-    text: 'Add your own key for OpenAI, Anthropic, Gemini, Groq, OpenRouter or xAI, and Renor uses it for your requests.',
+    text: 'Add your own key for OpenAI, Anthropic, Gemini, Groq, OpenRouter or xAI, and Renor uses it for your requests. Free for everyone: an answer from your own key uses no credits.',
     status: 'preview',
     feature: 'models',
   },
@@ -481,7 +481,7 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     id: 'access-account',
     area: 'access',
     name: 'Free account',
-    text: `Sign up with your email. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card.`,
+    text: `Sign up with your email. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card. ${FREE_FOR_EVERYONE.summary}`,
     status: 'live',
   },
   {
@@ -503,7 +503,7 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     id: 'access-paid-plans',
     area: 'access',
     name: 'Paid plans',
-    text: `Lifetime, one payment with no renewal for Renor on your own local models, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
+    text: `Lifetime, one payment with no renewal for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
     status: 'planned',
     feature: 'billing',
   },

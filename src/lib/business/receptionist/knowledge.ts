@@ -25,7 +25,13 @@ import {
   RENOR_AREAS,
   STATUS,
 } from '@/lib/business/ecosystem';
-import { LIFETIME, PAID_PLANS_NOTICE, PLAN_FAQ, PLANS } from '@/lib/business/plans';
+import {
+  FREE_FOR_EVERYONE,
+  LIFETIME,
+  PAID_PLANS_NOTICE,
+  PLAN_FAQ,
+  PLANS,
+} from '@/lib/business/plans';
 import {
   availabilityLabel,
   listedPlugins,
@@ -105,8 +111,8 @@ const planEntries: KnowledgeEntry[] = PLANS.map((plan) => ({
 const lifetimeEntry: KnowledgeEntry = {
   id: 'plan-lifetime',
   title: 'What is Renor Lifetime and how much does it cost?',
-  keywords: ['lifetime', 'one payment', 'one-time', 'pay once', 'local models', 'ollama'],
-  answer: `${LIFETIME.name}: ${LIFETIME.summary} ${LIFETIME.notIncluded} It is not on sale yet, and its price is published when it is. You can join the early list by email from the Plans page.`,
+  keywords: ['lifetime', 'one payment', 'one-time', 'pay once', 'weekly limit', 'background jobs'],
+  answer: `${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} It is not on sale yet, and its price is published when it is. You can join the early list by email from the Plans page.`,
   source: { label: 'Plans', href: '/renor/plans' },
 };
 
@@ -225,7 +231,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
       'tiers',
       'compare',
     ],
-    answer: `${PLANS.map(planLine).join(' ')} ${LIFETIME.name}: ${LIFETIME.summary} ${LIFETIME.notIncluded} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
+    answer: `${PLANS.map(planLine).join(' ')} ${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
     source: { label: 'Plans', href: '/renor/plans' },
   },
   ...planEntries,
@@ -469,8 +475,18 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   {
     id: 'own-key-models',
     title: 'Which AI models does Renor use? Can I use my own key or a local model?',
-    keywords: ['model', 'models', 'api key', 'own key', 'byok', 'openai', 'gemini', 'local'],
-    answer: `Renor works with the AI providers configured for your account, or your own key. ${area('chat').limits}`,
+    keywords: [
+      'model',
+      'models',
+      'api key',
+      'own key',
+      'byok',
+      'openai',
+      'gemini',
+      'local',
+      'ollama',
+    ],
+    answer: `Renor works with the AI providers configured for your account, or your own key. ${FREE_FOR_EVERYONE.summary} ${FREE_FOR_EVERYONE.note} ${area('chat').limits}`,
     source: { label: 'Renor · Chat AI', href: '/renor#chat' },
   },
   {

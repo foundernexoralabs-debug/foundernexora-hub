@@ -77,7 +77,8 @@ export const RELEASE_9_GROUPS: readonly ReleaseNoteGroup[] = [
       'Notes, tasks and projects get tidy names, and each website’s card shows where it really stands.',
       'Code AI publishes only the exact files that passed its checks.',
       'app.renor.app is the one address. Older addresses now forward there.',
-      'Lifetime says exactly what it is: one payment, no renewal, Renor on your own local models.',
+      'Lifetime says exactly what it is: one payment, no renewal, for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel.',
+      'Chat, live calls, your own keys and local models are free for everyone.',
     ],
   },
 ];

@@ -1,6 +1,7 @@
-// @polsia:user-owned — Renor's plans: Free (open), Lifetime (one payment, no renewal, local models
-// only; not on sale yet) and the monthly Pro, Plus and Max (prices approved 31 October 2026,
-// paused). No paid plan can be bought until checkout goes live, so paid buttons join an early list
+// @polsia:user-owned — Renor's plans: Free (open; chat, live calls, your own keys and local models
+// are free for everyone), Lifetime (one payment, no renewal, for the heavier work; not on sale
+// yet) and the monthly Pro, Plus and Max (prices approved 31 October 2026, paused). Hosted AI is a
+// separate plan. No paid plan can be bought until checkout goes live, so paid buttons join an early list
 // by email. How billing, cancelling and refunds work links to /renor/billing. Rules enforced by
 // tests/unit/plans.test.ts.
 import {
@@ -26,6 +27,7 @@ import {
   ALLOWANCES_LABEL,
   ALLOWANCES_NOTE,
   allowanceLines,
+  FREE_FOR_EVERYONE,
   LIFETIME,
   PAID_PLANS_NOTICE,
   PLAN_FAQ,
@@ -39,7 +41,7 @@ import { cn } from '@/lib/utils';
 export const metadata: Metadata = pageMetadata({
   title: 'Renor plans — Free, Lifetime, Pro, Plus and Max',
   description:
-    'Start Renor free today. Lifetime is one payment with no renewal, for Renor on your own local models. The monthly plans, Pro, Plus and Max, are paused.',
+    'Start Renor free today: chat, live calls, your own keys and local models are free for everyone. Lifetime is one payment with no renewal, for the heavier work. The monthly plans are paused.',
   path: '/renor/plans',
 });
 
@@ -135,6 +137,25 @@ function PlanCard({ plan, headingLevel = 'h3' }: { plan: Plan; headingLevel?: 'h
         </p>
       </div>
 
+      {open ? (
+        <div className="mt-7 border-t border-border pt-6" data-free-for-everyone>
+          <p className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            {FREE_FOR_EVERYONE.title}
+          </p>
+          <ul className="mt-4 grid gap-3 type-copy">
+            {FREE_FOR_EVERYONE.includes.map((line) => (
+              <li key={line} className="flex gap-3">
+                <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-link" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            {FREE_FOR_EVERYONE.note}
+          </p>
+        </div>
+      ) : null}
+
       <div className="mt-7 border-t border-border pt-6">
         <p className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
           {ALLOWANCES_LABEL}
@@ -162,7 +183,7 @@ function PlanCard({ plan, headingLevel = 'h3' }: { plan: Plan; headingLevel?: 'h
   );
 }
 
-/** Lifetime: one payment, no renewal, local models only. Not on sale yet. */
+/** Lifetime: one payment, no renewal, for the heavier work. Not on sale yet, and no price. */
 function LifetimeCard() {
   return (
     <article
@@ -194,7 +215,7 @@ function LifetimeCard() {
         ))}
       </ul>
       <p className="mt-5 font-display text-[1.375rem] leading-snug font-semibold tracking-tight text-balance">
-        {LIFETIME.summary}
+        {LIFETIME.headline}
       </p>
       <p className="mt-2 type-meta text-muted-foreground">{LIFETIME.price}.</p>
 
@@ -208,7 +229,7 @@ function LifetimeCard() {
       </ul>
       <p className="mt-5 flex gap-3 rounded-2xl border border-border bg-band p-4 type-copy">
         <Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-link" />
-        <span>{LIFETIME.notIncluded}</span>
+        <span>{LIFETIME.hostedAi}</span>
       </p>
 
       <div className="mt-auto pt-7">
@@ -232,8 +253,8 @@ export default function PlansPage() {
         title="Free to start. Fair as you grow."
         lede={
           <>
-            Sign up for Free today and use Renor in your browser. Lifetime is one payment, with no
-            renewal, for Renor on your own local models.{' '}
+            Sign up for Free today and use Renor in your browser. {FREE_FOR_EVERYONE.summary}{' '}
+            Lifetime is one payment, with no renewal, for the heavier work.{' '}
             <strong className="font-semibold text-foreground">
               The monthly plans are paused, and nothing is on sale yet.
             </strong>
@@ -288,8 +309,8 @@ export default function PlansPage() {
                 Monthly plans · paused
               </h3>
               <p className="mt-3 type-copy text-muted-foreground">
-                Pro, Plus and Max keep their approved prices and planned allowances, with cloud AI
-                models included. They are paused while Free and Lifetime come first.
+                Pro, Plus and Max keep their approved prices and planned allowances of hosted AI,
+                Renor’s own online providers. They are paused while Free and Lifetime come first.
               </p>
             </div>
             <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-5">

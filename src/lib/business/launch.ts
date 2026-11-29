@@ -141,7 +141,7 @@ const BASE_FEATURES: readonly Feature[] = [
   {
     id: 'billing',
     title: 'Paid plans',
-    text: 'Lifetime: one payment, no renewal, Renor on your own local models. Pro, Plus and Max (£12, £29 and £79 a month) are paused. Billing is not live: nothing can be bought yet.',
+    text: 'Lifetime: one payment, no renewal, for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents in parallel. Pro, Plus and Max (£12, £29 and £79 a month) are paused. Billing is not live: nothing can be bought yet.',
     status: 'planned',
     icon: 'card',
   },

@@ -1,10 +1,15 @@
 // @polsia:user-owned — Renor's plans: Free, Lifetime and the monthly Pro, Plus and Max. The
 // single source for the plans page, the capabilities page and the Renor Guide.
 //
+// THE PRICING MODEL (approved by the founder on 28 November 2026; it replaces the 25 November
+// wording, which limited Lifetime to local models and was wrong):
+//   1. Free, always, for everyone: chat, conversation and live calls; your own API keys; local
+//      models. No credits are used when the answer comes from your own key or a local model.
+//   2. Lifetime: one payment, no renewal. It unlocks the heavier work: Code AI and the Website
+//      Builder without the weekly limit, more projects, background jobs on your Mac, agents
+//      working in parallel. Built in the app and not on sale; no price is published until it is.
+//   3. Hosted AI, Renor's own online providers, is a separate plan.
 // Free is real: its button opens Renor, where you create an account.
-// Lifetime (founder rule, 25 November 2026): one payment, no renewal, Renor on your own LOCAL
-// models only. Cloud AI providers and API keys are not part of it: they are separate plans. It is
-// built in the app and not on sale; its price is Stripe's and is not published until it is.
 // Monthly plans are PAUSED (founder directive, 7 November 2026: only Free and Lifetime for now),
 // matching the app's "Monthly plans are paused for new purchases".
 // Prices were APPROVED by the founder on 31 October 2026 (£0 / £12 / £29 / £79 a month). The
@@ -58,6 +63,24 @@ export interface Plan {
   action: PlanAction;
   allowances: PlanAllowances;
 }
+
+/**
+ * Free, always, for everyone, on every plan. The same words on the Free card, in the FAQ, in the
+ * Renor Guide and on every page that names the plans. tests/unit/release-9.test.tsx holds them.
+ */
+export const FREE_FOR_EVERYONE = {
+  title: 'Free for everyone, always',
+  summary: 'Chat, live calls, your own keys and local models are free for everyone.',
+  includes: [
+    'Chat, conversation and live calls',
+    'Your own API keys',
+    'Local models, such as Ollama or LM Studio',
+  ],
+  note: 'No credits are used when the answer comes from your own key or a local model.',
+} as const;
+
+/** Renor's own online providers: a separate plan, never part of Lifetime. */
+export const HOSTED_AI_NOTICE = 'Hosted AI, Renor’s own online providers, is a separate plan.';
 
 /** A mailto link to join the early list for a plan, with the subject filled in. */
 export function earlyListHref(planName: string): string {
@@ -154,23 +177,27 @@ export const PLANS: readonly Plan[] = [
 
 /**
  * Lifetime: the one-payment plan. Its rule is fixed and said the same way everywhere:
- * one payment, no renewal, local models only; cloud providers are separate plans.
- * tests/unit/plans.test.ts holds every line to it.
+ * one payment, no renewal, for the heavier work. What is free for everyone is not what it sells,
+ * and hosted AI is a separate plan. tests/unit/release-9.test.tsx holds every line to it.
  */
 export const LIFETIME = {
   id: 'lifetime',
   name: 'Lifetime',
-  forWho: 'For people who run AI on their own computer.',
+  forWho: 'For people who build a lot and want to pay once.',
   /** The three terms, in the order they are shown. */
-  terms: ['One payment', 'No renewal', 'Local models only'],
-  summary: 'One payment, no renewal: Renor on your own local models.',
+  terms: ['One payment', 'No renewal', 'Heavier work unlocked'],
+  /** The card's own line. */
+  headline: 'One payment, no renewal. It unlocks the heavier work.',
+  /** The whole rule in one sentence, for every other place that names Lifetime. */
+  summary:
+    'One payment, no renewal: Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel.',
   includes: [
-    'Chat, Code AI, the Website Builder, Projects, Notes and Tasks',
-    'AI on your own local models, such as Ollama or LM Studio, with no credits used',
-    'All 12 interface languages',
+    'Code AI and the Website Builder without the weekly limit',
+    'More projects',
+    'Background jobs on your Mac',
+    'Agents working in parallel',
   ],
-  notIncluded:
-    'Cloud AI providers and API keys are not included in Lifetime: they are separate plans.',
+  hostedAi: HOSTED_AI_NOTICE,
   price: 'Price published when it goes on sale',
   state: 'not-on-sale',
   action: earlyList('Lifetime'),
@@ -179,9 +206,10 @@ export const LIFETIME = {
   name: string;
   forWho: string;
   terms: readonly string[];
+  headline: string;
   summary: string;
   includes: readonly string[];
-  notIncluded: string;
+  hostedAi: string;
   price: string;
   state: 'not-on-sale';
   action: PlanAction;
@@ -228,7 +256,7 @@ export interface FaqLink {
 export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   {
     q: 'What is an AI credit?',
-    a: 'Credits measure the cloud AI work Renor does for you. Harder tasks and stronger models use more of them. Exact rates are published before billing opens.',
+    a: 'Credits measure the hosted AI work Renor does for you on its own online providers. Harder tasks and stronger models use more of them. Your own key or a local model uses none. Exact rates are published before billing opens.',
   },
   {
     q: 'When do credits reset?',
@@ -236,7 +264,7 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'What happens when my credits run out?',
-    a: 'AI work pauses until your credits reset or you upgrade, and nothing is lost. There are no overage charges. Your projects stay open: you can still view, edit and preview them.',
+    a: 'Hosted AI work pauses until your credits reset or you upgrade, and nothing is lost. There are no overage charges. Your projects stay open: you can still view, edit and preview them. Chat on your own key or a local model carries on, with no credits used.',
   },
   {
     q: 'Can I upgrade, downgrade or cancel?',
@@ -245,7 +273,7 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'Is any plan unlimited?',
-    a: 'No. AI models cost real money to run, so every plan has clear weekly limits. Limits we publish are limits we can keep.',
+    a: 'No. Hosted AI costs real money to run, so every plan has clear weekly limits on it. Lifetime lifts the weekly limit on Code AI and the Website Builder; hosted AI stays a separate plan. Limits we publish are limits we can keep.',
   },
   {
     q: 'Are these prices final?',
@@ -253,7 +281,11 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'What is Lifetime?',
-    a: 'One payment for Renor on your own local models, such as Ollama or LM Studio. It never renews. Cloud AI providers and API keys are not included: they are separate plans. Lifetime is not on sale yet, and its price is published when it is.',
+    a: `${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${HOSTED_AI_NOTICE} Lifetime is not on sale yet, and its price is published when it is.`,
+  },
+  {
+    q: 'What is free for everyone?',
+    a: `Chat, conversation and live calls; using your own API keys; and using local models, such as Ollama or LM Studio. This is free on every plan, always. ${FREE_FOR_EVERYONE.note}`,
   },
 ];
 
@@ -264,8 +296,8 @@ export const PLAN_PRINCIPLES = [
     text: 'When credits run out, your projects stay open: you can still view, edit and preview them. Only new AI work waits for the reset.',
   },
   {
-    title: 'Local work is not metered',
-    text: 'Editing, previewing and running code in your own browser will not use credits. Only work done by a cloud AI model counts.',
+    title: 'Your own keys and local models are free',
+    text: 'Chat, live calls, your own API keys and local models are free for everyone. Editing, previewing and running code in your own browser use no credits either. Only Renor’s hosted AI counts.',
   },
   {
     title: 'Limits, stated as numbers',

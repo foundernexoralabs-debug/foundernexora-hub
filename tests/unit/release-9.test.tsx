@@ -3,8 +3,11 @@
 // With the switch off (the default), no Release 9-only claim renders on any page, in the
 // structured data or in the Renor Guide. With it on, the release notes, the build-log entry, the
 // capabilities and the feature cards all appear, and the two unproven items stay labelled as
-// unproven. Lifetime is always worded by the founder's rule: one payment, no renewal, local
-// models only, cloud providers separate.
+// unproven. Plans are always worded by the model the founder approved on 28 November 2026: chat,
+// live calls, your own keys and local models are free for everyone; Lifetime is one payment, no
+// renewal, for the heavier work; hosted AI is a separate plan.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -246,20 +249,54 @@ describe('Release 9 copy stays honest', () => {
   });
 });
 
-describe('pricing follows the Lifetime rule', () => {
-  it('Lifetime is one payment, no renewal, local models only; cloud providers are separate', async () => {
+describe('pricing follows the model the founder approved on 28 November 2026', () => {
+  const HEAVIER = [
+    'Code AI and the Website Builder without the weekly limit',
+    'More projects',
+    'Background jobs on your Mac',
+    'Agents working in parallel',
+  ];
+
+  it('chat, live calls, your own keys and local models are free for everyone, with no credits', async () => {
     vi.resetModules();
-    const { LIFETIME } = await import('../../src/lib/business/plans');
-    expect([...LIFETIME.terms]).toEqual(['One payment', 'No renewal', 'Local models only']);
-    expect(LIFETIME.summary).toBe('One payment, no renewal: Renor on your own local models.');
-    expect(LIFETIME.notIncluded).toBe(
-      'Cloud AI providers and API keys are not included in Lifetime: they are separate plans.',
+    const { FREE_FOR_EVERYONE, PLANS } = await import('../../src/lib/business/plans');
+    expect(FREE_FOR_EVERYONE.summary).toBe(
+      'Chat, live calls, your own keys and local models are free for everyone.',
     );
+    expect([...FREE_FOR_EVERYONE.includes]).toEqual([
+      'Chat, conversation and live calls',
+      'Your own API keys',
+      'Local models, such as Ollama or LM Studio',
+    ]);
+    expect(FREE_FOR_EVERYONE.note).toBe(
+      'No credits are used when the answer comes from your own key or a local model.',
+    );
+    // Free stays open and free; nothing about it is priced or paused.
+    const free = PLANS.find((plan) => plan.id === 'free');
+    expect(free?.state).toBe('open');
+    expect(free?.price.amount).toBe(0);
+  });
+
+  it('Lifetime is one payment, no renewal, for the heavier work; hosted AI is a separate plan', async () => {
+    vi.resetModules();
+    const { HOSTED_AI_NOTICE, LIFETIME } = await import('../../src/lib/business/plans');
+    expect([...LIFETIME.terms]).toEqual(['One payment', 'No renewal', 'Heavier work unlocked']);
+    expect(LIFETIME.headline).toBe('One payment, no renewal. It unlocks the heavier work.');
+    expect(LIFETIME.summary).toBe(
+      'One payment, no renewal: Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel.',
+    );
+    expect([...LIFETIME.includes]).toEqual(HEAVIER);
+    expect(LIFETIME.hostedAi).toBe(HOSTED_AI_NOTICE);
+    expect(HOSTED_AI_NOTICE).toBe('Hosted AI, Renor’s own online providers, is a separate plan.');
     const all = JSON.stringify(LIFETIME);
     expect(all).not.toMatch(
       /forever|for life|unlimited|lifetime updates|future (?:plugin|update)/i,
     );
-    for (const line of LIFETIME.includes) expect(line).not.toMatch(/API key|cloud|OpenAI|Gemini/i);
+    // The superseded 25 November rule: Lifetime is not "local models only", and own keys are not
+    // a separate plan. What is free for everyone is never listed as something Lifetime sells.
+    expect(all).not.toMatch(/local models|API key|not included|separate plans/i);
+    for (const line of LIFETIME.includes)
+      expect(line).not.toMatch(/chat|live call|own key|Ollama|LM Studio/i);
     // Not on sale: no price, no checkout, an early list by email.
     expect(LIFETIME.state).toBe('not-on-sale');
     expect(all).not.toMatch(/£\s?\d/);
@@ -271,18 +308,41 @@ describe('pricing follows the Lifetime rule', () => {
     await withSwitch(null);
     const html = await renderPage('plans');
     const text = textOf(html);
-    const start = html.indexOf('aria-labelledby="plan-lifetime"');
-    const lifetimeCard = textOf(html.slice(start, html.indexOf('</article>', start)));
+    const cardOf = (id: string) => {
+      const start = html.indexOf(`aria-labelledby="plan-${id}"`);
+      return textOf(html.slice(start, html.indexOf('</article>', start)));
+    };
+    const lifetimeCard = cardOf('lifetime');
     expect(lifetimeCard).toContain('Not on sale yet');
     expect(lifetimeCard).not.toMatch(/forever|unlimited|£\s?\d/i);
-    for (const term of ['One payment', 'No renewal', 'Local models only'])
-      expect(text).toContain(term);
+    for (const term of ['One payment', 'No renewal', 'Heavier work unlocked'])
+      expect(lifetimeCard).toContain(term);
+    for (const line of HEAVIER) expect(lifetimeCard).toContain(line);
+    expect(lifetimeCard).toContain('Hosted AI, Renor’s own online providers, is a separate plan.');
+    expect(lifetimeCard).toContain('Price published when it goes on sale');
+    // The Free card says what is free for everyone.
+    const freeCard = cardOf('free');
+    expect(freeCard).toContain('Free for everyone, always');
+    for (const line of [
+      'Chat, conversation and live calls',
+      'Your own API keys',
+      'Local models, such as Ollama or LM Studio',
+      'No credits are used when the answer comes from your own key or a local model.',
+    ])
+      expect(freeCard).toContain(line);
+    // The paused monthly cards do not repeat it, and the old rule is gone from the whole page.
+    expect(cardOf('pro')).not.toContain('Free for everyone, always');
     expect(text).toContain(
-      'Cloud AI providers and API keys are not included in Lifetime: they are separate plans.',
+      'Chat, live calls, your own keys and local models are free for everyone.',
+    );
+    expect(text).not.toMatch(
+      /Local models only|not included in Lifetime|on your own local models/i,
     );
     expect(text).toContain('Monthly plans · paused');
     expect(text).not.toMatch(/forever/i);
     expect(text).not.toMatch(/Recommended/);
+    // Hosting and publishing charges are not decided: no price and no date for them anywhere.
+    expect(text).not.toMatch(/(?:hosting|publishing)[^.]*(?:£\s?\d|per month|from \d)/i);
   });
 
   it('every other place that names Lifetime uses the same rule', async () => {
@@ -297,6 +357,7 @@ describe('pricing follows the Lifetime rule', () => {
       FEATURES.find((f) => f.id === 'billing')?.text,
       PLAN_FAQ.find((item) => /Lifetime/.test(item.q))?.a,
       KNOWLEDGE.find((entry) => entry.id === 'plan-lifetime')?.answer,
+      KNOWLEDGE.find((entry) => entry.id === 'plans-overview')?.answer,
       release9.RELEASE_9_GROUPS.flatMap((group) => group.notes).find((note) =>
         note.startsWith('Lifetime'),
       ),
@@ -304,9 +365,36 @@ describe('pricing follows the Lifetime rule', () => {
     for (const mention of mentions) {
       expect(mention).toBeDefined();
       expect(mention).toMatch(/one payment/i);
-      expect(mention).toMatch(/no renewal|never renews/i);
-      expect(mention).toMatch(/local models/i);
+      expect(mention).toMatch(/no renewal/i);
+      expect(mention).toMatch(/Code AI and the Website Builder without the weekly limit/);
+      expect(mention).toMatch(/more projects/i);
+      expect(mention).toMatch(/background jobs on your Mac/i);
+      expect(mention).toMatch(/agents (?:working )?in parallel/i);
       expect(mention).not.toMatch(/forever|unlimited/i);
+      expect(mention).not.toMatch(
+        /local models only|on your own local models|not included in Lifetime/i,
+      );
     }
+    // The FAQ and the Guide also say what is free, and that hosted AI is separate.
+    for (const answer of [mentions[2], mentions[3], mentions[4]]) {
+      expect(answer).toContain(
+        'Chat, live calls, your own keys and local models are free for everyone.',
+      );
+      expect(answer).toContain('Hosted AI, Renor’s own online providers, is a separate plan.');
+    }
+    expect(PLAN_FAQ.find((item) => /free for everyone/i.test(item.q))?.a).toMatch(
+      /No credits are used when the answer comes from your own key or a local model\.$/,
+    );
+    // The Release 9 notes carry the free rule too, and the Guide's standing instruction matches.
+    expect(release9.RELEASE_9_GROUPS.flatMap((group) => group.notes)).toContain(
+      'Chat, live calls, your own keys and local models are free for everyone.',
+    );
+    const guide = readFileSync(
+      path.resolve(__dirname, '../../src/lib/business/receptionist/answer.ts'),
+      'utf-8',
+    );
+    expect(guide).toMatch(/your own API keys and local models are free for everyone/);
+    expect(guide).toMatch(/hosted AI is a separate plan/);
+    expect(guide).not.toMatch(/local models only|API keys are separate plans/);
   });
 });

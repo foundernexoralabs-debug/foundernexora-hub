@@ -319,8 +319,9 @@ export default function RenorPage() {
             <article className="flex flex-col rounded-2xl border border-border bg-card p-7">
               <p className="text-sm font-semibold">Plans</p>
               <p className="mt-3 flex-1 type-copy text-muted-foreground">
-                Free is open today. Lifetime is one payment, with no renewal, for Renor on your own
-                local models. The monthly plans are paused, and nothing is on sale yet.
+                Free is open today: chat, live calls, your own keys and local models are free for
+                everyone. Lifetime is one payment, with no renewal, for the heavier work. The
+                monthly plans are paused, and nothing is on sale yet.
               </p>
               <Link
                 href="/renor/plans"
