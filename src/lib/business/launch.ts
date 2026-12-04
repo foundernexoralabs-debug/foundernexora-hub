@@ -9,7 +9,6 @@
 //   - the storyboard adds up to 60 seconds and every shot names a real screen;
 //   - the beta invitation is a mailto to the one public address: there is no form backend.
 import { CONTACT_EMAIL, RENOR_LABS_STORE_URL } from '@/lib/business/ecosystem';
-import { RELEASE_9_LIVE, withRelease9Features } from '@/lib/business/release-9';
 
 /* ── Feature status ────────────────────────────────────────────────────── */
 
@@ -60,7 +59,7 @@ export interface Feature {
   icon: FeatureIcon;
 }
 
-const BASE_FEATURES: readonly Feature[] = [
+export const FEATURES: readonly Feature[] = [
   {
     id: 'chat',
     title: 'Chat that keeps context',
@@ -139,6 +138,48 @@ const BASE_FEATURES: readonly Feature[] = [
     icon: 'gauge',
   },
   {
+    id: 'saved-keys',
+    title: 'Keys that follow you',
+    text: 'Provider keys, your GitHub token and connection settings are saved to your account, encrypted, on every device you sign in on.',
+    status: 'beta',
+    icon: 'key',
+  },
+  {
+    id: 'mac',
+    title: 'Your Mac keeps working',
+    text: 'Pair a Mac in Settings and it works on long jobs in the background. Steps that need your yes wait for your approval on any device.',
+    status: 'beta',
+    icon: 'laptop',
+  },
+  {
+    id: 'agents',
+    title: 'Agents and a model picker',
+    text: 'Several agents at once in Code AI, the Website Builder and research, with a model picker in each room.',
+    status: 'beta',
+    icon: 'agents',
+  },
+  {
+    id: 'actions',
+    title: 'Renor does it for you',
+    text: 'Ask Chat to open a project, change the appearance, check a site’s status or make a share link, and it does it.',
+    status: 'beta',
+    icon: 'wand',
+  },
+  {
+    id: 'connections',
+    title: 'One list of connections',
+    text: 'Everything Renor connects to in one place, Composio included, with the right one suggested when a request needs it.',
+    status: 'beta',
+    icon: 'puzzle',
+  },
+  {
+    id: 'export',
+    title: 'Export and import',
+    text: 'Your whole workspace in one file, and back again, with a preview before anything is written.',
+    status: 'beta',
+    icon: 'archive',
+  },
+  {
     id: 'billing',
     title: 'Paid plans',
     text: 'Lifetime: one payment, no renewal, for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents in parallel. Pro, Plus and Max (£12, £29 and £79 a month) are paused. Billing is not live: nothing can be bought yet.',
@@ -167,9 +208,6 @@ const BASE_FEATURES: readonly Feature[] = [
     icon: 'puzzle',
   },
 ];
-
-/** Every feature card, with Release 9's cards (before the planned ones) once it is live. */
-export const FEATURES: readonly Feature[] = withRelease9Features(BASE_FEATURES, RELEASE_9_LIVE);
 
 /* ── Who it is for, how it works ───────────────────────────────────────── */
 

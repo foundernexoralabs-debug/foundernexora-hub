@@ -1,19 +1,18 @@
 // @polsia:user-owned — What's new: the Renor app's release notes, for /renor/whats-new.
 //
 // Shipped releases are copied word for word from the app's own What's new list
-// (src/release/whatsNew.js on the app's main branch, read on 28 November 2026; Release 7 is the
-// release live on app.renor.app). Release 8 never shipped on its own: its work ships inside
-// Release 9. Release 9 joins the top of the list only when its switch is on (release-9.ts).
-import {
-  RELEASE_9_GROUPS,
-  RELEASE_9_INTRO,
-  RELEASE_9_LIVE_ON,
-  RELEASE_9_STILL_PROVING,
-  RELEASE_9_TITLE,
-  type ReleaseNoteGroup,
-} from '@/lib/business/release-9';
+// (src/release/whatsNew.js at a6c6c8ce, the commit live on app.renor.app, read on 4 December 2026).
+// Release 8 is live since 30 November 2026; the app itself shows it without a date, so the date
+// here is the day it went live (version.json built 30 Nov, 23:33 UTC). Release 9, the app's next
+// release, joins the top of the list only when its switch is on (release-9.ts).
+import { RELEASE_9_LIVE_ON, RELEASE_9_NOTES, RELEASE_9_TITLE } from '@/lib/business/release-9';
 
 export const WHATS_NEW_PATH = '/renor/whats-new';
+
+export interface ReleaseNoteGroup {
+  title: string;
+  notes: readonly string[];
+}
 
 export interface Release {
   id: string;
@@ -32,6 +31,19 @@ const notes = (...items: string[]): readonly ReleaseNoteGroup[] => [{ title: '',
 
 /** Every release that is live or was live on app.renor.app, newest first. */
 export const SHIPPED_RELEASES: readonly Release[] = [
+  {
+    id: 'release-8',
+    title: 'Release 8',
+    date: '2026-11-30',
+    groups: notes(
+      'Your keys and your work are saved to your account, and you can export your whole workspace and bring it back in.',
+      'Chat answers your first message right away, reads calmly on a phone, and can do things in the app for you. A live call carries on when an AI provider drops out.',
+      'Code AI keeps a working app working: a change that breaks it is put back. Each room has a model picker, and several agents can work at once.',
+      'Notes can summarise, tidy up, continue your writing and make tasks, each with Undo. Tasks turns a goal into dated steps.',
+      'Pair a Mac in Settings and it works on long jobs in the background. Steps that need your yes wait for your approval on any device.',
+      'Chat, live calls, your own keys and local models are free. When a free key reaches its limit, Renor waits for it instead of stopping.',
+    ),
+  },
   {
     id: 'release-7',
     title: 'Release 7',
@@ -112,9 +124,7 @@ export function release9Entry(liveOn: string): Release {
     id: 'release-9',
     title: RELEASE_9_TITLE,
     date: liveOn,
-    intro: RELEASE_9_INTRO,
-    groups: RELEASE_9_GROUPS,
-    stillProving: RELEASE_9_STILL_PROVING,
+    groups: notes(...RELEASE_9_NOTES),
   };
 }
 

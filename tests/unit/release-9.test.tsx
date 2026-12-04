@@ -1,11 +1,14 @@
-// @polsia:user-owned — Release 9 is prepared behind one switch (src/lib/business/release-9.ts).
+// @polsia:user-owned — Release 8 is live; the app's next release (Release 9) is prepared behind
+// one switch (src/lib/business/release-9.ts).
 //
-// With the switch off (the default), no Release 9-only claim renders on any page, in the
-// structured data or in the Renor Guide. With it on, the release notes, the build-log entry, the
-// capabilities and the feature cards all appear, and the two unproven items stay labelled as
-// unproven. Plans are always worded by the model the founder approved on 28 November 2026: chat,
-// live calls, your own keys and local models are free for everyone; Lifetime is one payment, no
-// renewal, for the heavier work; hosted AI is a separate plan.
+// Release 8 went live on app.renor.app on 30 November 2026 (app commit a6c6c8ce; /version.json
+// names "Release 8"). Its notes, build-log entry, capabilities and feature cards are part of the
+// site's ordinary content. With the Release 9 switch off (the default), no Release 9-only claim
+// renders on any page, in the structured data or in the Renor Guide. With it on, the release notes,
+// the build-log entry and the capability changes all appear. Plans are always worded by the model
+// the founder approved on 28 November 2026: chat, live calls, your own keys and local models are
+// free for everyone; Lifetime is one payment, no renewal, for the heavier work; hosted AI is a
+// separate plan.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
@@ -109,7 +112,7 @@ describe('with the switch off, no Release 9-only claim renders', () => {
     const { RELEASE_9_ONLY_PHRASES } = await withSwitch(null);
     const text = textOf(await renderBuildLog());
     for (const phrase of RELEASE_9_ONLY_PHRASES) expect(text, `“${phrase}”`).not.toContain(phrase);
-    expect(text).toContain('Release 7: quicker, and one continuous Chat');
+    expect(text).toContain('Release 8: your things follow you, and work keeps going');
   });
 
   it('in the data every page and the Guide read from', async () => {
@@ -132,27 +135,114 @@ describe('with the switch off, no Release 9-only claim renders', () => {
     });
     for (const phrase of RELEASE_9_ONLY_PHRASES)
       expect(everything, `“${phrase}”`).not.toContain(phrase);
-    expect(LATEST_RELEASE.title).toBe('Release 7');
+    expect(LATEST_RELEASE.title).toBe('Release 8');
     expect(RELEASES.map((release) => release.id)).not.toContain('release-9');
+    // "Paste any key" is in Release 9 only: planned until the switch is on.
+    expect(CAPABILITIES.find((c) => c.id === 'models-paste-key')?.status).toBe('planned');
+  });
+});
+
+describe('Release 8 is the release live on app.renor.app', () => {
+  /** The app's own Release 8 notes (src/release/whatsNew.js at a6c6c8ce), word for word. */
+  const APP_RELEASE_8 = [
+    'Your keys and your work are saved to your account, and you can export your whole workspace and bring it back in.',
+    'Chat answers your first message right away, reads calmly on a phone, and can do things in the app for you. A live call carries on when an AI provider drops out.',
+    'Code AI keeps a working app working: a change that breaks it is put back. Each room has a model picker, and several agents can work at once.',
+    'Notes can summarise, tidy up, continue your writing and make tasks, each with Undo. Tasks turns a goal into dated steps.',
+    'Pair a Mac in Settings and it works on long jobs in the background. Steps that need your yes wait for your approval on any device.',
+    'Chat, live calls, your own keys and local models are free. When a free key reaches its limit, Renor waits for it instead of stopping.',
+  ];
+
+  it('What’s new lists Releases 8 to 2, newest first, Release 8 in the app’s own words', async () => {
+    await withSwitch(null);
+    const { RELEASES, LATEST_RELEASE, releaseNotes } = await import(
+      '../../src/lib/business/releases'
+    );
+    expect(RELEASES.map((release) => release.title)).toEqual([
+      'Release 8',
+      'Release 7',
+      'Release 6',
+      'Release 5',
+      'Release 4',
+      'Release 3',
+      'Release 2',
+    ]);
+    expect(LATEST_RELEASE.date).toBe('2026-11-30');
+    expect(releaseNotes(LATEST_RELEASE)).toEqual(APP_RELEASE_8);
+    const dates = RELEASES.map((release) => release.date);
+    expect(dates).toEqual([...dates].sort().reverse());
+    const text = textOf(await renderPage('whatsNew'));
+    expect(text).toContain('Release 8 is live now.');
+    expect(text).toContain('30 November 2026');
+    for (const note of APP_RELEASE_8) expect(text).toContain(textOf(note));
+    // Release 8 shipped on its own: the site never says it did not.
+    expect(text).not.toMatch(/did not ship on its own/);
+    expect(text.indexOf('Release 8')).toBeLessThan(text.indexOf('Release 7'));
+  });
+
+  it('the home page links to Release 8 and the build log leads with it', async () => {
+    await withSwitch(null);
+    const html = await renderPage('home');
+    expect(textOf(html)).toContain('What’s new in Release 8');
+    expect(html).toContain('href="/renor/whats-new#release-8"');
+    const { MILESTONES } = await import('../../src/lib/business/ecosystem');
+    expect(MILESTONES[0]?.date).toBe('2026-11-30');
+    expect(MILESTONES[0]?.title).toBe('Release 8: your things follow you, and work keeps going');
+  });
+
+  it('the capabilities and feature cards it brought render, as preview, before anything planned', async () => {
+    await withSwitch(null);
+    const text = textOf(await renderPage('capabilities'));
+    const { CAPABILITIES, CAPABILITIES_CHECKED } = await import(
+      '../../src/lib/business/capabilities'
+    );
+    expect(CAPABILITIES_CHECKED).toEqual({
+      iso: '2026-12-04',
+      label: '4 December 2026',
+      release: 'Release 8',
+    });
+    for (const id of [
+      'chat-actions',
+      'code-agents',
+      'models-picker',
+      'models-saved-keys',
+      'workspace-export',
+      'workspace-share',
+    ]) {
+      const capability = CAPABILITIES.find((c) => c.id === id);
+      expect(capability?.status, id).toBe('preview');
+      expect(text, id).toContain(textOf(capability?.name ?? '∅'));
+    }
+    const renor = textOf(await renderPage('renor'));
+    const { FEATURES } = await import('../../src/lib/business/launch');
+    const added = ['saved-keys', 'mac', 'agents', 'actions', 'connections', 'export'];
+    for (const id of added) {
+      const feature = FEATURES.find((f) => f.id === id);
+      expect(feature?.status, id).toBe('beta');
+      expect(renor).toContain(feature?.title ?? '∅');
+    }
+    const lastNew = Math.max(...added.map((id) => FEATURES.findIndex((f) => f.id === id)));
+    expect(lastNew).toBeLessThan(FEATURES.findIndex((feature) => feature.status === 'planned'));
+  });
+
+  it('the Guide names Release 8 as the newest release', async () => {
+    await withSwitch(null);
+    const { KNOWLEDGE } = await import('../../src/lib/business/receptionist/knowledge');
+    expect(KNOWLEDGE.find((item) => item.id === 'latest-release')?.answer).toMatch(
+      /^Release 8 is the newest Renor release, live since 30 November 2026\./,
+    );
+    expect(KNOWLEDGE.some((item) => item.id === 'release-9')).toBe(false);
   });
 });
 
 describe('with the switch on, Release 9 renders', () => {
-  it('at the top of What’s new: the founder’s note, every group, and what is still being proven', async () => {
+  it('at the top of What’s new, in the app’s own words', async () => {
     const release9 = await withSwitch(LIVE_ON);
     const text = textOf(await renderPage('whatsNew'));
     expect(text).toContain('Release 9 is live now.');
-    expect(text).toContain(release9.RELEASE_9_INTRO);
-    for (const group of release9.RELEASE_9_GROUPS) {
-      expect(text).toContain(group.title);
-      for (const note of group.notes) expect(text).toContain(textOf(note));
-    }
-    expect(text).toContain('Still being proven with real AI providers');
-    for (const item of release9.RELEASE_9_STILL_PROVING) expect(text).toContain(item);
+    for (const note of release9.RELEASE_9_NOTES) expect(text).toContain(textOf(note));
     expect(text).toContain('3 December 2026');
-    expect(text).toContain(release9.RELEASE_8_NOTE);
-    // Release 9 sits above Release 7.
-    expect(text.indexOf('Release 9')).toBeLessThan(text.indexOf('Release 7'));
+    expect(text.indexOf('Release 9')).toBeLessThan(text.indexOf('Release 8'));
   });
 
   it('on the home page: the release link and the newest build-log entry', async () => {
@@ -161,35 +251,22 @@ describe('with the switch on, Release 9 renders', () => {
     const text = textOf(html);
     expect(text).toContain('What’s new in Release 9');
     expect(html).toContain('href="/renor/whats-new#release-9"');
-    expect(text).toContain('Release 9: your things follow you, and work keeps going');
+    expect(text).toContain('Release 9: full-screen on phones, and keys added from Chat');
   });
 
   it('on /renor/capabilities and in the structured data', async () => {
     const release9 = await withSwitch(LIVE_ON);
-    const html = await renderPage('capabilities');
-    const text = textOf(html);
-    for (const capability of release9.RELEASE_9_CAPABILITIES) {
-      expect(text, capability.id).toContain(textOf(capability.name));
-      expect(capability.status, capability.id).toBe('preview');
+    const text = textOf(await renderPage('capabilities'));
+    const { CAPABILITIES } = await import('../../src/lib/business/capabilities');
+    for (const [id, change] of Object.entries(release9.RELEASE_9_CAPABILITY_CHANGES)) {
+      const capability = CAPABILITIES.find((c) => c.id === id);
+      expect(capability, id).toBeDefined();
+      if (change.status) expect(capability?.status, id).toBe(change.status);
+      if (change.text) expect(text, id).toContain(textOf(change.text));
     }
-    for (const updated of Object.values(release9.RELEASE_9_CAPABILITY_TEXT))
-      expect(text).toContain(textOf(updated));
+    expect(CAPABILITIES.find((c) => c.id === 'models-paste-key')?.status).toBe('preview');
     const { identityGraph } = await import('../../src/lib/business/search-identity');
-    const graph = JSON.stringify(identityGraph());
-    expect(graph).toContain('Your Mac keeps working');
-    expect(graph).toContain('Keys that follow your account');
-  });
-
-  it('as feature cards on /renor, before anything planned', async () => {
-    const release9 = await withSwitch(LIVE_ON);
-    const text = textOf(await renderPage('renor'));
-    for (const feature of release9.RELEASE_9_FEATURES) expect(text).toContain(feature.title);
-    const { FEATURES } = await import('../../src/lib/business/launch');
-    const lastNew = Math.max(
-      ...release9.RELEASE_9_FEATURES.map((f) => FEATURES.findIndex((x) => x.id === f.id)),
-    );
-    const firstPlanned = FEATURES.findIndex((feature) => feature.status === 'planned');
-    expect(lastNew).toBeLessThan(firstPlanned);
+    expect(JSON.stringify(identityGraph())).toContain('Paste any key');
   });
 
   it('in the build log on Zero to Proof, dated the day it went live', async () => {
@@ -197,14 +274,14 @@ describe('with the switch on, Release 9 renders', () => {
     const { MILESTONES } = await import('../../src/lib/business/ecosystem');
     expect(MILESTONES[0]?.date).toBe(LIVE_ON);
     const text = textOf(await renderBuildLog());
-    expect(text).toContain('Release 9: your things follow you, and work keeps going');
+    expect(text).toContain('Release 9: full-screen on phones, and keys added from Chat');
   });
 
   it('in the Renor Guide', async () => {
     await withSwitch(LIVE_ON);
     const { KNOWLEDGE } = await import('../../src/lib/business/receptionist/knowledge');
     const entry = KNOWLEDGE.find((item) => item.id === 'release-9');
-    expect(entry?.answer).toMatch(/Still being proven with real AI providers/);
+    expect(entry?.answer).toMatch(/never sent to the AI/);
     expect(entry?.source.href).toBe('/renor/whats-new#release-9');
     expect(KNOWLEDGE.find((item) => item.id === 'latest-release')?.answer).toMatch(
       /^Release 9 is the newest Renor release/,
@@ -213,25 +290,12 @@ describe('with the switch on, Release 9 renders', () => {
 });
 
 describe('Release 9 copy stays honest', () => {
-  it('never claims the two unproven items as proven, done or fixed for good', async () => {
-    const release9 = await withSwitch(LIVE_ON);
-    const notes = release9.RELEASE_9_GROUPS.flatMap((group) => group.notes).join(' ');
-    // The first-message fix and the self-repair loop appear only under "still being proven".
-    expect(notes).not.toMatch(/first message/i);
-    expect(notes).not.toMatch(/repair/i);
-    expect(release9.RELEASE_9_STILL_PROVING).toHaveLength(2);
-    for (const item of release9.RELEASE_9_STILL_PROVING)
-      expect(item).toMatch(/not yet been confirmed with real AI providers/);
-  });
-
   it('has no fake numbers, testimonials or hype, and never says "bot"', async () => {
     const release9 = await withSwitch(LIVE_ON);
     const copy = JSON.stringify({
-      intro: release9.RELEASE_9_INTRO,
-      groups: release9.RELEASE_9_GROUPS,
-      proving: release9.RELEASE_9_STILL_PROVING,
-      caps: release9.RELEASE_9_CAPABILITIES,
-      features: release9.RELEASE_9_FEATURES,
+      notes: release9.RELEASE_9_NOTES,
+      summary: release9.RELEASE_9_SUMMARY,
+      changes: release9.RELEASE_9_CAPABILITY_CHANGES,
       milestone: release9.release9Milestone(LIVE_ON),
     });
     expect(copy).not.toMatch(/\bbots?\b/i);
@@ -244,8 +308,14 @@ describe('Release 9 copy stays honest', () => {
     expect(copy.match(/\b20\d\d\b/g) ?? []).toEqual(
       (copy.match(/\b20\d\d\b/g) ?? []).filter((year) => year === LIVE_ON.slice(0, 4)),
     );
-    // Gmail and Calendar writes need setup that is not done: they are not announced.
-    expect(copy).not.toMatch(/Gmail|Calendar/);
+    // YouTube channel connection needs Google Cloud setup that is not done: not announced.
+    expect(copy).not.toMatch(/Gmail|Calendar|YouTube/);
+  });
+
+  it('moves a status only up from planned to preview, never straight to live', async () => {
+    const release9 = await withSwitch(LIVE_ON);
+    for (const change of Object.values(release9.RELEASE_9_CAPABILITY_CHANGES))
+      if (change.status) expect(change.status).toBe('preview');
   });
 });
 
@@ -351,16 +421,16 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
     const { FEATURES } = await import('../../src/lib/business/launch');
     const { PLAN_FAQ } = await import('../../src/lib/business/plans');
     const { KNOWLEDGE } = await import('../../src/lib/business/receptionist/knowledge');
-    const release9 = await import('../../src/lib/business/release-9');
+    const { RELEASES } = await import('../../src/lib/business/releases');
+    const release8Notes = RELEASES.find((r) => r.id === 'release-8')?.groups.flatMap(
+      (g) => g.notes,
+    );
     const mentions = [
       CAPABILITIES.find((c) => c.id === 'access-paid-plans')?.text,
       FEATURES.find((f) => f.id === 'billing')?.text,
       PLAN_FAQ.find((item) => /Lifetime/.test(item.q))?.a,
       KNOWLEDGE.find((entry) => entry.id === 'plan-lifetime')?.answer,
       KNOWLEDGE.find((entry) => entry.id === 'plans-overview')?.answer,
-      release9.RELEASE_9_GROUPS.flatMap((group) => group.notes).find((note) =>
-        note.startsWith('Lifetime'),
-      ),
     ];
     for (const mention of mentions) {
       expect(mention).toBeDefined();
@@ -385,9 +455,10 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
     expect(PLAN_FAQ.find((item) => /free for everyone/i.test(item.q))?.a).toMatch(
       /No credits are used when the answer comes from your own key or a local model\.$/,
     );
-    // The Release 9 notes carry the free rule too, and the Guide's standing instruction matches.
-    expect(release9.RELEASE_9_GROUPS.flatMap((group) => group.notes)).toContain(
-      'Chat, live calls, your own keys and local models are free for everyone.',
+    // The app's Release 8 notes carry the free rule too, and the Guide's standing instruction
+    // matches.
+    expect(release8Notes?.join(' ')).toContain(
+      'Chat, live calls, your own keys and local models are free.',
     );
     const guide = readFileSync(
       path.resolve(__dirname, '../../src/lib/business/receptionist/answer.ts'),

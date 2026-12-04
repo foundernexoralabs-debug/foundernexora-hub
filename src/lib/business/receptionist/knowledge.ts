@@ -40,12 +40,7 @@ import {
   REFUND_NOTE,
   SEPARATE_FROM_PLANS,
 } from '@/lib/business/plugins';
-import {
-  RELEASE_9_GROUPS,
-  RELEASE_9_LIVE_ON,
-  RELEASE_9_STILL_PROVING,
-  RELEASE_9_SUMMARY,
-} from '@/lib/business/release-9';
+import { RELEASE_9_LIVE_ON, RELEASE_9_NOTES, RELEASE_9_SUMMARY } from '@/lib/business/release-9';
 import { LATEST_RELEASE, releaseNotes, WHATS_NEW_PATH } from '@/lib/business/releases';
 
 /** Where an answer comes from: shown as a link under every answer. */
@@ -122,8 +117,8 @@ const release9Entries: KnowledgeEntry[] = RELEASE_9_LIVE_ON
       {
         id: 'release-9',
         title: 'What is in Renor Release 9?',
-        keywords: ['release 9', 'mac', 'background', 'keys saved', 'export', 'agents', 'composio'],
-        answer: `Release 9 brings ${RELEASE_9_SUMMARY.charAt(0).toLowerCase()}${RELEASE_9_SUMMARY.slice(1)} ${RELEASE_9_GROUPS[1]?.notes[0] ?? ''} Still being proven with real AI providers: ${RELEASE_9_STILL_PROVING.join(' ')}`,
+        keywords: ['release 9', 'phone', 'light mode', 'paste key', 'renor computer', 'mac'],
+        answer: `Release 9 brings ${RELEASE_9_SUMMARY.charAt(0).toLowerCase()}${RELEASE_9_SUMMARY.slice(1)} ${RELEASE_9_NOTES[4] ?? ''}`,
         source: { label: 'What’s new · Release 9', href: `${WHATS_NEW_PATH}#release-9` },
       },
     ]

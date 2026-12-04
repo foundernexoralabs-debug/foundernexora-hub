@@ -1,7 +1,7 @@
 // @polsia:user-owned — /renor/whats-new: the Renor app's release notes, newest first, in the words
-// each release shipped with. The newest release is the one live on app.renor.app. Release 9 joins
-// the top only when its switch is on (src/lib/business/release-9.ts); until then this page shows
-// Release 7 and earlier, and nothing from Release 9. Content: src/lib/business/releases.ts.
+// each release shipped with. The newest release is the one live on app.renor.app (Release 8, since
+// 30 November 2026). The app's next release, Release 9, joins the top only when its switch is on
+// (src/lib/business/release-9.ts); until then nothing from it shows. Content: releases.ts.
 import { ArrowUpRight, FlaskConical } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -11,7 +11,6 @@ import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { FOUNDER } from '@/lib/business/founder';
-import { RELEASE_8_NOTE, RELEASE_9_LIVE } from '@/lib/business/release-9';
 import { LATEST_RELEASE, RELEASES, type Release, WHATS_NEW_PATH } from '@/lib/business/releases';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
@@ -172,7 +171,7 @@ export default function WhatsNewPage() {
             <ReleaseEntry key={release.id} release={release} latest={index === 0} />
           ))}
           <p className="mt-6 border-t border-border pt-8 type-meta text-muted-foreground">
-            {RELEASE_9_LIVE ? `${RELEASE_8_NOTE} ` : ''}Before Release 2, Renor’s progress is in{' '}
+            Before Release 2, Renor’s progress is in{' '}
             <Link
               href="/zero-to-proof#log"
               className="font-semibold text-link underline-offset-4 hover:underline"

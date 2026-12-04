@@ -7,12 +7,7 @@
 //   - an external link is https and verified by a person before it is added;
 //   - a social channel without a confirmed URL stays null and is never guessed.
 
-import {
-  RELEASE_9_LIVE,
-  RELEASE_9_LIVE_ON,
-  withRelease9Milestone,
-  withRelease9RenorAreas,
-} from '@/lib/business/release-9';
+import { RELEASE_9_LIVE_ON, withRelease9Milestone } from '@/lib/business/release-9';
 import { RENOR_WEB_PREVIEW_URL } from '@/lib/business/renor-links';
 
 export const STATUS = {
@@ -129,7 +124,7 @@ export interface RenorArea {
   screenshot?: { src: string; alt: string; width: number; height: number };
 }
 
-const BASE_RENOR_AREAS: readonly RenorArea[] = [
+export const RENOR_AREAS: readonly RenorArea[] = [
   {
     id: 'chat',
     name: 'Chat AI',
@@ -141,6 +136,7 @@ const BASE_RENOR_AREAS: readonly RenorArea[] = [
       'Reads images, PDFs and long files, and remembers them for follow-up questions',
       'Voice: dictate with pause and resume, hear answers read aloud, or say “Hey Renor”',
       'Hands work to Code AI or the Website Builder when you ask it to build',
+      'Opens rooms and projects, checks a site’s status and makes share links when you ask',
     ],
     limits:
       'Answers depend on the provider you connect. The free models available by default handle files and tools well, but are not yet at the level of the strongest assistants on hard reasoning.',
@@ -163,6 +159,7 @@ const BASE_RENOR_AREAS: readonly RenorArea[] = [
       'Runs Python in your browser: sandboxed, no network, 10-second limit',
       'Checks multi-file builds against your brief before marking them ready',
       'Pauses a build when a provider limit runs out, and resumes it later',
+      'Puts back a change that breaks a working app',
     ],
     limits:
       'Proven on small and medium apps, not yet on large multi-feature projects. Python runs the standard library only. Publishing goes to GitHub Pages only.',
@@ -203,16 +200,14 @@ const BASE_RENOR_AREAS: readonly RenorArea[] = [
       '“Remind me to call Sam tomorrow at 5” becomes a task with a real deadline',
       'Projects that keep their builds and verification together',
       'Renor remembers facts you ask it to keep, and forgets them when you ask',
+      'Notes can summarise, tidy up, continue your writing and make tasks, each with Undo',
+      'Export your whole workspace and import it again, with a preview first',
+      'A paired Mac works on long jobs in the background, with approvals on any device',
     ],
-    limits: 'Deadlines and memory are still being proven in daily use.',
+    limits:
+      'Deadlines and memory are still being proven in daily use, and so are the Notes and Tasks actions added on 30 November. Background jobs need a paired Mac that is switched on.',
   },
 ];
-
-/** Renor's areas as the site shows them: Release 9's additions join only once it is live. */
-export const RENOR_AREAS: readonly RenorArea[] = withRelease9RenorAreas(
-  BASE_RENOR_AREAS,
-  RELEASE_9_LIVE,
-);
 
 /**
  * What kind of step a build-log entry records, read from its own detail line:
@@ -237,6 +232,14 @@ export interface Milestone {
 }
 
 const BASE_MILESTONES: readonly Milestone[] = [
+  {
+    date: '2026-11-30',
+    title: 'Release 8: your things follow you, and work keeps going',
+    detail:
+      'Keys and work saved to your account, with a full export and import. A paired Mac works on long jobs in the background, and steps that need your yes wait for approval on any device. A model picker in each room, several agents at once, and Notes and Tasks that act on what you write. Chat, live calls, your own keys and local models are free.',
+    where: 'app',
+    kind: 'shipped',
+  },
   {
     date: '2026-11-13',
     title: 'Release 7: quicker, and one continuous Chat',
