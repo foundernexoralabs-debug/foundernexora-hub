@@ -55,9 +55,19 @@ export type CapabilityAreaId =
   | 'voice'
   | 'youtube'
   | 'models'
+  | 'computer'
   | 'access';
 
-export type CapabilityIcon = 'chat' | 'code' | 'globe' | 'folder' | 'mic' | 'video' | 'cpu' | 'key';
+export type CapabilityIcon =
+  | 'chat'
+  | 'code'
+  | 'globe'
+  | 'folder'
+  | 'mic'
+  | 'video'
+  | 'cpu'
+  | 'laptop'
+  | 'key';
 
 export interface CapabilityArea {
   id: CapabilityAreaId;
@@ -153,7 +163,7 @@ const BASE_CAPABILITY_AREAS: readonly CapabilityArea[] = [
     icon: 'mic',
     room: { path: '/chat', label: 'Try it in Chat' },
     limit:
-      'The free voices download once (about 90 MB) and run on your device. On a slow device, its own system voice reads instead, and the free male voices are less natural than the female ones.',
+      'The free voices download once (about 90 MB) and run on your device. On a slow device, its own system voice reads instead, and the free male voices are less natural than the female ones. On Safari, read aloud is not reliable in the current release.',
   },
   {
     id: 'youtube',
@@ -172,13 +182,23 @@ const BASE_CAPABILITY_AREAS: readonly CapabilityArea[] = [
     icon: 'cpu',
     room: { path: '/settings/ai', label: 'Open AI settings' },
     limit:
-      'Not every provider has been tested with a real key yet, and Composio has not yet been tested against the real service.',
+      'Not every provider has been tested with a real key yet, Composio has not yet been tested against the real service, and choosing an OmniRoute model from the picker is not reliable in the current release.',
+  },
+  {
+    id: 'computer',
+    name: 'Your Mac and agents',
+    summary:
+      'Hand Renor long jobs and let them keep going: a paired Mac works in the background, several agents split the work, and a step that needs your yes waits for you on any device.',
+    icon: 'laptop',
+    room: { path: '/settings/ai', label: 'Pair a Mac in Settings' },
+    limit:
+      'Background jobs need a paired Mac that is switched on and online; no other computer can be paired yet. Pairing and keeping phone and Mac in step are still being proven: some Macs have needed pairing again.',
   },
   {
     id: 'access',
     name: 'Access and plans',
     summary:
-      'Renor runs in your browser. Start free with an email or a Google account, and always see where your AI credits stand.',
+      'Renor runs in your browser. Start free with email, Google or GitHub, and always see where your AI credits stand.',
     icon: 'key',
     room: { path: '/plans', label: 'See your plan' },
     limit: PAID_PLANS_NOTICE,
@@ -294,6 +314,13 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     feature: 'code',
   },
   {
+    id: 'code-keep-working',
+    area: 'code',
+    name: 'A working app stays working',
+    text: 'A change that breaks an app that was working is put back, so you never lose the version that ran.',
+    status: 'preview',
+  },
+  {
     id: 'code-python',
     area: 'code',
     name: 'Python in your browser',
@@ -308,14 +335,6 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     text: 'One click to repair a bug, audit what the code really does, improve its design, features or speed, explain it, or write its tests.',
     status: 'preview',
     feature: 'code',
-  },
-  {
-    id: 'code-agents',
-    area: 'code',
-    name: 'Several agents at once',
-    text: 'Code AI, the Website Builder and research split independent work across up to four agents, and Stop reaches every one of them.',
-    status: 'preview',
-    feature: 'agents',
   },
   {
     id: 'code-computer',
@@ -337,13 +356,6 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     name: 'Publish to GitHub Pages',
     text: 'Put a finished app on GitHub Pages from Code AI with your GitHub account, after you confirm. Only the exact files that passed the checks are published.',
     status: 'preview',
-  },
-  {
-    id: 'code-computer-engine',
-    area: 'code',
-    name: 'Renor Computer on your own machine',
-    text: 'A real Chrome you can watch and take over, with a terminal and files, running on a computer you own. In development, and not ready to install yet.',
-    status: 'planned',
   },
 
   /* ── Website Builder ──────────────────────────────────────────────── */
@@ -435,6 +447,22 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     feature: 'notes-tasks',
   },
   {
+    id: 'workspace-notes-ai',
+    area: 'workspace',
+    name: 'Notes that act',
+    text: 'Summarise a note, tidy it up, continue your writing or make tasks from it, each with Undo.',
+    status: 'preview',
+    feature: 'notes-tasks',
+  },
+  {
+    id: 'workspace-tasks-plan',
+    area: 'workspace',
+    name: 'Goals into dated steps',
+    text: 'Give Tasks a goal and it turns it into dated steps you can work through.',
+    status: 'preview',
+    feature: 'notes-tasks',
+  },
+  {
     id: 'workspace-reminders',
     area: 'workspace',
     name: 'Reminders from Chat',
@@ -443,14 +471,6 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     feature: 'notes-tasks',
   },
 
-  {
-    id: 'computer-mac',
-    area: 'workspace',
-    name: 'Your Mac keeps working',
-    text: 'Pair a Mac in Settings and it works on long jobs in the background, even with every tab closed. Steps that need your yes wait for your approval on any device.',
-    status: 'preview',
-    feature: 'mac',
-  },
   {
     id: 'workspace-export',
     area: 'workspace',
@@ -567,6 +587,39 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     status: 'planned',
   },
 
+  /* ── Your Mac and agents ──────────────────────────────────────────── */
+  {
+    id: 'code-computer-engine',
+    area: 'computer',
+    name: 'Renor Computer on your Mac',
+    text: 'Pair a Mac in Settings with a one-time code and it works on long jobs in the background, even with every tab closed. A full Chrome on your own machine that you can watch and take over is still in development.',
+    status: 'preview',
+    feature: 'mac',
+  },
+  {
+    id: 'code-agents',
+    area: 'computer',
+    name: 'Several agents at once',
+    text: 'Code AI, the Website Builder and research split independent work across up to four agents, and Stop reaches every one of them.',
+    status: 'preview',
+    feature: 'agents',
+  },
+  {
+    id: 'computer-approvals',
+    area: 'computer',
+    name: 'Approvals on any device',
+    text: 'A step that needs your yes waits for your approval, and you can give it from any device you are signed in on.',
+    status: 'preview',
+    feature: 'mac',
+  },
+  {
+    id: 'computer-continuity',
+    area: 'computer',
+    name: 'Phone and computer in step',
+    text: 'What you say in Chat on your phone shows on your computer within seconds, and the other way round.',
+    status: 'preview',
+  },
+
   /* ── Access and plans ─────────────────────────────────────────────── */
   {
     id: 'access-browser',
@@ -579,7 +632,14 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     id: 'access-account',
     area: 'access',
     name: 'Free account',
-    text: `Sign up with your email. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card. ${FREE_FOR_EVERYONE.summary}`,
+    text: `Sign up with your email and a password, or continue with Google or GitHub. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card. ${FREE_FOR_EVERYONE.summary}`,
+    status: 'live',
+  },
+  {
+    id: 'access-free-core',
+    area: 'access',
+    name: 'Free for everyone',
+    text: `${FREE_FOR_EVERYONE.summary} ${FREE_FOR_EVERYONE.note} When a free key reaches its limit, Renor waits for it instead of stopping.`,
     status: 'live',
   },
   {

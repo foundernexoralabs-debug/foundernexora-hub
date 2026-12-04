@@ -74,8 +74,8 @@ export const RELEASE_9_CAPABILITY_CHANGES: Readonly<Record<string, CapabilityCha
   'code-computer': {
     text: 'Say what to check (“play a round and tell me if scoring works”) and Renor clicks, types, holds keys, taps and drags inside the running app, then tells you what it really measured. Take control or stop at any moment; it never types passwords or payment details.',
   },
-  'computer-mac': {
-    text: 'Pair a Mac in Settings and it works on long jobs in the background, even with every tab closed. It stays paired across browsers and the installed app.',
+  'code-computer-engine': {
+    text: 'Pair a Mac in Settings with a one-time code and it works on long jobs in the background, even with every tab closed, and it stays paired across browsers and the installed app. A full Chrome on your own machine that you can watch and take over is still in development.',
   },
 };
 

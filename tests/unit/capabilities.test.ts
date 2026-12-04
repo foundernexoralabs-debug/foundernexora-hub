@@ -58,8 +58,43 @@ describe('statuses', () => {
     expect(status('builder-publish')).toBe('planned');
     expect(status('access-desktop')).toBe('planned');
     expect(status('access-extensions')).toBe('planned');
+    // In the app's next release (Release 9), not live yet: planned until its switch is on.
     expect(status('models-paste-key')).toBe('planned');
-    expect(status('code-computer-engine')).toBe('planned');
+  });
+
+  it('matches what Release 8 (live since 30 November 2026) really shipped, and no more', () => {
+    const find = (id: string) => CAPABILITIES.find((c) => c.id === id);
+    expect(CAPABILITIES_CHECKED.release).toBe('Release 8');
+    // Mac pairing for background jobs shipped in Release 8: no longer planned, still being proven.
+    const mac = find('code-computer-engine');
+    expect(mac?.status).toBe('preview');
+    expect(mac?.area).toBe('computer');
+    expect(mac?.text).toMatch(/Pair a Mac/);
+    // The part that is not built is still said to be in development.
+    expect(mac?.text).toMatch(/still in development/);
+    for (const id of [
+      'computer-approvals',
+      'computer-continuity',
+      'code-agents',
+      'models-picker',
+      'workspace-notes-ai',
+      'workspace-tasks-plan',
+    ])
+      expect(find(id)?.status, id).toBe('preview');
+    expect(find('access-free-core')?.status).toBe('live');
+    expect(find('access-free-core')?.text).toContain(
+      'Chat, live calls, your own keys and local models are free for everyone.',
+    );
+  });
+
+  it('names every sign-in method the app shows: email and password, Google and GitHub', () => {
+    // Checked on 4 December 2026 by loading https://app.renor.app/ signed out.
+    const account = CAPABILITIES.find((c) => c.id === 'access-account')?.text ?? '';
+    expect(account).toMatch(/email and a password/);
+    expect(account).toMatch(/Google/);
+    expect(account).toMatch(/GitHub/);
+    const access = CAPABILITY_AREAS.find((area) => area.id === 'access')?.summary ?? '';
+    expect(access).toMatch(/email, Google or GitHub/);
   });
 
   it('agrees with the /renor feature cards on what is planned', () => {
