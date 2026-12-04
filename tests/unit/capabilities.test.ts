@@ -210,7 +210,7 @@ describe('the page', () => {
     vi.stubEnv('SKIP_ENV_VALIDATION', '1');
     const { default: sitemap } = await import('../../src/app/sitemap');
     const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    for (const route of ['/', '/renor', '/renor/plans', CAPABILITIES_PATH])
+    for (const route of ['/', '/renor', '/renor/plans', '/renor/whats-new', CAPABILITIES_PATH])
       expect(paths).toContain(route);
   });
 });
