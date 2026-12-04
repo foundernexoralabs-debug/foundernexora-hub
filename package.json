@@ -8,13 +8,15 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-app-sync.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "format": "biome format --write",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:app-sync": "node scripts/check-app-sync.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.4.0",

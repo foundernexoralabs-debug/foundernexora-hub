@@ -76,11 +76,12 @@ describe('statuses', () => {
       'computer-approvals',
       'computer-continuity',
       'code-agents',
-      'models-picker',
       'workspace-notes-ai',
       'workspace-tasks-plan',
     ])
       expect(find(id)?.status, id).toBe('preview');
+    // The app has the model picker verified in production.
+    expect(find('models-picker')?.status).toBe('live');
     expect(find('access-free-core')?.status).toBe('live');
     expect(find('access-free-core')?.text).toContain(
       'Chat, live calls, your own keys and local models are free for everyone.',

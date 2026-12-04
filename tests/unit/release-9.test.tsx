@@ -204,7 +204,6 @@ describe('Release 8 is the release live on app.renor.app', () => {
     for (const id of [
       'chat-actions',
       'code-agents',
-      'models-picker',
       'models-saved-keys',
       'workspace-export',
       'workspace-share',
