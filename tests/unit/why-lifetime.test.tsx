@@ -1,7 +1,9 @@
 // @polsia:user-owned — "Why Lifetime" (founder decision, 5 December 2026): Lifetime is £149, paid
 // once, and still not on sale. The block on /renor/plans and the teaser on /renor make the case in
-// the founder's outcome lines, and every outcome shows the registry status of the features it rests
-// on, so a preview feature can never read as live. Nothing in either can take money, the price
+// the founder's outcome lines. "Lifetime unlocks" holds only what the app gates (LIFETIME_UNLOCKS);
+// what is free for everyone sits apart under "Included for everyone", so nothing free reads as
+// Lifetime-only. Every outcome shows the registry status of the features it rests on, so a preview
+// feature can never read as live. Nothing in either can take money, the price
 // comparison names no company and says only what its basis supports, and the structured data has
 // no Offer for Lifetime: not InStock, not PreOrder, nothing, until it can really be bought.
 import { createElement } from 'react';
@@ -10,18 +12,24 @@ import { describe, expect, it, vi } from 'vitest';
 import PlansPage from '../../src/app/(custom)/renor/plans/page';
 import { CAPABILITIES, type Capability } from '../../src/lib/business/capabilities';
 import {
+  FREE_FOR_EVERYONE,
+  LIFETIME,
+  LIFETIME_DOES_NOT_PAY_FOR,
   LIFETIME_PRICE,
   LIFETIME_REFUND,
   LIFETIME_STATUS,
+  LIFETIME_UNLOCKS,
   LIFETIME_UPDATES,
   PLANS,
 } from '../../src/lib/business/plans';
 import { identityGraph } from '../../src/lib/business/search-identity';
 import {
+  INCLUDED_FOR_EVERYONE_OUTCOMES,
   LIFETIME_COMPARISON,
   LIFETIME_OUTCOMES,
   LIFETIME_PURCHASE_TERMS,
   LIFETIME_TEASER,
+  LIFETIME_UNLOCK_OUTCOMES,
   outcomeCapabilities,
   outcomeStatus,
   WHY_LIFETIME,
@@ -54,14 +62,46 @@ const COMPETITORS =
   /lovable|bolt|replit|\bv0\b|base44|cursor|windsurf|bubble|webflow|wix|squarespace|framer|copilot|chatgpt|claude/i;
 
 describe('Why Lifetime: the outcomes', () => {
-  it('are the founder’s lines, in the founder’s order', () => {
-    expect(LIFETIME_OUTCOMES.map((outcome) => outcome.title)).toEqual([
-      'No monthly bill, ever',
+  it('“Lifetime unlocks” is exactly what the app gates, one outcome per unlock, in the app’s order', () => {
+    expect(LIFETIME_UNLOCK_OUTCOMES.map((outcome) => outcome.unlock)).toEqual(
+      LIFETIME_UNLOCKS.map((unlock) => unlock.id),
+    );
+    expect(LIFETIME_UNLOCK_OUTCOMES.map((outcome) => outcome.title)).toEqual([
       'Build apps and websites without a weekly limit',
-      'Publish to your own GitHub',
+      'More projects',
       'Renor keeps your projects running on your own Mac',
       'Agents working in parallel',
     ]);
+    // The one number, Free's active projects, is the plans page's own.
+    const free = PLANS.find((plan) => plan.id === 'free');
+    const projects = LIFETIME_UNLOCK_OUTCOMES.find((outcome) => outcome.id === 'more-projects');
+    expect(projects?.text).toContain(`than Free’s ${free?.allowances.activeProjects},`);
+    expect(JSON.stringify(LIFETIME_UNLOCK_OUTCOMES).match(/\d+/g)).toEqual([
+      String(free?.allowances.activeProjects),
+    ]);
+  });
+
+  it('“Included for everyone” holds what Free has too, and none of it is sold as Lifetime', () => {
+    expect(INCLUDED_FOR_EVERYONE_OUTCOMES.map((outcome) => outcome.title)).toEqual([
+      'No monthly bill, ever, with your own AI keys or local models',
+      'Publish to your own GitHub',
+    ]);
+    // Own keys and local models are free for everyone (FREE_FOR_EVERYONE), never a Lifetime unlock.
+    expect(FREE_FOR_EVERYONE.includes).toContain('Your own API keys');
+    for (const outcome of LIFETIME_UNLOCK_OUTCOMES) {
+      expect(outcome.title, outcome.id).not.toMatch(/monthly bill|own key|local model|GitHub/i);
+      expect(outcome.capabilityIds, outcome.id).not.toContain('models-own-key');
+      expect(outcome.capabilityIds, outcome.id).not.toContain('code-publish');
+    }
+    for (const outcome of INCLUDED_FOR_EVERYONE_OUTCOMES)
+      expect(LIFETIME.includes.join(' '), outcome.id).not.toContain(outcome.title);
+    expect(LIFETIME_OUTCOMES).toEqual([
+      ...LIFETIME_UNLOCK_OUTCOMES,
+      ...INCLUDED_FOR_EVERYONE_OUTCOMES,
+    ]);
+  });
+
+  it('keeps the terms: the 14-day refund and included updates, as the founder wrote them', () => {
     expect(LIFETIME_PURCHASE_TERMS.map((term) => term.title)).toEqual([
       '14-day refund',
       'Future updates to Lifetime features included',
@@ -112,6 +152,7 @@ describe('Why Lifetime: the outcomes', () => {
     // Own keys are a preview, so the outcome that leans on them is no better than preview.
     expect(status('no-monthly-bill')).toBe('preview');
     expect(status('no-weekly-limit')).toBe('live');
+    expect(status('more-projects')).toBe('live');
   });
 
   it('promise nothing unlimited or for ever, and keep hosted AI at Free’s allowance', () => {
@@ -155,6 +196,28 @@ describe('Why Lifetime on /renor/plans', () => {
     expect(block).toContain(WHY_LIFETIME.title);
     expect(block).toContain(LIFETIME_STATUS.line);
     expect(block).toContain('£149 once. Then build on your own terms.');
+  });
+
+  it('renders the unlocks and the included-for-everyone outcomes in their own groups', () => {
+    const group = (name: string) => {
+      const start = blockHtml.indexOf(`data-group="${name}"`);
+      expect(start, name).toBeGreaterThan(-1);
+      const next = blockHtml.indexOf('data-group=', start + 12);
+      return blockHtml.slice(blockHtml.indexOf('>', start) + 1, next === -1 ? undefined : next);
+    };
+    const ids = (html: string) => [...html.matchAll(/data-outcome="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids(group('unlocks'))).toEqual(LIFETIME_UNLOCK_OUTCOMES.map((outcome) => outcome.id));
+    expect(ids(group('everyone'))).toEqual(
+      INCLUDED_FOR_EVERYONE_OUTCOMES.map((outcome) => outcome.id),
+    );
+    expect(textOf(group('unlocks'))).toMatch(/^Lifetime unlocks /);
+    expect(textOf(group('everyone'))).toMatch(
+      /^Included for everyone On Free too, with or without Lifetime\./,
+    );
+    // What Lifetime does not include, beside the payment's terms.
+    const payment = textOf(group('payment'));
+    expect(payment).toContain('Not included');
+    for (const line of LIFETIME_DOES_NOT_PAY_FOR.lines) expect(payment).toContain(line);
   });
 
   it('shows every outcome with each feature’s registry status, and no badge better than it', () => {
@@ -207,14 +270,16 @@ describe('Why Lifetime on /renor/plans', () => {
 });
 
 describe('the Lifetime teaser on /renor', () => {
-  it('repeats only live outcomes, and the terms', () => {
+  it('repeats only live Lifetime unlocks, and the terms: nothing free for everyone', () => {
     for (const id of LIFETIME_TEASER.outcomeIds) {
-      const outcome = LIFETIME_OUTCOMES.find((entry) => entry.id === id);
+      const outcome = LIFETIME_UNLOCK_OUTCOMES.find((entry) => entry.id === id);
       expect(outcome, id).toBeDefined();
       if (outcome) expect(outcomeStatus(outcome), id).toBe('live');
     }
+    for (const outcome of INCLUDED_FOR_EVERYONE_OUTCOMES)
+      expect(LIFETIME_TEASER.points.join(' '), outcome.id).not.toMatch(/monthly bill|GitHub/i);
     expect([...LIFETIME_TEASER.points]).toEqual([
-      'One payment: no monthly bill, ever.',
+      'One payment, never renewed.',
       'Build apps and websites without a weekly limit.',
       '14-day refund. Future updates to Lifetime features included.',
     ]);

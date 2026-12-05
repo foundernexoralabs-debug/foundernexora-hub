@@ -2,9 +2,13 @@
 // plans page (full block) and the Renor page's plans teaser (short version).
 //
 // Founder decision, 5 December 2026: Lifetime is approved at £149, one payment, and it is still not
-// on sale. The outcomes are the founder's own lines. Each one rests on capabilities in the site's
-// registry (capabilities.ts), and the page shows those capabilities with the registry's status, so
-// a preview feature can never read as live here. Lifetime itself starts only when it goes on sale.
+// on sale. The block keeps two things apart (coordinator correction, 5 December 2026):
+//   - "Lifetime unlocks": only what the Renor app gates behind Lifetime, one outcome per id in
+//     LIFETIME_UNLOCKS (the app's api/_lib/plans.js), in the app's order;
+//   - "Included for everyone": outcomes people get on Free too, so nothing free reads as
+//     Lifetime-only.
+// Each outcome rests on capabilities in the site's registry (capabilities.ts), and the page shows
+// them with the registry's status, so a preview feature can never read as live here.
 // tests/unit/why-lifetime.test.tsx holds every rule below.
 import {
   CAPABILITIES,
@@ -13,13 +17,16 @@ import {
   type CapabilityStatus,
 } from '@/lib/business/capabilities';
 import {
+  LIFETIME_DOES_NOT_PAY_FOR,
   LIFETIME_PRICE,
   LIFETIME_REFUND,
   LIFETIME_STATUS,
+  type LIFETIME_UNLOCKS,
   LIFETIME_UPDATES,
+  PLANS,
 } from '@/lib/business/plans';
 
-export type LifetimeOutcomeIcon = 'wallet' | 'build' | 'github' | 'mac' | 'agents';
+export type LifetimeOutcomeIcon = 'build' | 'projects' | 'mac' | 'agents' | 'wallet' | 'github';
 
 export interface LifetimeOutcome {
   id: string;
@@ -32,21 +39,58 @@ export interface LifetimeOutcome {
   capabilityIds: readonly string[];
 }
 
-/** The outcomes, in the order the page shows them. */
-export const LIFETIME_OUTCOMES: readonly LifetimeOutcome[] = [
-  {
-    id: 'no-monthly-bill',
-    title: 'No monthly bill, ever',
-    text: 'Bring your own AI keys or local models. Lifetime never renews; your AI provider bills you directly for what you use, and a local model costs nothing to run.',
-    icon: 'wallet',
-    capabilityIds: ['models-choice', 'models-own-key'],
-  },
+/** A Lifetime unlock: the app entitlement (LIFETIME_UNLOCKS id) the outcome stands for. */
+export interface LifetimeUnlockOutcome extends LifetimeOutcome {
+  unlock: (typeof LIFETIME_UNLOCKS)[number]['id'];
+}
+
+/** Free's active projects, as the plans page shows them: the one number the unlocks compare to. */
+const FREE_PROJECTS = PLANS.find((plan) => plan.id === 'free')?.allowances.activeProjects;
+
+/** What the app gates behind Lifetime, in LIFETIME_UNLOCKS order. Nothing free for everyone. */
+export const LIFETIME_UNLOCK_OUTCOMES: readonly LifetimeUnlockOutcome[] = [
   {
     id: 'no-weekly-limit',
+    unlock: 'noWeeklyBuildLimit',
     title: 'Build apps and websites without a weekly limit',
     text: 'Code AI and the Website Builder with no weekly cap on builds, on your own keys or local models. Renor’s hosted AI keeps the same weekly allowance as Free.',
     icon: 'build',
     capabilityIds: ['code-build', 'builder-facts'],
+  },
+  {
+    id: 'more-projects',
+    unlock: 'moreProjects',
+    title: 'More projects',
+    text: `Room for more active projects than Free’s ${FREE_PROJECTS}, so finished work never has to make way for the next idea.`,
+    icon: 'projects',
+    capabilityIds: ['workspace-projects'],
+  },
+  {
+    id: 'own-mac',
+    unlock: 'backgroundJobs',
+    title: 'Renor keeps your projects running on your own Mac',
+    text: 'More background time on your own Mac than Free: pair it once and long jobs carry on with every tab closed. Your Mac needs to be switched on and online.',
+    icon: 'mac',
+    capabilityIds: ['code-computer-engine'],
+  },
+  {
+    id: 'parallel-agents',
+    unlock: 'parallelAgents',
+    title: 'Agents working in parallel',
+    text: 'More agent jobs at once on your own keys than Free allows: Code AI, the Website Builder and research split independent work, and Stop reaches every one.',
+    icon: 'agents',
+    capabilityIds: ['code-agents'],
+  },
+];
+
+/** Included for everyone, Free too: shown so nobody pays for it thinking it is Lifetime-only. */
+export const INCLUDED_FOR_EVERYONE_OUTCOMES: readonly LifetimeOutcome[] = [
+  {
+    id: 'no-monthly-bill',
+    title: 'No monthly bill, ever, with your own AI keys or local models',
+    text: 'Your AI provider bills you directly for what you use, and a local model costs nothing to run. Renor charges nothing for either.',
+    icon: 'wallet',
+    capabilityIds: ['models-choice', 'models-own-key'],
   },
   {
     id: 'own-github',
@@ -55,20 +99,12 @@ export const LIFETIME_OUTCOMES: readonly LifetimeOutcome[] = [
     icon: 'github',
     capabilityIds: ['code-publish'],
   },
-  {
-    id: 'own-mac',
-    title: 'Renor keeps your projects running on your own Mac',
-    text: 'Pair your Mac once and long jobs carry on in the background, even with every tab closed. Your Mac needs to be switched on and online.',
-    icon: 'mac',
-    capabilityIds: ['code-computer-engine'],
-  },
-  {
-    id: 'parallel-agents',
-    title: 'Agents working in parallel',
-    text: 'Code AI, the Website Builder and research split independent work across several agents, and Stop reaches every one of them.',
-    icon: 'agents',
-    capabilityIds: ['code-agents'],
-  },
+];
+
+/** Every outcome the block shows, unlocks first. */
+export const LIFETIME_OUTCOMES: readonly LifetimeOutcome[] = [
+  ...LIFETIME_UNLOCK_OUTCOMES,
+  ...INCLUDED_FOR_EVERYONE_OUTCOMES,
 ];
 
 /** The terms that come with the payment itself, not with a feature: no status applies to them. */
@@ -96,23 +132,36 @@ export const WHY_LIFETIME = {
   id: 'why-lifetime',
   eyebrow: 'Why Lifetime',
   title: `${LIFETIME_PRICE.label} once. Then build on your own terms.`,
-  lede: 'Lifetime is access to Renor’s platform, run on your own AI keys, local models, computer and storage. One payment, no renewal, and no monthly bill from Renor.',
+  lede: 'Lifetime is access to Renor’s platform, run on your own AI keys, local models, computer and storage. One payment, no renewal. Here is what it unlocks, what stays free for everyone, and what it does not include.',
   /** Said with the block, because nothing in it can be bought yet. */
   notice: LIFETIME_STATUS.line,
+  unlocks: {
+    title: 'Lifetime unlocks',
+    note: 'What the Renor app opens up with Lifetime.',
+  },
+  everyone: {
+    title: 'Included for everyone',
+    note: 'On Free too, with or without Lifetime.',
+  },
+  notIncluded: {
+    title: 'Not included',
+    lines: LIFETIME_DOES_NOT_PAY_FOR.lines,
+  },
+  terms: { title: 'The payment', note: 'What comes with paying once.' },
   statusNote:
     'Each outcome shows the Renor features it rests on, with their status in the app today.',
 } as const;
 
-/** The short version, for the plans teaser on /renor. Only live outcomes, and the terms. */
+/** The short version, for the plans teaser on /renor. Only live unlocks, and the terms. */
 export const LIFETIME_TEASER = {
   title: `Lifetime: ${LIFETIME_PRICE.label}, paid once`,
   status: LIFETIME_STATUS.label,
   points: [
-    'One payment: no monthly bill, ever.',
+    'One payment, never renewed.',
     'Build apps and websites without a weekly limit.',
     '14-day refund. Future updates to Lifetime features included.',
   ],
-  /** The outcomes the points above repeat: the tests hold each one to a live status. */
+  /** The outcomes the points above repeat: the tests hold each one to a live Lifetime unlock. */
   outcomeIds: ['no-weekly-limit'],
   link: { href: `/renor/plans#${WHY_LIFETIME.id}`, label: 'Why Lifetime' },
 } as const;
