@@ -1,9 +1,10 @@
-// @polsia:user-owned — Renor's plans: Free (open; chat, live calls, your own keys and local models
-// are free for everyone), Lifetime (one payment, no renewal, for the heavier work; not on sale
-// yet) and the monthly Pro, Plus and Max (prices approved 31 October 2026, paused). Hosted AI is a
-// separate plan. No paid plan can be bought until checkout goes live, so paid buttons join an early list
-// by email. How billing, cancelling and refunds work links to /renor/billing. Rules enforced by
-// tests/unit/plans.test.ts.
+// @polsia:user-owned — Renor's plans, by the commercial model of RENOR-OS-003 §7: Free (open; chat,
+// live calls, your own keys and local models are free for everyone), Lifetime (one payment, no
+// renewal, for the heavier work; not on sale, no price announced) and Renor Managed AI, the future
+// monthly Pro, Plus and Max (prices approved 31 October 2026, paused). "What you pay for, and to
+// whom" says who is paid for what, including the providers people pay directly. Nothing can be
+// bought, so paid buttons join an early list by email. How billing, cancelling and refunds work
+// links to /renor/billing. Rules enforced by tests/unit/plans.test.ts.
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,12 +15,14 @@ import {
   Info,
   Layers,
   Mail,
+  Minus,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Eyebrow, PageHero, SectionHeading } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { FaqList } from '@/components/custom/faq-list';
+import { WhoYouPay } from '@/components/custom/who-you-pay';
 import { Button } from '@/components/ui/button';
 import { BILLING_PATH, BILLING_TITLE } from '@/lib/business/billing';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
@@ -27,27 +30,81 @@ import {
   ALLOWANCES_LABEL,
   ALLOWANCES_NOTE,
   allowanceLines,
+  COMMERCIAL_STATUS,
   FREE_FOR_EVERYONE,
   LIFETIME,
+  LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_STATUS,
+  MANAGED_AI,
+  NOTHING_TO_BUY,
   PAID_PLANS_NOTICE,
   PLAN_FAQ,
   PLAN_PRINCIPLES,
   PLANS,
   type Plan,
+  WHO_YOU_PAY,
 } from '@/lib/business/plans';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Renor plans — Free, Lifetime, Pro, Plus and Max',
+  title: 'Renor plans — Free, Lifetime and Managed AI',
   description:
-    'Start Renor free today: chat, live calls, your own keys and local models are free for everyone. Lifetime is one payment with no renewal, for the heavier work. The monthly plans are paused.',
+    'Chat, live calls, your own keys and local models are free for everyone. Lifetime will be one payment for the heavier work; it is not on sale yet and has no price.',
   path: '/renor/plans',
 });
 
 const ALLOWANCE_ICONS = { credits: Gauge, projects: Boxes, jobs: Layers, models: Cpu } as const;
 
 const INLINE_LINK = 'font-medium text-foreground underline underline-offset-4';
+
+const STATE_TONE: Record<(typeof COMMERCIAL_STATUS)[number]['tone'], string> = {
+  open: 'border-emerald-600/35 bg-emerald-50 text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-400/10 dark:text-emerald-200',
+  waiting: 'border-brand-500/40 bg-brand-50 text-link dark:bg-brand-500/10',
+  paused: 'border-border bg-muted text-muted-foreground',
+};
+
+/** Where each way to use Renor stands today, beside the hero. Nothing in it can be bought. */
+function TodayCard() {
+  return (
+    <aside
+      aria-labelledby="today-title"
+      className="rounded-3xl border border-border bg-card p-6 shadow-lg sm:p-7"
+    >
+      <h2 id="today-title" className="text-sm font-semibold tracking-[0.12em] uppercase">
+        Where things stand today
+      </h2>
+      <dl className="mt-5 grid gap-4">
+        {COMMERCIAL_STATUS.map((entry) => (
+          <div
+            key={entry.id}
+            data-commercial={entry.id}
+            className="grid gap-1 border-b border-border pb-4 last:border-b-0 last:pb-0"
+          >
+            <dt className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+              <span className="font-display text-lg font-semibold tracking-tight">
+                {entry.name}
+              </span>
+              <span
+                className={cn(
+                  'rounded-full border px-2.5 py-0.5 text-sm font-semibold',
+                  STATE_TONE[entry.tone],
+                )}
+              >
+                {entry.state}
+              </span>
+            </dt>
+            <dd className="type-meta text-muted-foreground">{entry.detail}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 flex gap-3 rounded-2xl border border-border bg-band p-4 type-meta font-medium text-foreground">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-link" />
+        <span>{NOTHING_TO_BUY}</span>
+      </p>
+    </aside>
+  );
+}
 
 /** The FAQ as the list renders it: an answer that points to the full rules ends with that link. */
 const FAQ_ITEMS = PLAN_FAQ.map((item) => ({
@@ -199,7 +256,7 @@ function LifetimeCard() {
           {LIFETIME.name}
         </h3>
         <span className="rounded-full border border-border bg-muted px-2.5 py-1 text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-          Not on sale yet
+          {LIFETIME_STATUS.label}
         </span>
       </div>
       <p className="mt-2 type-meta text-muted-foreground">{LIFETIME.forWho}</p>
@@ -217,19 +274,49 @@ function LifetimeCard() {
       <p className="mt-5 font-display text-[1.375rem] leading-snug font-semibold tracking-tight text-balance">
         {LIFETIME.headline}
       </p>
-      <p className="mt-2 type-meta text-muted-foreground">{LIFETIME.price}.</p>
+      <p className="mt-2 type-meta font-medium text-foreground" data-lifetime-price>
+        {LIFETIME.price}. Nothing can be bought yet.
+      </p>
 
-      <ul className="mt-6 grid gap-3 type-copy">
-        {LIFETIME.includes.map((line) => (
-          <li key={line} className="flex gap-3">
-            <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-link" />
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-5 flex gap-3 rounded-2xl border border-border bg-band p-4 type-copy">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-8">
+        <div>
+          <p className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            What it unlocks
+          </p>
+          <ul className="mt-4 grid gap-3 type-copy" data-lifetime-unlocks>
+            {LIFETIME.includes.map((line) => (
+              <li key={line} className="flex gap-3">
+                <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-link" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            {LIFETIME_DOES_NOT_PAY_FOR.title}
+          </p>
+          <ul className="mt-4 grid gap-3 type-copy text-muted-foreground" data-lifetime-excludes>
+            {LIFETIME_DOES_NOT_PAY_FOR.lines.map((line) => (
+              <li key={line} className="flex gap-3">
+                <Minus aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p className="mt-6 flex gap-3 rounded-2xl border border-border bg-band p-4 type-copy">
         <Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-link" />
-        <span>{LIFETIME.hostedAi}</span>
+        <span>
+          {LIFETIME.hostedAi}{' '}
+          <a
+            href="#who-you-pay"
+            className="font-semibold text-link underline-offset-4 hover:underline"
+          >
+            Who you pay, and for what
+          </a>
+        </span>
       </p>
 
       <div className="mt-auto pt-7">
@@ -250,16 +337,15 @@ export default function PlansPage() {
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PageHero
         eyebrow="Renor plans"
-        title="Free to start. Fair as you grow."
+        title="Free for everyone. Pay once for the heavier work."
         lede={
           <>
-            Sign up for Free today and use Renor in your browser. {FREE_FOR_EVERYONE.summary}{' '}
-            Lifetime is one payment, with no renewal, for the heavier work.{' '}
-            <strong className="font-semibold text-foreground">
-              The monthly plans are paused, and nothing is on sale yet.
-            </strong>
+            {FREE_FOR_EVERYONE.summary} Lifetime is one payment, with no renewal, for the heavier
+            work. AI on your own keys is billed by your provider, never by Renor.{' '}
+            <strong className="font-semibold text-foreground">{LIFETIME_STATUS.line}</strong>
           </>
         }
+        aside={<TodayCard />}
       >
         <Button asChild variant="brand" size="xl">
           <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
@@ -268,7 +354,7 @@ export default function PlansPage() {
           </a>
         </Button>
         <Button asChild variant="outline" size="xl">
-          <a href="#plans">Compare plans</a>
+          <a href="#who-you-pay">Who you pay</a>
         </Button>
       </PageHero>
 
@@ -286,7 +372,7 @@ export default function PlansPage() {
             <div>
               <p>
                 <span className="font-semibold">Paid plans are not on sale yet. </span>
-                {PAID_PLANS_NOTICE} Prices are in pounds sterling per month. {ALLOWANCES_NOTE}
+                {PAID_PLANS_NOTICE} Monthly prices are in pounds sterling. {ALLOWANCES_NOTE}
               </p>
               <Link
                 href={BILLING_PATH}
@@ -303,15 +389,26 @@ export default function PlansPage() {
             <LifetimeCard />
           </div>
 
+          <section
+            id="who-you-pay"
+            aria-labelledby="who-you-pay-title"
+            className="mt-20 scroll-mt-20 border-t border-border pt-12"
+          >
+            <div className="max-w-3xl">
+              <h3 id="who-you-pay-title" className="font-display type-subheading">
+                {WHO_YOU_PAY.title}
+              </h3>
+              <p className="mt-3 type-copy text-pretty text-muted-foreground">{WHO_YOU_PAY.lede}</p>
+            </div>
+            <WhoYouPay className="mt-8" rowHeading="h4" />
+          </section>
+
           <section aria-labelledby="monthly-title" className="mt-20 border-t border-border pt-10">
             <div className="max-w-2xl">
               <h3 id="monthly-title" className="font-display type-subheading">
-                Monthly plans · paused
+                {MANAGED_AI.heading}
               </h3>
-              <p className="mt-3 type-copy text-muted-foreground">
-                Pro, Plus and Max keep their approved prices and planned allowances of hosted AI,
-                Renor’s own online providers. They are paused while Free and Lifetime come first.
-              </p>
+              <p className="mt-3 type-copy text-muted-foreground">{MANAGED_AI.summary}</p>
             </div>
             <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-5">
               {PLANS.filter((plan) => plan.state !== 'open').map((plan) => (

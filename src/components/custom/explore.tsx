@@ -14,6 +14,7 @@ import {
   Lock,
   Mail,
   Megaphone,
+  Plug,
   Receipt,
   Route,
   ShoppingBag,
@@ -45,6 +46,7 @@ const ICONS: Record<DestinationIcon, typeof Sparkles> = {
   lock: Lock,
   file: FileText,
   checklist: ListChecks,
+  plug: Plug,
 };
 
 const CARD =

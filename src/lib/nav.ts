@@ -25,6 +25,13 @@ export const navItems: NavItem[] = [
     order: 1.5,
   },
   {
+    label: 'Integrations',
+    href: '/renor/integrations',
+    group: 'primary',
+    menu: 'Renor',
+    order: 1.6,
+  },
+  {
     label: 'What’s new',
     href: '/renor/whats-new',
     group: 'primary',
@@ -54,6 +61,13 @@ export const navItems: NavItem[] = [
     group: 'footer',
     menu: 'Renor',
     order: 0.5,
+  },
+  {
+    label: 'Integrations',
+    href: '/renor/integrations',
+    group: 'footer',
+    menu: 'Renor',
+    order: 0.6,
   },
   {
     label: 'What’s new',

@@ -14,10 +14,17 @@ function JsonLd({ data }: { data: Record<string, unknown> }) {
 /**
  * Who Renor is, for search engines: FounderLab (the Organization) makes Renor (a WebApplication,
  * also known as Renor AI), published on the Renor website. Built in src/lib/business/search-identity.ts.
- * Pass `page` to add the page itself and its breadcrumb trail.
+ * Pass `page` to add the page itself and its breadcrumb trail, and `extra` for page-specific nodes.
  */
-export function RenorIdentityJsonLd({ page }: { page?: Parameters<typeof webPageNodes>[0] }) {
-  return <JsonLd data={identityGraph(page ? webPageNodes(page) : [])} />;
+export function RenorIdentityJsonLd({
+  page,
+  extra = [],
+}: {
+  page?: Parameters<typeof webPageNodes>[0];
+  /** More nodes for this page, e.g. the list of integrations. */
+  extra?: readonly Record<string, unknown>[];
+}) {
+  return <JsonLd data={identityGraph([...(page ? webPageNodes(page) : []), ...extra])} />;
 }
 
 const STORE_NAME = 'Renor Plugin Store';

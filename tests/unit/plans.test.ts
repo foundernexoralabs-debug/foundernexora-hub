@@ -3,19 +3,31 @@
 // unlimited use, and no paid plan can be bought: none links to a checkout until it goes live.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import PlansPage from '../../src/app/(custom)/renor/plans/page';
 import { BILLING_PATH } from '../../src/lib/business/billing';
 import { CONTACT_MAILTO, RENOR_APP_URL } from '../../src/lib/business/ecosystem';
 import {
   ALLOWANCES_LABEL,
   ALLOWANCES_NOTE,
   allowanceLines,
+  COMMERCIAL_STATUS,
   earlyListHref,
+  FREE_FOR_EVERYONE_IDS,
+  LIFETIME,
+  LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_STATUS,
+  LIFETIME_UNLOCKS,
+  MANAGED_AI,
+  NOTHING_TO_BUY,
   PAID_PLANS_NOTICE,
   PLAN_FAQ,
   PLANS,
   PRICES_APPROVED_ON,
   priceList,
+  WHO_YOU_PAY,
 } from '../../src/lib/business/plans';
 
 const plan = (id: string) => PLANS.find((entry) => entry.id === id);
@@ -143,5 +155,128 @@ describe('plans', () => {
 
   it('nothing still calls the top plan "Advanced"', () => {
     expect(JSON.stringify(PLANS)).not.toMatch(/"Advanced"/);
+  });
+});
+
+/** Visible text of server-rendered markup. */
+const textOf = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** A price figure, or a month or year, which no Lifetime line may carry until the founder sets one. */
+const PRICE_OR_DATE =
+  /£\s?\d|\$\s?\d|€\s?\d|\b\d+(?:\.\d+)?\s?(?:GBP|USD|EUR|pounds?)\b|\b20\d\d\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i;
+
+describe('the commercial model (RENOR-OS-003 §7)', () => {
+  it('mirrors the app’s FREE_FOR_EVERYONE and LIFETIME_UNLOCKS ids, in the app’s order', () => {
+    // api/_lib/plans.js in the Renor app (release/9 at 43594835).
+    expect([...FREE_FOR_EVERYONE_IDS]).toEqual(['chat', 'liveCalls', 'ownKeys', 'localModels']);
+    expect(LIFETIME_UNLOCKS.map((unlock) => unlock.id)).toEqual([
+      'noWeeklyBuildLimit',
+      'moreProjects',
+      'backgroundJobs',
+      'parallelAgents',
+    ]);
+    expect([...LIFETIME.includes]).toEqual(LIFETIME_UNLOCKS.map((unlock) => unlock.line));
+  });
+
+  it('says Lifetime is not on sale, has no price and cannot be bought, with no figure or date', () => {
+    expect(LIFETIME_STATUS.label).toBe('Not on sale yet');
+    expect(LIFETIME_STATUS.price).toBe('No price announced');
+    expect(LIFETIME_STATUS.line).toBe(
+      'Lifetime is not on sale yet: no price is announced, and nothing can be bought.',
+    );
+    const lifetimeRow = WHO_YOU_PAY.rows.find((row) => row.id === 'heavier-work');
+    const lifetimeStatus = COMMERCIAL_STATUS.find((entry) => entry.id === 'lifetime');
+    for (const text of [
+      JSON.stringify(LIFETIME),
+      JSON.stringify(LIFETIME_STATUS),
+      JSON.stringify(LIFETIME_DOES_NOT_PAY_FOR),
+      JSON.stringify(lifetimeRow),
+      JSON.stringify(lifetimeStatus),
+      PLAN_FAQ.filter((item) => /Lifetime/.test(item.q))
+        .map((item) => item.a)
+        .join(' '),
+    ])
+      expect(text).not.toMatch(PRICE_OR_DATE);
+    expect(faq(/What is Lifetime/)?.a).toContain(LIFETIME_STATUS.line);
+    expect(faq(/prices final/i)?.a).toMatch(/Lifetime has no price announced yet\.$/);
+  });
+
+  it('says what Lifetime does not pay for: other companies’ AI, and computing, hosting or storage', () => {
+    expect([...LIFETIME_DOES_NOT_PAY_FOR.lines]).toEqual([
+      'AI on your own keys: your provider bills you for it directly.',
+      'More of Renor’s hosted AI than the weekly allowance Free already has.',
+      'Cloud computing, hosting or storage paid for by Renor.',
+    ]);
+    expect(WHO_YOU_PAY.boundary).toBe(
+      'Lifetime does not include unlimited AI from other companies, or cloud computing, hosting or storage paid for by Renor.',
+    );
+    expect(faq(/Does Lifetime pay for AI, hosting or storage/)?.a).toMatch(/^No\./);
+  });
+
+  it('“who you pay”: Renor is paid for one row only, once, and providers bill people directly', () => {
+    expect(WHO_YOU_PAY.rows.map((row) => row.id)).toEqual([
+      'chat-and-calls',
+      'own-keys',
+      'local-models',
+      'heavier-work',
+      'hosted-ai',
+      'services',
+    ]);
+    const paidToRenor = WHO_YOU_PAY.rows.filter((row) => row.payee === 'renor-once');
+    expect(paidToRenor.map((row) => row.id)).toEqual(['heavier-work']);
+    expect(paidToRenor[0]?.detail).toMatch(/one payment, no renewal.*Not on sale yet/i);
+    const row = (id: string) => WHO_YOU_PAY.rows.find((entry) => entry.id === id);
+    expect(row('own-keys')).toMatchObject({ payee: 'provider' });
+    expect(row('own-keys')?.detail).toMatch(/bills you directly.*Renor never charges/);
+    expect(row('services')).toMatchObject({ payee: 'provider' });
+    expect(row('services')?.detail).toMatch(/bills you directly.*Lifetime does not pay for them/);
+    for (const id of ['chat-and-calls', 'local-models']) expect(row(id)?.payee, id).toBe('nobody');
+    expect(row('hosted-ai')?.detail).toMatch(/Managed AI, which is paused/);
+    for (const entry of WHO_YOU_PAY.rows) {
+      expect(JSON.stringify(entry), entry.id).not.toMatch(/unlimited|forever|£\s?\d/i);
+    }
+    expect(WHO_YOU_PAY.lede).toMatch(/^Renor charges nothing today\./);
+  });
+
+  it('calls Pro, Plus and Max Renor Managed AI: future monthly subscriptions, paused', () => {
+    expect(MANAGED_AI.heading).toBe('Renor Managed AI · future subscriptions, paused');
+    expect(MANAGED_AI.summary).toMatch(/Pro, Plus and Max are future monthly subscriptions/);
+    expect(MANAGED_AI.summary).toMatch(/paused: recurring billing is switched off/);
+    expect(COMMERCIAL_STATUS.map((entry) => [entry.id, entry.state])).toEqual([
+      ['free', 'Open now'],
+      ['lifetime', 'Not on sale yet'],
+      ['managed-ai', 'Paused'],
+    ]);
+    expect(NOTHING_TO_BUY).toBe('Nothing can be bought today, and no card is asked for.');
+  });
+
+  it('the page says all of it, and shows every “who you pay” row with its payee', () => {
+    const html = renderToStaticMarkup(createElement(PlansPage));
+    const text = textOf(html);
+    expect(text).toContain(LIFETIME_STATUS.line);
+    expect(text).toContain(NOTHING_TO_BUY);
+    expect(text).toContain(MANAGED_AI.heading);
+    expect(text).toContain(WHO_YOU_PAY.title);
+    expect(text).toContain(WHO_YOU_PAY.boundary);
+    expect(html).toContain('id="who-you-pay"');
+    const rows = [...html.matchAll(/data-row="([^"]+)" data-payee="([^"]+)"/g)].map((m) => [
+      m[1],
+      m[2],
+    ]);
+    expect(rows).toEqual(WHO_YOU_PAY.rows.map((row) => [row.id, row.payee]));
+    for (const row of WHO_YOU_PAY.rows) {
+      expect(text, row.id).toContain(row.payeeLabel);
+      expect(text, row.id).toContain(row.detail);
+    }
+    // Nothing on the page can take money: no checkout or payment link of any kind.
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? '');
+    for (const href of hrefs) expect(href, href).not.toMatch(CHECKOUT_PATTERN);
   });
 });
