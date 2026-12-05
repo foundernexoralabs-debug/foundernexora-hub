@@ -30,6 +30,8 @@ export const SEARCH_DESCRIPTIONS = {
     'Renor AI by FounderLab is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
   capabilities:
     'Everything Renor AI can do today, each with its honest status: live, preview or planned. Chat, Code AI, the Website Builder, voice, notes, tasks and plans.',
+  integrations:
+    'What Renor AI connects to: GitHub, Vercel, Gmail, Google Calendar, Slack, web search and more, each with its real status. Changes wait for your yes.',
 } as const;
 
 /** Stable node ids, so every page describes the same entities. */
@@ -209,4 +211,24 @@ export function webPageNodes({
       })),
     },
   ];
+}
+
+/**
+ * The integrations people can use today, as a list on /renor/integrations: names only, and never
+ * anything planned (the same rule as the app's featureList). Built from integrations.ts.
+ */
+export function integrationsListNode(names: readonly string[]): Node {
+  const url = `${siteUrl}/renor/integrations`;
+  return {
+    '@type': 'ItemList',
+    '@id': `${url}#integrations`,
+    name: `${siteName} integrations`,
+    url,
+    numberOfItems: names.length,
+    itemListElement: names.map((name, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+    })),
+  };
 }

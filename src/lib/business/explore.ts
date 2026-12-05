@@ -10,6 +10,7 @@ import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 export type DestinationId =
   | 'renor'
   | 'capabilities'
+  | 'integrations'
   | 'whats-new'
   | 'renor-app'
   | 'renor-beta'
@@ -41,7 +42,8 @@ export type DestinationIcon =
   | 'lock'
   | 'file'
   | 'megaphone'
-  | 'checklist';
+  | 'checklist'
+  | 'plug';
 
 export interface Destination {
   title: string;
@@ -72,6 +74,12 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
     href: '/renor/capabilities',
     icon: 'checklist',
   },
+  integrations: {
+    title: 'Integrations',
+    text: 'What Renor connects to, from GitHub to your calendar, each with its real status. Changes wait for your yes.',
+    href: '/renor/integrations',
+    icon: 'plug',
+  },
   'renor-app': {
     title: 'Open Renor',
     text: 'Try the web preview in your browser. Free to start, no payment.',
@@ -99,7 +107,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   billing: {
     title: 'Billing and refunds',
-    text: 'Monthly billing, cancel any time, a 14-day refund window and no overage charges.',
+    text: 'Nothing can be bought yet. What you will pay for, to whom, and how cancelling and refunds work.',
     href: BILLING_PATH,
     icon: 'card',
   },
@@ -163,6 +171,7 @@ export type ExplorePage =
   | 'home'
   | 'renor'
   | 'capabilities'
+  | 'integrations'
   | 'whats-new'
   | 'launch-kit'
   | 'storyboard'
@@ -200,7 +209,11 @@ export const EXPLORE: Record<ExplorePage, ExploreSet> = {
   },
   capabilities: {
     title: 'Seen enough? Try it, or help shape it.',
-    destinations: ['renor-app', 'renor', 'plans', 'renor-beta'],
+    destinations: ['renor-app', 'integrations', 'plans', 'renor-beta'],
+  },
+  integrations: {
+    title: 'Connect your tools, then see the rest.',
+    destinations: ['renor-app', 'capabilities', 'plans', 'contact'],
   },
   'launch-kit': {
     title: 'See Renor for yourself.',

@@ -1,5 +1,15 @@
 // @polsia:user-owned — Renor's plans: Free, Lifetime and the monthly Pro, Plus and Max. The
-// single source for the plans page, the capabilities page and the Renor Guide.
+// single source for the plans page, the billing page, the capabilities page and the Renor Guide.
+//
+// THE COMMERCIAL MODEL (RENOR-OS-003 §7, approved by the founder on 4 December 2026):
+//   - Free for everyone: chat, live calls, your own keys, local models.
+//   - Renor Lifetime, one payment, unlocks the platform's heavier work (LIFETIME_UNLOCKS below
+//     mirrors the app's api/_lib/plans.js). It does not include unlimited third-party AI, or cloud
+//     computing, hosting or storage paid for by Renor: people pay providers directly for their
+//     own keys and the services they connect (WHO_YOU_PAY).
+//   - Renor Managed AI (Pro, Plus, Max): future monthly subscriptions, paused.
+//   - Lifetime is not on sale: no price is announced and nothing can be bought. Never write a
+//     price or a date for it here; the founder sets both.
 //
 // THE PRICING MODEL (approved by the founder on 28 November 2026; it replaces the 25 November
 // wording, which limited Lifetime to local models and was wrong):
@@ -81,6 +91,165 @@ export const FREE_FOR_EVERYONE = {
 
 /** Renor's own online providers: a separate plan, never part of Lifetime. */
 export const HOSTED_AI_NOTICE = 'Hosted AI, Renor’s own online providers, is a separate plan.';
+
+/**
+ * What one Lifetime payment unlocks, by the app's own ids: LIFETIME_UNLOCKS in the app's
+ * api/_lib/plans.js (founder, 28 November 2026), in the same order. Each id is backed by an
+ * entitlement there; the words are the site's. tests/unit/plans.test.ts pins the ids.
+ */
+export const LIFETIME_UNLOCKS = [
+  { id: 'noWeeklyBuildLimit', line: 'Code AI and the Website Builder without the weekly limit' },
+  { id: 'moreProjects', line: 'More projects' },
+  { id: 'backgroundJobs', line: 'Background jobs on your Mac' },
+  { id: 'parallelAgents', line: 'Agents working in parallel' },
+] as const;
+
+/**
+ * What is free for everyone, by the app's own ids: FREE_FOR_EVERYONE in api/_lib/plans.js, in the
+ * same order. The words are FREE_FOR_EVERYONE.includes below.
+ */
+export const FREE_FOR_EVERYONE_IDS = ['chat', 'liveCalls', 'ownKeys', 'localModels'] as const;
+
+/** Where Lifetime stands today. No price and no date, until the founder announces them. */
+export const LIFETIME_STATUS = {
+  label: 'Not on sale yet',
+  price: 'No price announced',
+  line: 'Lifetime is not on sale yet: no price is announced, and nothing can be bought.',
+} as const;
+
+/**
+ * What one Lifetime payment does not pay for (RENOR-OS-003 §7). Said next to what it unlocks, so
+ * nobody reads "Lifetime" as "everything, for ever".
+ */
+export const LIFETIME_DOES_NOT_PAY_FOR = {
+  title: 'What Lifetime does not pay for',
+  lines: [
+    'AI on your own keys: your provider bills you for it directly.',
+    'More of Renor’s hosted AI than the weekly allowance Free already has.',
+    'Cloud computing, hosting or storage paid for by Renor.',
+  ],
+} as const;
+
+/** The future monthly subscriptions, Pro, Plus and Max, as the site names them. */
+export const MANAGED_AI = {
+  name: 'Renor Managed AI',
+  heading: 'Renor Managed AI · future subscriptions, paused',
+  summary:
+    'Pro, Plus and Max are future monthly subscriptions for managed access to Renor’s hosted AI, with clear weekly allowances. They keep their approved prices and planned allowances, and they are paused: recurring billing is switched off.',
+} as const;
+
+/** Today's state of each way to use Renor, in one glance. */
+export const COMMERCIAL_STATUS = [
+  {
+    id: 'free',
+    name: 'Free',
+    state: 'Open now',
+    detail: 'Chat, live calls, your own keys and local models, for everyone.',
+    tone: 'open',
+  },
+  {
+    id: 'lifetime',
+    name: 'Lifetime',
+    state: LIFETIME_STATUS.label,
+    detail: `One payment for the heavier work. ${LIFETIME_STATUS.price}.`,
+    tone: 'waiting',
+  },
+  {
+    id: 'managed-ai',
+    name: 'Managed AI',
+    state: 'Paused',
+    detail: 'Pro, Plus and Max: future monthly subscriptions.',
+    tone: 'paused',
+  },
+] as const;
+
+/** The one line under the glance. True today: Free signs up with no card. */
+export const NOTHING_TO_BUY = 'Nothing can be bought today, and no card is asked for.';
+
+/** Who is paid for each part of using Renor. */
+export type Payee = 'nobody' | 'provider' | 'renor-once' | 'allowance';
+
+export interface PaymentRow {
+  id: 'chat-and-calls' | 'own-keys' | 'local-models' | 'heavier-work' | 'hosted-ai' | 'services';
+  /** What you are paying for, in a few words. */
+  what: string;
+  /** One line of examples or scope under it. */
+  examples: string;
+  payee: Payee;
+  /** Who you pay, in two to four words. */
+  payeeLabel: string;
+  /** How it works, plainly. */
+  detail: string;
+}
+
+/**
+ * "What you pay for, and to whom" (RENOR-OS-003 §7 and §8: the distinction between lifetime
+ * platform access and separately funded AI infrastructure, said plainly). Renor is paid for one
+ * row only, and that row is not on sale. tests/unit/plans.test.ts holds every row to it.
+ */
+export const WHO_YOU_PAY = {
+  title: 'What you pay for, and to whom',
+  lede: 'Renor charges nothing today. When paying opens, you pay Renor once for Lifetime. AI on your own keys, and any service you connect, is billed to you by that provider directly.',
+  boundary:
+    'Lifetime does not include unlimited AI from other companies, or cloud computing, hosting or storage paid for by Renor.',
+  rows: [
+    {
+      id: 'chat-and-calls',
+      what: 'Chat and live calls',
+      examples: 'Conversation, live voice calls and everyday questions.',
+      payee: 'nobody',
+      payeeLabel: 'Nobody',
+      detail: 'Free on Renor for everyone, always.',
+    },
+    {
+      id: 'own-keys',
+      what: 'AI on your own keys',
+      examples: 'An API key from the AI provider you choose.',
+      payee: 'provider',
+      payeeLabel: 'Your AI provider',
+      detail:
+        'The provider bills you directly, at its own prices. Renor never charges for that usage and adds no fee to it.',
+    },
+    {
+      id: 'local-models',
+      what: 'Local models',
+      examples: 'Ollama, LM Studio and similar, on your own computer.',
+      payee: 'nobody',
+      payeeLabel: 'Nobody',
+      detail: 'They run on your machine. Renor charges nothing, and no credits are used.',
+    },
+    {
+      id: 'heavier-work',
+      what: 'The heavier work',
+      // "Code AI and …, more projects, …": only the first line starts with a product name.
+      examples: `${LIFETIME_UNLOCKS.map((unlock, index) =>
+        index === 0 ? unlock.line : unlock.line.charAt(0).toLowerCase() + unlock.line.slice(1),
+      ).join(', ')}.`,
+      payee: 'renor-once',
+      payeeLabel: 'Renor, once',
+      detail:
+        'Lifetime: one payment, no renewal. Not on sale yet: no price is announced, and nothing can be bought.',
+    },
+    {
+      id: 'hosted-ai',
+      what: 'Renor’s hosted AI',
+      examples: 'Renor’s own online providers, for when you have no key or local model.',
+      payee: 'allowance',
+      payeeLabel: 'Nobody today',
+      detail:
+        'Free and Lifetime include the same weekly allowance, and no more. When it runs out, hosted AI pauses until the weekly reset. More will come with Renor Managed AI, which is paused.',
+    },
+    {
+      id: 'services',
+      what: 'Hosting, storage and cloud computing',
+      examples: 'Services you connect, such as GitHub or Vercel.',
+      payee: 'provider',
+      payeeLabel: 'The service you use',
+      detail:
+        'Each service bills you directly, on your own account with it. Lifetime does not pay for them, and charges for hosting through Renor are not decided.',
+    },
+  ] as const satisfies readonly PaymentRow[],
+} as const;
 
 /** A mailto link to join the early list for a plan, with the subject filled in. */
 export function earlyListHref(planName: string): string {
@@ -191,14 +360,9 @@ export const LIFETIME = {
   /** The whole rule in one sentence, for every other place that names Lifetime. */
   summary:
     'One payment, no renewal: Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel.',
-  includes: [
-    'Code AI and the Website Builder without the weekly limit',
-    'More projects',
-    'Background jobs on your Mac',
-    'Agents working in parallel',
-  ],
+  includes: LIFETIME_UNLOCKS.map((unlock) => unlock.line),
   hostedAi: HOSTED_AI_NOTICE,
-  price: 'Price published when it goes on sale',
+  price: LIFETIME_STATUS.price,
   state: 'not-on-sale',
   action: earlyList('Lifetime'),
 } as const satisfies {
@@ -277,11 +441,19 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'Are these prices final?',
-    a: `Yes. The prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are paused and not on sale yet. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published.`,
+    a: `Yes. The monthly prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are paused and not on sale yet. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published. Lifetime has no price announced yet.`,
   },
   {
     q: 'What is Lifetime?',
-    a: `${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${HOSTED_AI_NOTICE} Lifetime is not on sale yet, and its price is published when it is.`,
+    a: `${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${HOSTED_AI_NOTICE} ${LIFETIME_STATUS.line}`,
+  },
+  {
+    q: 'Does Lifetime pay for AI, hosting or storage?',
+    a: 'No. Lifetime unlocks Renor’s heavier work; it adds no AI, computing, hosting or storage paid for by Renor. Renor’s hosted AI stays at the weekly allowance Free already has. AI on your own keys is billed by your provider, and hosting or storage you connect is billed by that service, each on your own account.',
+  },
+  {
+    q: 'Who bills me for the AI I run through my own provider?',
+    a: 'Your AI provider, directly, at its own prices and under its own terms. Renor never charges for that usage and adds no fee to it. Using your own key on Renor is free for everyone, and you can set spending limits in your account with the provider.',
   },
   {
     q: 'What is free for everyone?',

@@ -388,7 +388,16 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
       expect(lifetimeCard).toContain(term);
     for (const line of HEAVIER) expect(lifetimeCard).toContain(line);
     expect(lifetimeCard).toContain('Hosted AI, Renor’s own online providers, is a separate plan.');
-    expect(lifetimeCard).toContain('Price published when it goes on sale');
+    // Not on sale, and no price: never a figure, never a date (RENOR-OS-003 §7).
+    expect(lifetimeCard).toContain('No price announced. Nothing can be bought yet.');
+    expect(lifetimeCard).not.toMatch(/\b(?:on sale|available) (?:from|on|in) \w+/i);
+    // What one payment does not pay for, beside what it unlocks.
+    for (const line of [
+      'AI on your own keys: your provider bills you for it directly.',
+      'More of Renor’s hosted AI than the weekly allowance Free already has.',
+      'Cloud computing, hosting or storage paid for by Renor.',
+    ])
+      expect(lifetimeCard).toContain(line);
     // The Free card says what is free for everyone.
     const freeCard = cardOf('free');
     expect(freeCard).toContain('Free for everyone, always');
@@ -407,7 +416,7 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
     expect(text).not.toMatch(
       /Local models only|not included in Lifetime|on your own local models/i,
     );
-    expect(text).toContain('Monthly plans · paused');
+    expect(text).toContain('Renor Managed AI · future subscriptions, paused');
     expect(text).not.toMatch(/forever/i);
     expect(text).not.toMatch(/Recommended/);
     // Hosting and publishing charges are not decided: no price and no date for them anywhere.
