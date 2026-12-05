@@ -158,7 +158,7 @@ export const LOOP: readonly LoopStage[] = [
   {
     id: 'execute',
     title: 'Acts with your authority',
-    text: 'It does the work you asked for. Saving, publishing, deleting or spending waits for your approval first.',
+    text: 'It does the work you asked for. Steps that need your yes wait for your approval first.',
   },
   {
     id: 'verify',

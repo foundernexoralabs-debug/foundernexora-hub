@@ -131,7 +131,7 @@ export default function RenorPage() {
             id="how"
             eyebrow="How it works"
             title="One loop for every objective, with you in charge of what matters."
-            lede="Whether you ask a question, plan a launch or build an app, the work moves through the same five steps. Anything that saves, sends, publishes, deletes or spends waits for your approval."
+            lede="Whether you ask a question, plan a launch or build an app, the work moves through the same five steps. Steps that need your yes wait for your approval."
           />
           <ConnectedLoop className="mt-12" />
         </div>

@@ -114,7 +114,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-5 type-lead text-pretty text-muted-foreground">
               Every objective moves through the same five steps, whichever part of Renor does the
-              work. Saving, publishing, deleting or spending waits for your approval.
+              work. Steps that need your yes wait for your approval, on any device.
             </p>
           </div>
           <ConnectedLoop className="mt-10 sm:mt-12" />
