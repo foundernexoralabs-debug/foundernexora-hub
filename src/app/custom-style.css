@@ -2,6 +2,9 @@
  * styles, and @import your own .css files. Prefer tw-animate-css for motion (animate-in,
  * fade-in, slide-in-from-bottom-N, duration-*). globals.css is framework-owned — edit HERE. */
 
+/* The connected-workspace story (home page and /renor): hero stage, loop, workflow tabs. */
+@import "../components/custom/workspace.css";
+
 /* Anchors land below the sticky header; in-page jumps glide unless motion is reduced. */
 html {
   scroll-padding-top: 5rem;

@@ -57,18 +57,20 @@ function DestinationCard({ destination }: { destination: Destination }) {
     <>
       <span
         aria-hidden="true"
-        className="flex size-10 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/10 text-link"
+        className="hidden size-10 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/10 text-link sm:flex"
       >
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
-      <span className="mt-5 flex items-center gap-1.5 text-lg font-semibold tracking-tight">
+      <span className="flex items-center gap-1.5 text-lg font-semibold tracking-tight sm:mt-5">
         {destination.title}
         <Arrow
           aria-hidden="true"
           className="size-4 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-link"
         />
       </span>
-      <span className="mt-2 type-copy text-muted-foreground">{destination.text}</span>
+      <span className="mt-1 type-meta text-muted-foreground sm:mt-2 sm:type-copy">
+        {destination.text}
+      </span>
       {destination.external ? <span className="sr-only"> (opens in a new tab)</span> : null}
     </>
   );
@@ -95,7 +97,7 @@ export function ExploreBand({ page }: { page: ExplorePage }) {
         <h2 id="explore-title" className="mt-4 max-w-2xl font-display type-heading text-balance">
           {title}
         </h2>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {destinations.map((id) => (
             <li key={id}>
               <DestinationCard destination={DESTINATIONS[id]} />

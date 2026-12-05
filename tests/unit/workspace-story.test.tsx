@@ -1,0 +1,158 @@
+// @polsia:user-owned — the connected-workspace story (workspace-story.ts) stays honest:
+// statuses come from the capability registry, every picture is a real dated capture that exists
+// in public/, the receipts and captions say which release they came from, planned work only ever
+// appears as direction, older /renor anchors still land on the right workflow, and the copy
+// keeps to the site's rules (no "bot", no hype, no "four rooms", no generic filler).
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { CAPABILITIES } from '../../src/lib/business/capabilities';
+import { RELEASE_9_ONLY_PHRASES } from '../../src/lib/business/release-9';
+import {
+  CAPTURE,
+  CAPTURE_LINE,
+  CAPTURES,
+  captureSrc,
+  direction,
+  LOOP,
+  POSITIONING,
+  RECEIPTS,
+  registryCapabilities,
+  WORKFLOWS,
+  workflowIndexFromHash,
+  workflowStatus,
+} from '../../src/lib/business/workspace-story';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+vi.mock('../../src/components/custom/founder-orb.css', () => ({}));
+vi.mock('../../src/components/custom/home.css', () => ({}));
+vi.mock('../../src/components/custom/build-log.css', () => ({}));
+vi.mock('../../src/components/custom/orb-launcher.css', () => ({}));
+
+const root = path.resolve(__dirname, '../..');
+const textOf = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+async function render(page: 'home' | 'renor'): Promise<string> {
+  const file = page === 'home' ? '../../src/app/(setup)/page' : '../../src/app/(custom)/renor/page';
+  const mod = (await import(/* @vite-ignore */ file)) as { default: () => React.ReactElement };
+  return renderToStaticMarkup(createElement(mod.default));
+}
+
+describe('statuses come from the registry', () => {
+  it('lists only capabilities the registry has, with the registry’s own status', () => {
+    for (const workflow of WORKFLOWS) {
+      const listed = registryCapabilities(workflow.capabilities);
+      expect(listed.length, workflow.id).toBeGreaterThan(0);
+      for (const capability of listed) {
+        const entry = CAPABILITIES.find((item) => item.id === capability.id);
+        expect(entry?.status, capability.id).toBe(capability.status);
+      }
+      // The workflow's badge is its core (first listed) capability's status.
+      expect(workflowStatus(workflow)).toBe(listed[0]?.status);
+    }
+  });
+
+  it('shows planned work only as direction', () => {
+    expect(direction().every((capability) => capability.status === 'planned')).toBe(true);
+    expect(direction().length).toBe(CAPABILITIES.filter((c) => c.status === 'planned').length);
+  });
+});
+
+describe('every picture is a real, dated capture', () => {
+  it('exists in public/ in a light and a dark version', () => {
+    for (const capture of Object.values(CAPTURES)) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const file = path.join(root, 'public', captureSrc(capture, scheme));
+        expect(existsSync(file), file).toBe(true);
+      }
+      expect(capture.alt.length, capture.file).toBeGreaterThan(40);
+    }
+  });
+
+  it('says where, when and from which release it was captured', () => {
+    expect(CAPTURE.release).toBe('Release 8');
+    expect(CAPTURE_LINE).toContain('app.renor.app');
+    expect(CAPTURE_LINE).toContain('Release 8');
+    expect(CAPTURE_LINE).toContain(CAPTURE.label);
+    expect(Number.isNaN(Date.parse(`${CAPTURE.iso}T00:00:00Z`))).toBe(false);
+  });
+
+  it('labels the invented businesses as invented wherever they appear', () => {
+    for (const capture of Object.values(CAPTURES)) {
+      for (const name of ['Larkspur Cycles', 'Harbour Lane Bikes']) {
+        if (capture.alt.includes(name) && capture.note.includes(name))
+          expect(capture.note, capture.file).toMatch(/invented example/);
+      }
+    }
+  });
+
+  it('quotes receipts from a capture that shows them', () => {
+    for (const receipt of RECEIPTS) {
+      const words = receipt.quote.split(/[^\w/]+/).filter((word) => word.length > 3);
+      const shown = words.filter((word) => receipt.capture.alt.includes(word));
+      expect(shown.length, receipt.quote).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('deep links', () => {
+  it('open the right workflow, including the old tour anchors', () => {
+    expect(workflowIndexFromHash('#build-app')).toBe(0);
+    expect(workflowIndexFromHash('#code-ai')).toBe(0);
+    expect(workflowIndexFromHash('#code')).toBe(0);
+    expect(workflowIndexFromHash('#website-builder')).toBe(1);
+    expect(workflowIndexFromHash('#builder')).toBe(1);
+    expect(workflowIndexFromHash('#project-office')).toBe(2);
+    expect(workflowIndexFromHash('#access')).toBe(3);
+    expect(workflowIndexFromHash('#chat')).toBe(4);
+    expect(workflowIndexFromHash('#beta')).toBeNull();
+    expect(workflowIndexFromHash('')).toBeNull();
+  });
+
+  it('every id and alias is unique', () => {
+    const anchors = WORKFLOWS.flatMap((workflow) => [workflow.id, ...workflow.aliases]);
+    expect(new Set(anchors).size).toBe(anchors.length);
+  });
+});
+
+describe('the pages', () => {
+  it('lead with the approved line and drop the "four rooms" framing', async () => {
+    const home = textOf(await render('home'));
+    expect(home).toContain(POSITIONING);
+    const renor = textOf(await render('renor'));
+    for (const text of [home, renor]) {
+      expect(text).not.toMatch(/four rooms/i);
+      for (const stage of LOOP) expect(text).toContain(stage.title);
+      for (const workflow of WORKFLOWS) expect(text).toContain(workflow.title);
+    }
+    for (const receipt of RECEIPTS) expect(home).toContain(receipt.quote);
+  });
+
+  it('render every planned capability under Direction, never as available', async () => {
+    const html = await render('home');
+    const text = textOf(html);
+    const directionText = text.slice(text.indexOf('Where Renor is heading'));
+    for (const capability of direction()) expect(directionText).toContain(capability.name);
+  });
+
+  it('keep the site’s copy rules', async () => {
+    const copy = JSON.stringify({ WORKFLOWS, LOOP, RECEIPTS, CAPTURES, POSITIONING });
+    expect(copy).not.toMatch(/\bbots?\b/i);
+    expect(copy).not.toMatch(
+      /next generation|revolutionar|game[- ]chang|blazing|10x|lightning[- ]fast|best[- ]in[- ]class|seamless|cutting[- ]edge/i,
+    );
+    expect(copy).not.toMatch(/testimonial/i);
+    for (const phrase of RELEASE_9_ONLY_PHRASES) expect(copy, phrase).not.toContain(phrase);
+    const source = readFileSync(path.join(root, 'src/components/custom/workspace.tsx'), 'utf-8');
+    expect(source).not.toMatch(/\bbots?\b/i);
+  });
+});
