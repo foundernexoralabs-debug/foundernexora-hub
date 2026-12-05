@@ -1,6 +1,7 @@
 // @polsia:user-owned — plans are honest: Free signs you up in the real app, prices are the ones the
-// founder approved (31 October 2026), allowances are labelled as planned, no plan promises
-// unlimited use, and no paid plan can be bought: none links to a checkout until it goes live.
+// founder approved (31 October 2026 for the monthly plans, 5 December 2026 for Lifetime at £149),
+// allowances are labelled as planned, no plan promises unlimited use, and nothing can be bought:
+// no plan and not Lifetime links to a checkout until it goes live.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
@@ -18,8 +19,11 @@ import {
   FREE_FOR_EVERYONE_IDS,
   LIFETIME,
   LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_PRICE,
+  LIFETIME_REFUND,
   LIFETIME_STATUS,
   LIFETIME_UNLOCKS,
+  LIFETIME_UPDATES,
   MANAGED_AI,
   NOTHING_TO_BUY,
   PAID_PLANS_NOTICE,
@@ -168,7 +172,10 @@ const textOf = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** A price figure, or a month or year, which no Lifetime line may carry until the founder sets one. */
+/**
+ * A price figure, or a month or year. Lifetime lines may carry exactly one figure, its approved
+ * £149, and never a month or year: no on-sale date exists until the founder sets one.
+ */
 const PRICE_OR_DATE =
   /£\s?\d|\$\s?\d|€\s?\d|\b\d+(?:\.\d+)?\s?(?:GBP|USD|EUR|pounds?)\b|\b20\d\d\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i;
 
@@ -185,11 +192,32 @@ describe('the commercial model (RENOR-OS-003 §7)', () => {
     expect([...LIFETIME.includes]).toEqual(LIFETIME_UNLOCKS.map((unlock) => unlock.line));
   });
 
-  it('says Lifetime is not on sale, has no price and cannot be bought, with no figure or date', () => {
+  it('prices Lifetime at the approved £149, paid once, and nothing else', () => {
+    // Founder decision, 5 December 2026: £149 GBP, one-time. Approved is not on sale.
+    expect(LIFETIME_PRICE).toEqual({
+      amount: 149,
+      currency: 'GBP',
+      label: '£149',
+      period: 'one-time',
+      status: 'approved',
+      approvedOn: '5 December 2026',
+    });
+    expect(LIFETIME.price).toBe('£149 one-time');
+    expect(LIFETIME.state).toBe('not-on-sale');
+    // Still no way to pay: the button joins an early list by email, and nothing is a checkout.
+    expect(LIFETIME.action.kind).toBe('early-list');
+    expect(LIFETIME.action.label).toBe('Join the early list');
+    expect(LIFETIME.action.href.startsWith(`${CONTACT_MAILTO}?subject=`)).toBe(true);
+    expect(LIFETIME.action.href).not.toMatch(CHECKOUT_PATTERN);
+    expect(LIFETIME.action.label).not.toMatch(/buy|pay|checkout|subscribe|upgrade/i);
+    expect(LIFETIME.action.note).toMatch(/no payment is taken/i);
+  });
+
+  it('says Lifetime is £149 and not on sale, cannot be bought, and has no other figure or any date', () => {
     expect(LIFETIME_STATUS.label).toBe('Not on sale yet');
-    expect(LIFETIME_STATUS.price).toBe('No price announced');
+    expect(LIFETIME_STATUS.price).toBe('£149 one-time');
     expect(LIFETIME_STATUS.line).toBe(
-      'Lifetime is not on sale yet: no price is announced, and nothing can be bought.',
+      'Lifetime is £149, paid once. It is not on sale yet: nothing can be bought until checkout has been verified end to end.',
     );
     const lifetimeRow = WHO_YOU_PAY.rows.find((row) => row.id === 'heavier-work');
     const lifetimeStatus = COMMERCIAL_STATUS.find((entry) => entry.id === 'lifetime');
@@ -202,10 +230,33 @@ describe('the commercial model (RENOR-OS-003 §7)', () => {
       PLAN_FAQ.filter((item) => /Lifetime/.test(item.q))
         .map((item) => item.a)
         .join(' '),
-    ])
-      expect(text).not.toMatch(PRICE_OR_DATE);
+    ]) {
+      // The approved £149 is the one figure allowed; any other figure, month or year fails.
+      expect(text.replaceAll(LIFETIME_PRICE.label, '')).not.toMatch(PRICE_OR_DATE);
+      expect(text).not.toMatch(/£\s?(?!149\b)\d/);
+    }
+    expect(lifetimeStatus?.detail).toBe('£149, paid once, for the heavier work. No renewal.');
     expect(faq(/What is Lifetime/)?.a).toContain(LIFETIME_STATUS.line);
-    expect(faq(/prices final/i)?.a).toMatch(/Lifetime has no price announced yet\.$/);
+    expect(faq(/prices final/i)?.a).toMatch(
+      /Lifetime is £149, paid once, approved on 5 December 2026; it is not on sale yet\.$/,
+    );
+  });
+
+  it('states Lifetime’s 14-day refund as the app’s Terms do, and that updates are included', () => {
+    // The Renor app's Terms, "One-time purchases and refunds": a full refund within 14 days of a
+    // purchase, for any reason, by writing from the account that paid.
+    expect(LIFETIME_REFUND).toBe(
+      'Ask within 14 days of paying, from the account that paid, and you get a full refund.',
+    );
+    expect(LIFETIME_UPDATES).toBe(
+      'Updates to the features Lifetime unlocks are included, at no extra cost.',
+    );
+    const answer = faq(/Lifetime have a refund/)?.a ?? '';
+    expect(answer).toMatch(/^Yes\./);
+    expect(answer).toContain(LIFETIME_REFUND);
+    expect(answer).toContain(LIFETIME_UPDATES);
+    expect(answer).toMatch(/not on sale yet, so nothing can be paid or refunded today\.$/);
+    expect(`${LIFETIME_REFUND} ${LIFETIME_UPDATES}`).not.toMatch(/forever|unlimited|every future/i);
   });
 
   it('says what Lifetime does not pay for: other companies’ AI, and computing, hosting or storage', () => {
@@ -239,10 +290,18 @@ describe('the commercial model (RENOR-OS-003 §7)', () => {
     expect(row('services')?.detail).toMatch(/bills you directly.*Lifetime does not pay for them/);
     for (const id of ['chat-and-calls', 'local-models']) expect(row(id)?.payee, id).toBe('nobody');
     expect(row('hosted-ai')?.detail).toMatch(/Managed AI, which is paused/);
+    // The one row Renor is paid for carries Lifetime's approved £149; no row carries another figure.
+    expect(paidToRenor[0]?.detail).toBe(
+      'Lifetime: £149, one payment, no renewal. Not on sale yet: nothing can be bought.',
+    );
     for (const entry of WHO_YOU_PAY.rows) {
-      expect(JSON.stringify(entry), entry.id).not.toMatch(/unlimited|forever|£\s?\d/i);
+      const json = JSON.stringify(entry);
+      expect(json, entry.id).not.toMatch(/unlimited|forever/i);
+      const figures = json.match(/£\s?\d+/g) ?? [];
+      expect(figures, entry.id).toEqual(entry.id === 'heavier-work' ? ['£149'] : []);
     }
     expect(WHO_YOU_PAY.lede).toMatch(/^Renor charges nothing today\./);
+    expect(WHO_YOU_PAY.lede).toContain('you pay Renor £149, once, for Lifetime');
   });
 
   it('calls Pro, Plus and Max Renor Managed AI: future monthly subscriptions, paused', () => {

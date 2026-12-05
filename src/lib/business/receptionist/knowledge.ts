@@ -28,6 +28,8 @@ import {
 import {
   FREE_FOR_EVERYONE,
   LIFETIME,
+  LIFETIME_REFUND,
+  LIFETIME_STATUS,
   PAID_PLANS_NOTICE,
   PLAN_FAQ,
   PLANS,
@@ -107,7 +109,7 @@ const lifetimeEntry: KnowledgeEntry = {
   id: 'plan-lifetime',
   title: 'What is Renor Lifetime and how much does it cost?',
   keywords: ['lifetime', 'one payment', 'one-time', 'pay once', 'weekly limit', 'background jobs'],
-  answer: `${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} It is not on sale yet, and its price is published when it is. You can join the early list by email from the Plans page.`,
+  answer: `${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} ${LIFETIME_STATUS.line} ${LIFETIME_REFUND} You can join the early list by email from the Plans page.`,
   source: { label: 'Plans', href: '/renor/plans' },
 };
 
@@ -226,7 +228,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
       'tiers',
       'compare',
     ],
-    answer: `${PLANS.map(planLine).join(' ')} ${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
+    answer: `${PLANS.map(planLine).join(' ')} ${LIFETIME.name}: ${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${LIFETIME.hostedAi} ${LIFETIME_STATUS.line} Prices are in pounds sterling. ${PAID_PLANS_NOTICE}`,
     source: { label: 'Plans', href: '/renor/plans' },
   },
   ...planEntries,

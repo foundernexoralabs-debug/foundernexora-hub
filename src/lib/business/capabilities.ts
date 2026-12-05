@@ -16,7 +16,7 @@
 // tests/unit/capabilities.test.ts fails the build if a status falls outside these three, a planned
 // item reads as available, or a status here contradicts the /renor feature cards (launch.ts).
 import { STATUS, type StatusKey } from '@/lib/business/ecosystem';
-import { FREE_FOR_EVERYONE, PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
+import { FREE_FOR_EVERYONE, LIFETIME_PRICE, PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
 import { RELEASE_9_LIVE, withRelease9Capabilities } from '@/lib/business/release-9';
 
 export type CapabilityStatus = Extract<StatusKey, 'live' | 'preview' | 'planned'>;
@@ -702,7 +702,7 @@ const BASE_CAPABILITIES: readonly Capability[] = [
     id: 'access-paid-plans',
     area: 'access',
     name: 'Paid plans',
-    text: `Lifetime, one payment with no renewal for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
+    text: `Lifetime, one payment of ${LIFETIME_PRICE.label} with no renewal for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
     status: 'planned',
     appIds: ['billing.paid-plans'],
     feature: 'billing',

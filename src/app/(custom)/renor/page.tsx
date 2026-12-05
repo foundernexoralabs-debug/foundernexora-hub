@@ -12,6 +12,7 @@ import { ExploreBand } from '@/components/custom/explore';
 import { FounderOrb } from '@/components/custom/founder-orb';
 import { FeatureGrid } from '@/components/custom/launch';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
+import { LifetimeTeaser } from '@/components/custom/why-lifetime';
 import {
   CaptureFrame,
   CaptureNote,
@@ -291,14 +292,14 @@ export default function RenorPage() {
           <div className="grid gap-5 md:grid-cols-3">
             <article className="flex flex-col rounded-2xl border border-border bg-card p-7">
               <p className="text-sm font-semibold">Plans</p>
-              <p className="mt-3 flex-1 type-copy text-muted-foreground">
+              <p className="mt-3 type-copy text-muted-foreground">
                 Free is open today: chat, live calls, your own keys and local models are free for
-                everyone. Lifetime is one payment, with no renewal, for the heavier work. The
-                monthly plans are paused, and nothing is on sale yet.
+                everyone. The monthly plans are paused, and nothing is on sale yet.
               </p>
+              <LifetimeTeaser className="mt-5 mb-auto" />
               <Link
                 href="/renor/plans"
-                className="mt-5 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
               >
                 Compare the plans <ArrowRight aria-hidden="true" className="size-4" />
               </Link>

@@ -32,6 +32,8 @@ export const SEARCH_DESCRIPTIONS = {
     'Everything Renor AI can do today, each with its honest status: live, preview or planned. Chat, Code AI, the Website Builder, voice, notes, tasks and plans.',
   integrations:
     'What Renor AI connects to: GitHub, Vercel, Gmail, Google Calendar, Slack, web search and more, each with its real status. Changes wait for your yes.',
+  plans:
+    'Renor AI plans: chat, live calls, your own keys and local models are free for everyone. Lifetime is £149, paid once, and not on sale yet.',
 } as const;
 
 /** Stable node ids, so every page describes the same entities. */
@@ -120,7 +122,11 @@ export function websiteNode(): Node {
   };
 }
 
-/** Offers only for plans anyone can start today (Free). Paid plans are not on sale. */
+/**
+ * Offers only for plans anyone can start today (Free). Paid plans are not on sale. Lifetime has an
+ * approved price (£149, one payment) but no Offer, not even availability PreOrder: nothing can be
+ * ordered until its checkout is verified and switched on (tests/unit/why-lifetime.test.tsx).
+ */
 function openOffers(): Node[] {
   return PLANS.filter((plan) => plan.state === 'open').map((plan) => ({
     '@type': 'Offer',

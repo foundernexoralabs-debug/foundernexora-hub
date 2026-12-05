@@ -101,7 +101,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   plans: {
     title: 'Plans',
-    text: 'Free is open today, with chat, your own keys and local models free for everyone. Lifetime is one payment for the heavier work; the monthly plans are paused.',
+    text: 'Free is open today, with chat, your own keys and local models free for everyone. Lifetime is £149, paid once, for the heavier work, and not on sale yet.',
     href: '/renor/plans',
     icon: 'layers',
   },

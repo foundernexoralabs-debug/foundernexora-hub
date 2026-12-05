@@ -1,7 +1,7 @@
 // @polsia:user-owned — billing, cancellation and refunds for Renor's paid plans, in plain English.
 // It opens with the commercial model of RENOR-OS-003 §7 (4 December 2026): what you pay for, and to
-// whom; Lifetime as one payment that is not on sale and has no price; Renor Managed AI (Pro, Plus,
-// Max) as future monthly plans, paused. The monthly rules are the founder's billing policy of
+// whom; Lifetime as one payment of £149 (approved 5 December 2026) that is not on sale, with its
+// 14-day refund; Renor Managed AI (Pro, Plus, Max) as future monthly plans, paused. The monthly rules are the founder's billing policy of
 // 31 October 2026 (rules 1–12 and the seller line). Nothing can be bought yet, and the page says so
 // before any rule. It makes no VAT or tax
 // claim, names no card statement descriptor and carries no personal details: those stay out until
@@ -28,7 +28,10 @@ import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
 import {
   LIFETIME,
   LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_PRICE,
+  LIFETIME_REFUND,
   LIFETIME_STATUS,
+  LIFETIME_UPDATES,
   MANAGED_AI,
   PAID_PLANS_NOTICE,
   PLANS,
@@ -83,7 +86,7 @@ const AT_A_GLANCE: readonly { icon: LucideIcon; term: string; detail: string; hr
   {
     icon: Receipt,
     term: 'Lifetime',
-    detail: `One payment, no renewal. ${LIFETIME_STATUS.price}`,
+    detail: `${LIFETIME_PRICE.label} once, no renewal. ${LIFETIME_STATUS.label}`,
     href: '#lifetime',
   },
   {
@@ -199,11 +202,21 @@ export default function BillingPage() {
         <WhoYouPay className="mt-6" />
 
         <h2 id="lifetime">Lifetime</h2>
-        <p>{LIFETIME.summary} It is a single payment, and it is never charged again.</p>
         <p>
-          {LIFETIME_STATUS.line} Before anyone can pay, its price and its terms, including refunds,
-          are shown in full.
+          {LIFETIME.summary} It costs {LIFETIME_PRICE.label}, paid once, and it is never charged
+          again.
         </p>
+        <p>
+          {LIFETIME_STATUS.line} Before anyone can pay, the price and these terms are shown in full.
+        </p>
+        <ul>
+          <li>
+            <strong className="text-foreground">14-day refund.</strong> {LIFETIME_REFUND}
+          </li>
+          <li>
+            <strong className="text-foreground">Updates included.</strong> {LIFETIME_UPDATES}
+          </li>
+        </ul>
         <p>{LIFETIME_DOES_NOT_PAY_FOR.title}:</p>
         <ul>
           {LIFETIME_DOES_NOT_PAY_FOR.lines.map((line) => (

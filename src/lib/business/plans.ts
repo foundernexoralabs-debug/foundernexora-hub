@@ -8,8 +8,13 @@
 //     computing, hosting or storage paid for by Renor: people pay providers directly for their
 //     own keys and the services they connect (WHO_YOU_PAY).
 //   - Renor Managed AI (Pro, Plus, Max): future monthly subscriptions, paused.
-//   - Lifetime is not on sale: no price is announced and nothing can be bought. Never write a
-//     price or a date for it here; the founder sets both.
+//
+// LIFETIME'S PRICE (founder decision, 5 December 2026): £149, one payment (LIFETIME_PRICE). It is
+// still NOT on sale: checkout opens only after payment-to-entitlement is verified end to end and
+// the founder gives the final go-ahead. Until then there is no buy button, no checkout link and
+// no schema.org Offer for it, not even PreOrder, because nothing can be ordered. Never write an
+// on-sale date here. Lifetime is platform access: people bring their own AI keys, computing and
+// storage where applicable; it adds no unlimited AI, hosting or computing paid for by Renor.
 //
 // THE PRICING MODEL (approved by the founder on 28 November 2026; it replaces the 25 November
 // wording, which limited Lifetime to local models and was wrong):
@@ -17,7 +22,8 @@
 //      models. No credits are used when the answer comes from your own key or a local model.
 //   2. Lifetime: one payment, no renewal. It unlocks the heavier work: Code AI and the Website
 //      Builder without the weekly limit, more projects, background jobs on your Mac, agents
-//      working in parallel. Built in the app and not on sale; no price is published until it is.
+//      working in parallel. Built in the app and not on sale; its price, £149, was approved on
+//      5 December 2026.
 //   3. Hosted AI, Renor's own online providers, is a separate plan.
 // Free is real: its button opens Renor, where you create an account.
 // Monthly plans are PAUSED (founder directive, 7 November 2026: only Free and Lifetime for now),
@@ -110,12 +116,39 @@ export const LIFETIME_UNLOCKS = [
  */
 export const FREE_FOR_EVERYONE_IDS = ['chat', 'liveCalls', 'ownKeys', 'localModels'] as const;
 
-/** Where Lifetime stands today. No price and no date, until the founder announces them. */
+/**
+ * Lifetime's price: £149, one payment, approved by the founder on 5 December 2026. Approved is
+ * not on sale: LIFETIME.state stays 'not-on-sale' and nothing links to a checkout until it is
+ * verified end to end and the founder switches it on. tests/unit/plans.test.ts pins every field.
+ */
+export const LIFETIME_PRICE = {
+  /** Whole pounds, paid once. */
+  amount: 149,
+  currency: 'GBP',
+  /** How it reads, e.g. "£149". */
+  label: '£149',
+  period: 'one-time',
+  status: 'approved',
+  approvedOn: '5 December 2026',
+} as const;
+
+/** Where Lifetime stands today: priced, and not on sale. Never an on-sale date. */
 export const LIFETIME_STATUS = {
   label: 'Not on sale yet',
-  price: 'No price announced',
-  line: 'Lifetime is not on sale yet: no price is announced, and nothing can be bought.',
+  price: `${LIFETIME_PRICE.label} one-time`,
+  line: `Lifetime is ${LIFETIME_PRICE.label}, paid once. It is not on sale yet: nothing can be bought until checkout has been verified end to end.`,
 } as const;
+
+/**
+ * Lifetime's refund window, as the Renor app's Terms state it ("One-time purchases and refunds":
+ * a full refund within 14 days of a purchase, for any reason, from the account that paid).
+ */
+export const LIFETIME_REFUND =
+  'Ask within 14 days of paying, from the account that paid, and you get a full refund.';
+
+/** The founder's commitment of 5 December 2026: updates to what Lifetime unlocks come with it. */
+export const LIFETIME_UPDATES =
+  'Updates to the features Lifetime unlocks are included, at no extra cost.';
 
 /**
  * What one Lifetime payment does not pay for (RENOR-OS-003 §7). Said next to what it unlocks, so
@@ -151,7 +184,7 @@ export const COMMERCIAL_STATUS = [
     id: 'lifetime',
     name: 'Lifetime',
     state: LIFETIME_STATUS.label,
-    detail: `One payment for the heavier work. ${LIFETIME_STATUS.price}.`,
+    detail: `${LIFETIME_PRICE.label}, paid once, for the heavier work. No renewal.`,
     tone: 'waiting',
   },
   {
@@ -189,7 +222,7 @@ export interface PaymentRow {
  */
 export const WHO_YOU_PAY = {
   title: 'What you pay for, and to whom',
-  lede: 'Renor charges nothing today. When paying opens, you pay Renor once for Lifetime. AI on your own keys, and any service you connect, is billed to you by that provider directly.',
+  lede: `Renor charges nothing today. When paying opens, you pay Renor ${LIFETIME_PRICE.label}, once, for Lifetime. AI on your own keys, and any service you connect, is billed to you by that provider directly.`,
   boundary:
     'Lifetime does not include unlimited AI from other companies, or cloud computing, hosting or storage paid for by Renor.',
   rows: [
@@ -227,8 +260,7 @@ export const WHO_YOU_PAY = {
       ).join(', ')}.`,
       payee: 'renor-once',
       payeeLabel: 'Renor, once',
-      detail:
-        'Lifetime: one payment, no renewal. Not on sale yet: no price is announced, and nothing can be bought.',
+      detail: `Lifetime: ${LIFETIME_PRICE.label}, one payment, no renewal. Not on sale yet: nothing can be bought.`,
     },
     {
       id: 'hosted-ai',
@@ -441,11 +473,15 @@ export const PLAN_FAQ: readonly { q: string; a: string; link?: FaqLink }[] = [
   },
   {
     q: 'Are these prices final?',
-    a: `Yes. The monthly prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are paused and not on sale yet. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published. Lifetime has no price announced yet.`,
+    a: `Yes. The monthly prices were approved on ${PRICES_APPROVED_ON}: ${priceList()} a month, in pounds sterling. Pro, Plus and Max are paused and not on sale yet. If a price ever changes, you are emailed at least 30 days before it applies. The allowances are still planned until credit rates are published. Lifetime is ${LIFETIME_PRICE.label}, paid once, approved on ${LIFETIME_PRICE.approvedOn}; it is not on sale yet.`,
   },
   {
     q: 'What is Lifetime?',
     a: `${LIFETIME.summary} ${FREE_FOR_EVERYONE.summary} ${HOSTED_AI_NOTICE} ${LIFETIME_STATUS.line}`,
+  },
+  {
+    q: 'Does Lifetime have a refund window?',
+    a: `Yes. ${LIFETIME_REFUND} ${LIFETIME_UPDATES} Lifetime is not on sale yet, so nothing can be paid or refunded today.`,
   },
   {
     q: 'Does Lifetime pay for AI, hosting or storage?',

@@ -1,11 +1,14 @@
 // @polsia:user-owned — Renor's plans, by the commercial model of RENOR-OS-003 §7: Free (open; chat,
-// live calls, your own keys and local models are free for everyone), Lifetime (one payment, no
-// renewal, for the heavier work; not on sale, no price announced) and Renor Managed AI, the future
-// monthly Pro, Plus and Max (prices approved 31 October 2026, paused). "What you pay for, and to
-// whom" says who is paid for what, including the providers people pay directly. Nothing can be
-// bought, so paid buttons join an early list by email. How billing, cancelling and refunds work
-// links to /renor/billing. Rules enforced by tests/unit/plans.test.ts.
+// live calls, your own keys and local models are free for everyone), Lifetime (£149, one payment,
+// no renewal, for the heavier work; price approved 5 December 2026, not on sale) and Renor Managed
+// AI, the future monthly Pro, Plus and Max (prices approved 31 October 2026, paused). "Why
+// Lifetime" makes the outcome-led case for the £149, with each outcome's registry status. "What you
+// pay for, and to whom" says who is paid for what, including the providers people pay directly.
+// Nothing can be bought, so paid buttons join an early list by email, and the structured data
+// carries no Offer for Lifetime. How billing, cancelling and refunds work links to /renor/billing.
+// Rules enforced by tests/unit/plans.test.ts and tests/unit/why-lifetime.test.tsx.
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Boxes,
@@ -22,7 +25,9 @@ import Link from 'next/link';
 import { Eyebrow, PageHero, SectionHeading } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { FaqList } from '@/components/custom/faq-list';
+import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { WhoYouPay } from '@/components/custom/who-you-pay';
+import { WhyLifetime } from '@/components/custom/why-lifetime';
 import { Button } from '@/components/ui/button';
 import { BILLING_PATH, BILLING_TITLE } from '@/lib/business/billing';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
@@ -34,6 +39,7 @@ import {
   FREE_FOR_EVERYONE,
   LIFETIME,
   LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_PRICE,
   LIFETIME_STATUS,
   MANAGED_AI,
   NOTHING_TO_BUY,
@@ -44,14 +50,17 @@ import {
   type Plan,
   WHO_YOU_PAY,
 } from '@/lib/business/plans';
+import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
+import { WHY_LIFETIME } from '@/lib/business/why-lifetime';
 import { cn } from '@/lib/utils';
+
+const PLANS_PATH = '/renor/plans';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Renor plans — Free, Lifetime and Managed AI',
-  description:
-    'Chat, live calls, your own keys and local models are free for everyone. Lifetime will be one payment for the heavier work; it is not on sale yet and has no price.',
-  path: '/renor/plans',
+  description: SEARCH_DESCRIPTIONS.plans,
+  path: PLANS_PATH,
 });
 
 const ALLOWANCE_ICONS = { credits: Gauge, projects: Boxes, jobs: Layers, models: Cpu } as const;
@@ -240,7 +249,7 @@ function PlanCard({ plan, headingLevel = 'h3' }: { plan: Plan; headingLevel?: 'h
   );
 }
 
-/** Lifetime: one payment, no renewal, for the heavier work. Not on sale yet, and no price. */
+/** Lifetime: £149, one payment, no renewal, for the heavier work. Not on sale yet: no buy button. */
 function LifetimeCard() {
   return (
     <article
@@ -261,6 +270,18 @@ function LifetimeCard() {
       </div>
       <p className="mt-2 type-meta text-muted-foreground">{LIFETIME.forWho}</p>
 
+      <div className="mt-6" data-lifetime-price>
+        <p className="flex items-baseline gap-2">
+          <span className="font-display text-[2.75rem] leading-none font-semibold tracking-tight">
+            {LIFETIME_PRICE.label}
+          </span>
+          <span className="type-meta text-muted-foreground">{LIFETIME_PRICE.period}</span>
+        </p>
+        <p className="mt-3 type-meta font-medium text-foreground">
+          Paid once, never renewed. Not on sale yet: nothing can be bought.
+        </p>
+      </div>
+
       <ul aria-label="Lifetime terms" className="mt-6 flex flex-wrap gap-2">
         {LIFETIME.terms.map((term) => (
           <li
@@ -273,9 +294,6 @@ function LifetimeCard() {
       </ul>
       <p className="mt-5 font-display text-[1.375rem] leading-snug font-semibold tracking-tight text-balance">
         {LIFETIME.headline}
-      </p>
-      <p className="mt-2 type-meta font-medium text-foreground" data-lifetime-price>
-        {LIFETIME.price}. Nothing can be bought yet.
       </p>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-8">
@@ -327,6 +345,13 @@ function LifetimeCard() {
           </a>
         </Button>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{LIFETIME.action.note}</p>
+        <a
+          href={`#${WHY_LIFETIME.id}`}
+          className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
+        >
+          Why Lifetime is worth {LIFETIME_PRICE.label}{' '}
+          <ArrowDown aria-hidden="true" className="size-4" />
+        </a>
       </div>
     </article>
   );
@@ -335,13 +360,21 @@ function LifetimeCard() {
 export default function PlansPage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
+      <RenorIdentityJsonLd
+        page={{
+          path: PLANS_PATH,
+          name: 'Renor plans',
+          description: SEARCH_DESCRIPTIONS.plans,
+          trail: [{ name: 'Renor AI', path: '/renor' }],
+        }}
+      />
       <PageHero
         eyebrow="Renor plans"
         title="Free for everyone. Pay once for the heavier work."
         lede={
           <>
-            {FREE_FOR_EVERYONE.summary} Lifetime is one payment, with no renewal, for the heavier
-            work. AI on your own keys is billed by your provider, never by Renor.{' '}
+            {FREE_FOR_EVERYONE.summary} Lifetime unlocks the heavier work, with no renewal and no
+            monthly bill. AI on your own keys is billed by your provider, never by Renor.{' '}
             <strong className="font-semibold text-foreground">{LIFETIME_STATUS.line}</strong>
           </>
         }
@@ -388,6 +421,8 @@ export default function PlansPage() {
             ))}
             <LifetimeCard />
           </div>
+
+          <WhyLifetime className="mt-20 border-t border-border pt-12" />
 
           <section
             id="who-you-pay"

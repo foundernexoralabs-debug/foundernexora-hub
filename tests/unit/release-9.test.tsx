@@ -366,9 +366,11 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
     expect(all).not.toMatch(/local models|API key|not included|separate plans/i);
     for (const line of LIFETIME.includes)
       expect(line).not.toMatch(/chat|live call|own key|Ollama|LM Studio/i);
-    // Not on sale: no price, no checkout, an early list by email.
+    // Priced at the approved £149 (5 December 2026) and not on sale: no other figure, no
+    // checkout, an early list by email.
     expect(LIFETIME.state).toBe('not-on-sale');
-    expect(all).not.toMatch(/£\s?\d/);
+    expect(LIFETIME.price).toBe('£149 one-time');
+    expect(all.replaceAll('£149', '')).not.toMatch(/£\s?\d/);
     expect(LIFETIME.action.kind).toBe('early-list');
     expect(LIFETIME.action.href).toMatch(/^mailto:/);
   });
@@ -383,14 +385,27 @@ describe('pricing follows the model the founder approved on 28 November 2026', (
     };
     const lifetimeCard = cardOf('lifetime');
     expect(lifetimeCard).toContain('Not on sale yet');
-    expect(lifetimeCard).not.toMatch(/forever|unlimited|£\s?\d/i);
+    expect(lifetimeCard).not.toMatch(/forever|unlimited/i);
+    // £149 is the one figure on the card.
+    expect(lifetimeCard.match(/£\s?\d+/g)).toEqual(['£149', '£149']);
     for (const term of ['One payment', 'No renewal', 'Heavier work unlocked'])
       expect(lifetimeCard).toContain(term);
     for (const line of HEAVIER) expect(lifetimeCard).toContain(line);
     expect(lifetimeCard).toContain('Hosted AI, Renor’s own online providers, is a separate plan.');
-    // Not on sale, and no price: never a figure, never a date (RENOR-OS-003 §7).
-    expect(lifetimeCard).toContain('No price announced. Nothing can be bought yet.');
+    // £149, paid once, and not on sale: never another figure, never an on-sale date.
+    expect(lifetimeCard).toContain(
+      '£149 one-time Paid once, never renewed. Not on sale yet: nothing can be bought.',
+    );
+    expect(lifetimeCard).not.toMatch(/\b20\d\d\b/);
     expect(lifetimeCard).not.toMatch(/\b(?:on sale|available) (?:from|on|in) \w+/i);
+    // No buy button: the card links only to the early list by email and to "Why Lifetime".
+    const cardStart = html.indexOf('aria-labelledby="plan-lifetime"');
+    const cardHtml = html.slice(cardStart, html.indexOf('</article>', cardStart));
+    const cardLinks = [...cardHtml.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? '');
+    expect(cardLinks).toHaveLength(3);
+    for (const href of cardLinks)
+      expect(href, href).toMatch(/^(?:mailto:|#who-you-pay$|#why-lifetime$)/);
+    expect(lifetimeCard).not.toMatch(/\b(?:buy|checkout|pay now|subscribe)\b/i);
     // What one payment does not pay for, beside what it unlocks.
     for (const line of [
       'AI on your own keys: your provider bills you for it directly.',
