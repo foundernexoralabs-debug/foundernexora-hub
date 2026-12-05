@@ -21,7 +21,7 @@ import {
 export const POSITIONING = 'Your intelligent workspace for building, managing and growing.';
 
 export const POSITIONING_LEDE =
-  'Tell Renor what you are trying to get done. It works out the plan, uses the right part of the workspace, asks before anything consequential, checks the result, and keeps the work ready on your computer and your phone.';
+  'Tell Renor what you want done. It plans the work, asks before anything consequential, checks the result, and keeps it ready on your computer and your phone.';
 
 /* ── The captures ──────────────────────────────────────────────────────────────────────────── */
 

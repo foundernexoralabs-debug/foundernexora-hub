@@ -150,7 +150,9 @@ export function ConnectedLoop({ className }: { className?: string }) {
               <h3 className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
                 {stage.title}
               </h3>
-              <p className="mt-1.5 type-meta text-pretty text-muted-foreground">{stage.text}</p>
+              <p className="mt-1.5 hidden type-meta text-pretty text-muted-foreground sm:block">
+                {stage.text}
+              </p>
             </div>
           </li>
         );
@@ -168,47 +170,16 @@ function WorkflowPanel({ workflow }: { workflow: Workflow }) {
   return (
     <article
       aria-labelledby={headingId}
-      className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12"
+      className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0"
     >
-      <div className="lg:pt-2">
+      <div className="lg:col-start-1 lg:row-start-1 lg:pt-2">
         <StatusBadge status={workflowStatus(workflow)} />
         <h3 id={headingId} className="mt-4 font-display type-subheading text-balance">
           {workflow.title}
         </h3>
         <p className="mt-3 type-copy text-pretty text-muted-foreground">{workflow.text}</p>
-        <ol className="mt-6 grid gap-2.5">
-          {workflow.steps.map((step, index) => (
-            <li key={step} className="flex gap-3 type-meta">
-              <span
-                aria-hidden="true"
-                className="type-mono mt-px w-5 shrink-0 font-semibold text-link"
-              >
-                {index + 1}
-              </span>
-              <span className="text-pretty">{step}</span>
-            </li>
-          ))}
-        </ol>
-        {capabilities.length > 0 ? (
-          <div className="mt-7 border-t border-border pt-5">
-            <p className="text-sm font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-              Status, from the capability list
-            </p>
-            <ul className="mt-3 grid gap-2">
-              {capabilities.map((capability) => (
-                <li
-                  key={capability.id}
-                  className="flex items-center justify-between gap-3 type-meta"
-                >
-                  <span className="min-w-0 text-pretty">{capability.name}</span>
-                  <StatusBadge status={capability.status} className="shrink-0" />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
       </div>
-      <figure className="min-w-0">
+      <figure className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div className={cn('relative', workflow.companion && 'pr-[16%]')}>
           <CaptureFrame
             capture={workflow.capture}
@@ -229,6 +200,39 @@ function WorkflowPanel({ workflow }: { workflow: Workflow }) {
           />
         </figcaption>
       </figure>
+      <div className="lg:col-start-1 lg:row-start-2">
+        <ol className="hidden gap-2.5 sm:mt-6 sm:grid">
+          {workflow.steps.map((step, index) => (
+            <li key={step} className="flex gap-3 type-meta">
+              <span
+                aria-hidden="true"
+                className="type-mono mt-px w-5 shrink-0 font-semibold text-link"
+              >
+                {index + 1}
+              </span>
+              <span className="text-pretty">{step}</span>
+            </li>
+          ))}
+        </ol>
+        {capabilities.length > 0 ? (
+          <div className="border-t border-border pt-5 sm:mt-7">
+            <p className="text-sm font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+              Status, from the capability list
+            </p>
+            <ul className="mt-3 grid gap-2">
+              {capabilities.map((capability) => (
+                <li
+                  key={capability.id}
+                  className="flex items-center justify-between gap-3 type-meta"
+                >
+                  <span className="min-w-0 text-pretty">{capability.name}</span>
+                  <StatusBadge status={capability.status} className="shrink-0" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
     </article>
   );
 }
@@ -257,7 +261,7 @@ export function WorkflowShowcase({ deepLinks = false }: { deepLinks?: boolean })
 /** Words from the screens above, quoted exactly: what Renor said it did, and what it checked. */
 export function ResultReceipts() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="ws-receipts" aria-label="Receipts quoted from the captures">
       {RECEIPTS.map((receipt) => (
         <li
           key={receipt.quote}
@@ -336,17 +340,27 @@ export function TodayAndDirection() {
           <h3 id="direction-title" className="font-display type-subheading">
             Direction
           </h3>
-          <span className="text-sm font-semibold text-muted-foreground">Not available yet</span>
+          <StatusBadge
+            status="planned"
+            description="Not in the app yet, so you cannot use it today."
+          />
         </div>
         <p className="mt-3 type-meta text-pretty text-muted-foreground">
           Where Renor is heading. None of this can be used today, and each item stays labelled
           planned until it is in the app.
         </p>
-        <ul className="mt-5 grid gap-3">
+        <ul className="mt-5 flex flex-wrap gap-2">
           {planned.map((capability) => (
-            <li key={capability.id} className="flex items-start justify-between gap-3 type-meta">
-              <span className="min-w-0 text-pretty">{capability.name}</span>
-              <StatusBadge status="planned" className="shrink-0" />
+            <li
+              key={capability.id}
+              className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-[0.9375rem] font-medium"
+            >
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full shadow-[inset_0_0_0_1.5px_var(--text-3)]"
+              />
+              {capability.name}
+              <span className="sr-only">, planned</span>
             </li>
           ))}
         </ul>

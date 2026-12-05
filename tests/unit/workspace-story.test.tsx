@@ -140,7 +140,7 @@ describe('the pages', () => {
   it('render every planned capability under Direction, never as available', async () => {
     const html = await render('home');
     const text = textOf(html);
-    const directionText = text.slice(text.indexOf('Direction Not available yet'));
+    const directionText = text.slice(text.indexOf('Where Renor is heading'));
     for (const capability of direction()) expect(directionText).toContain(capability.name);
   });
 

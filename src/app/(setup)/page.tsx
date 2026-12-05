@@ -114,10 +114,10 @@ export default function HomePage() {
             </h2>
             <p className="mt-5 type-lead text-pretty text-muted-foreground">
               Every objective moves through the same five steps, whichever part of Renor does the
-              work. You stay in charge of anything that matters.
+              work. Saving, publishing, deleting or spending always waits for your approval.
             </p>
           </div>
-          <ConnectedLoop className="mt-12" />
+          <ConnectedLoop className="mt-10 sm:mt-12" />
         </div>
       </section>
 
@@ -156,7 +156,7 @@ export default function HomePage() {
             <h2 id="proof-title" className="mt-4 font-display type-heading text-balance">
               Results you can check, not claims to trust.
             </h2>
-            <p className="mt-5 type-lead text-pretty text-muted-foreground">
+            <p className="mt-5 type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem]">
               Renor says what it checked, what it did and what is still waiting on you. These are
               its own words, quoted from the screens above.
             </p>

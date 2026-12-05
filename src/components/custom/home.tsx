@@ -27,13 +27,13 @@ export function BuildLogTeaser({ count = 2 }: { count?: number }) {
         <h2 id="updates-title" className="mt-4 font-display type-heading">
           Progress you can inspect.
         </h2>
-        <p className="mt-5 max-w-xl type-lead text-pretty text-muted-foreground">
+        <p className="mt-5 hidden max-w-xl type-lead text-pretty text-muted-foreground sm:block">
           Each entry says where the work lives, so nothing unfinished is presented as shipped.
         </p>
         <BuildLogTimeline
           entries={MILESTONES.slice(0, count)}
           newest={MILESTONES[0]}
-          className="mt-10"
+          className="mt-10 max-sm:[&>li:nth-child(n+2)]:hidden!"
         />
         <Link
           href="/zero-to-proof#log"
@@ -62,7 +62,7 @@ function CtaRow({
     <li className="grid gap-3 border-t border-border py-4 first:border-t-0 first:pt-2 last:pb-0">
       <div>
         <h3 className="text-[1.0625rem] font-semibold tracking-tight">{title}</h3>
-        <p className="mt-0.5 type-meta text-muted-foreground">{benefit}</p>
+        <p className="mt-0.5 hidden type-meta text-muted-foreground sm:block">{benefit}</p>
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>
     </li>
@@ -104,7 +104,7 @@ export function HomeCta() {
             </Button>
           </div>
         </div>
-        <div className="rounded-panel border border-border bg-card/90 p-6 shadow-xl backdrop-blur-sm sm:p-8">
+        <div className="hidden rounded-panel border border-border bg-card/90 p-6 shadow-xl backdrop-blur-sm sm:block sm:p-8">
           <p className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             Or pick what you came for
           </p>
