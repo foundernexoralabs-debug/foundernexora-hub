@@ -1,144 +1,189 @@
-// @polsia:user-owned — FounderLab public company front door.
-// Truthful copy: every project, feature and milestone comes from src/lib/business/ecosystem.ts.
-import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
+// @polsia:user-owned — FounderLab's front door, led by Renor: one connected workspace that
+// understands the objective, coordinates its parts, acts with your approval, verifies the outcome
+// and keeps continuity. Every status comes from the capability registry (capabilities.ts) and
+// every picture is a real, dated capture of app.renor.app (workspace-story.ts).
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { BrandMark } from '@/components/custom/brand-mark';
-import { HeroGrid } from '@/components/custom/ecosystem';
+import { Eyebrow, HeroGrid } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
-import { BuildLogTeaser, HomeCta, HowWeWork, ProductBento } from '@/components/custom/home';
+import { BuildLogTeaser, HomeCta } from '@/components/custom/home';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
+import {
+  ConnectedLoop,
+  HeroStage,
+  ResultReceipts,
+  TodayAndDirection,
+  WorkflowShowcase,
+} from '@/components/custom/workspace';
 import { Button } from '@/components/ui/button';
 import { CAPABILITIES_PATH } from '@/lib/business/capabilities';
+import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { LATEST_RELEASE, WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
+import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Renor by FounderLab — an AI workspace for people who make things',
+  title: 'Renor by FounderLab — your intelligent workspace for building, managing and growing',
   description: SEARCH_DESCRIPTIONS.home,
   path: '/',
   absolute: true,
 });
 
-const principles = [
-  {
-    title: 'Prove the work',
-    text: 'Real tests and useful output matter more than a long list of promised features.',
-  },
-  {
-    title: 'Earn trust',
-    text: 'Permissioned actions, clear limitations and responsible handling of information.',
-  },
-  {
-    title: 'Keep improving',
-    text: 'Ship coherent improvements, measure their impact and make what works easier to use.',
-  },
-] as const;
-
 export default function HomePage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
-      <section className="relative isolate overflow-hidden border-b border-border px-5 pt-16 pb-20 sm:px-8 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
+
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section
+        aria-labelledby="hero-title"
+        className="relative isolate overflow-hidden border-b border-border px-5 pt-14 pb-20 sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24"
+      >
         <HeroGrid />
-        <div className="mx-auto grid max-w-screen-xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10">
-          <div className="max-w-3xl">
-            <div className="mb-7 flex flex-wrap items-center gap-3">
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold tracking-[0.1em] text-foreground uppercase shadow-xs">
-                <BrandMark className="size-4" animate={false} />
-                FounderLab
-                <span className="hidden text-muted-foreground sm:inline">· Makers of Renor</span>
-              </p>
-              <Link
-                href="/renor#beta"
-                className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
-              >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
-                Renor private beta is open
-                <ArrowRight
-                  aria-hidden="true"
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
-            </div>
-            <h1 className="font-display type-display text-balance">
-              Renor AI, built for <span className="text-link">the work ahead.</span>
-            </h1>
-            <p className="mt-7 max-w-xl type-lead text-pretty text-muted-foreground">
-              Renor is one AI workspace for chat, code, websites, notes and tasks, made by
-              FounderLab for people who make things. See what works today, what is being built, and
-              judge us by the evidence.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Button asChild variant="brand" size="xl">
-                <Link href="/renor">
-                  Meet Renor AI <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="xl">
-                <a href="#guide">
-                  What do you need? <ArrowDown aria-hidden="true" className="size-4" />
-                </a>
-              </Button>
-            </div>
-            <p className="mt-6 type-meta text-muted-foreground">
-              Renor is in preview: usable today, with{' '}
-              <Link
-                href={CAPABILITIES_PATH}
-                className="font-semibold text-link underline-offset-4 hover:underline"
-              >
-                every feature’s status shown
-              </Link>
-              .
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <div className="ws-rise flex flex-wrap items-center justify-center gap-2.5">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold tracking-[0.1em] uppercase shadow-xs">
+              <BrandMark className="size-4" animate={false} />
+              Renor
+              <span className="text-muted-foreground">by FounderLab</span>
             </p>
             <Link
               href={`${WHATS_NEW_PATH}#${LATEST_RELEASE.id}`}
-              className="group mt-4 inline-flex min-h-11 items-center gap-2.5 rounded-full border border-border bg-card/80 py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-semibold shadow-xs backdrop-blur-sm transition-colors hover:border-brand-500/60"
+              className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
             >
-              <span className="rounded-full bg-brand-600 px-2.5 py-1 text-sm font-semibold text-white dark:bg-brand-400 dark:text-brand-900">
-                New
-              </span>
               What’s new in {LATEST_RELEASE.title}
               <ArrowRight
                 aria-hidden="true"
-                className="size-4 text-link transition-transform group-hover:translate-x-0.5"
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
               />
             </Link>
           </div>
-          <div className="relative mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center sm:max-w-md">
-            <div
-              aria-hidden="true"
-              className="absolute size-[96%] rounded-full border border-border"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute size-[78%] rounded-full border border-dashed border-border"
-            />
-            <Image
-              src="/assets/renor/orb.webp"
-              alt="Renor’s orb, the living centre of the Renor workspace"
-              width={380}
-              height={380}
-              preload
-              sizes="(min-width: 640px) 28rem, 16rem"
-              className="relative h-auto w-[72%]"
-            />
-            <div className="absolute right-0 bottom-[6%] rounded-2xl border border-border bg-card px-4 py-3 shadow-lg">
-              <p className="flex items-center gap-2 text-[0.9375rem] font-semibold">
-                <Sparkles aria-hidden="true" className="size-4 text-link" /> Renor AI
-              </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Chat · Code · Websites · Projects
-              </p>
-            </div>
+          <h1
+            id="hero-title"
+            className="ws-rise ws-hero-title mt-7 font-display text-balance [animation-delay:80ms]"
+          >
+            Your intelligent workspace for{' '}
+            <span className="ws-accent">building, managing and growing.</span>
+          </h1>
+          <p className="ws-rise mt-6 max-w-2xl type-lead text-pretty text-muted-foreground [animation-delay:160ms]">
+            {POSITIONING_LEDE}
+          </p>
+          <div className="ws-rise mt-9 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
+            <Button asChild variant="brand" size="xl">
+              <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
+                Open Renor <ArrowUpRight aria-hidden="true" className="size-4" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="xl">
+              <a href="#work">
+                See it work <ArrowDown aria-hidden="true" className="size-4" />
+              </a>
+            </Button>
+          </div>
+          <p className="ws-rise mt-5 type-meta text-muted-foreground [animation-delay:300ms]">
+            Free to start, in your browser. Renor is in preview, with{' '}
+            <Link
+              href={CAPABILITIES_PATH}
+              className="font-semibold text-link underline-offset-4 hover:underline"
+            >
+              every feature’s status shown
+            </Link>
+            .
+          </p>
+        </div>
+        <div className="ws-rise [animation-delay:360ms]">
+          <HeroStage />
+        </div>
+      </section>
+
+      {/* ── One connected workspace ──────────────────────────────────── */}
+      <section
+        id="workspace"
+        aria-labelledby="workspace-title"
+        className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+      >
+        <div className="ws-reveal mx-auto max-w-screen-xl">
+          <div className="max-w-3xl">
+            <Eyebrow>One connected workspace</Eyebrow>
+            <h2 id="workspace-title" className="mt-4 font-display type-heading text-balance">
+              Not a set of tools. One workspace that carries the work through.
+            </h2>
+            <p className="mt-5 type-lead text-pretty text-muted-foreground">
+              Every objective moves through the same five steps, whichever part of Renor does the
+              work. You stay in charge of anything that matters.
+            </p>
+          </div>
+          <ConnectedLoop className="mt-12" />
+        </div>
+      </section>
+
+      {/* ── Outcomes, on real screens ────────────────────────────────── */}
+      <section
+        id="work"
+        aria-labelledby="work-title"
+        className="scroll-mt-20 border-y border-border bg-band px-5 py-16 sm:px-8 sm:py-24"
+      >
+        <div className="mx-auto max-w-screen-xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <Eyebrow>What it does today</Eyebrow>
+            <h2 id="work-title" className="mt-4 font-display type-heading text-balance">
+              Outcomes, shown on real screens.
+            </h2>
+            <p className="mt-5 type-lead text-pretty text-muted-foreground">
+              Each one captured from {CAPTURE.host} ({CAPTURE.release}) on {CAPTURE.label}, with its
+              status taken from the capability list.
+            </p>
+          </div>
+          <div className="mt-10 sm:mt-12">
+            <WorkflowShowcase />
           </div>
         </div>
       </section>
 
-      <ProductBento />
-      <HowWeWork principles={principles} />
+      {/* ── Verified results ─────────────────────────────────────────── */}
+      <section
+        id="proof"
+        aria-labelledby="proof-title"
+        className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+      >
+        <div className="ws-reveal mx-auto grid max-w-screen-xl gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+          <div>
+            <Eyebrow>Verified results</Eyebrow>
+            <h2 id="proof-title" className="mt-4 font-display type-heading text-balance">
+              Results you can check, not claims to trust.
+            </h2>
+            <p className="mt-5 type-lead text-pretty text-muted-foreground">
+              Renor says what it checked, what it did and what is still waiting on you. These are
+              its own words, quoted from the screens above.
+            </p>
+          </div>
+          <ResultReceipts />
+        </div>
+      </section>
+
+      {/* ── Today and direction ──────────────────────────────────────── */}
+      <section
+        id="status"
+        aria-labelledby="status-title"
+        className="scroll-mt-20 border-y border-border bg-band px-5 py-16 sm:px-8 sm:py-24"
+      >
+        <div className="ws-reveal mx-auto max-w-screen-xl">
+          <div className="max-w-3xl">
+            <Eyebrow>Honest status</Eyebrow>
+            <h2 id="status-title" className="mt-4 font-display type-heading text-balance">
+              What works today, and what is direction.
+            </h2>
+          </div>
+          <div className="mt-10">
+            <TodayAndDirection />
+          </div>
+        </div>
+      </section>
+
       <BuildLogTeaser />
       <HomeCta />
       <ExploreBand page="home" />

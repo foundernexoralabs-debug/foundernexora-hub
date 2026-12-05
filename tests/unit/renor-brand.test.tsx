@@ -104,7 +104,7 @@ describe('titles and link previews', () => {
 
   it('give the home page a Renor title and the series page a Zero to Proof title', () => {
     expect(read('src/app/(setup)/page.tsx')).toContain(
-      "title: 'Renor by FounderLab — an AI workspace for people who make things',",
+      "title: 'Renor by FounderLab — your intelligent workspace for building, managing and growing',",
     );
     const series = read('src/app/(custom)/zero-to-proof/page.tsx');
     expect(series).toContain("title: 'Zero to Proof — building Renor in public',");
