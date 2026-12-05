@@ -114,7 +114,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-5 type-lead text-pretty text-muted-foreground">
               Every objective moves through the same five steps, whichever part of Renor does the
-              work. Saving, publishing, deleting or spending always waits for your approval.
+              work. Saving, publishing, deleting or spending waits for your approval.
             </p>
           </div>
           <ConnectedLoop className="mt-10 sm:mt-12" />
@@ -133,7 +133,7 @@ export default function HomePage() {
             <h2 id="work-title" className="mt-4 font-display type-heading text-balance">
               Outcomes, shown on real screens.
             </h2>
-            <p className="mt-5 type-lead text-pretty text-muted-foreground">
+            <p className="mt-5 hidden type-lead text-pretty text-muted-foreground sm:block">
               Each one captured from {CAPTURE.host} ({CAPTURE.release}) on {CAPTURE.label}, with its
               status taken from the capability list.
             </p>

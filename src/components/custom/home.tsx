@@ -90,7 +90,11 @@ export function HomeCta() {
           </h2>
           <p className="mt-6 max-w-xl type-lead text-pretty text-muted-foreground">
             Open Renor in the browser on your computer or your phone, or ask for a place in the
-            private beta. Every feature shows its status, so you know what is ready.
+            private beta.
+            <span className="hidden sm:inline">
+              {' '}
+              Every feature shows its status, so you know what is ready.
+            </span>
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild variant="brand" size="xl">

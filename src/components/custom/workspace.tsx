@@ -306,7 +306,7 @@ export function TodayAndDirection() {
             <dd className="mt-3">
               <span className="type-mono text-4xl font-semibold">{counts.live}</span>
               <span className="mt-1 block type-meta text-muted-foreground">
-                capabilities whose core workflow passed a real run
+                core workflow passed a real run
               </span>
             </dd>
           </div>
@@ -317,7 +317,7 @@ export function TodayAndDirection() {
             <dd className="mt-3">
               <span className="type-mono text-4xl font-semibold">{counts.preview}</span>
               <span className="mt-1 block type-meta text-muted-foreground">
-                usable today, still being proven in daily use
+                usable, still being proven
               </span>
             </dd>
           </div>
