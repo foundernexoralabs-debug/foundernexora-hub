@@ -61,6 +61,9 @@ export function captureSrc(capture: Pick<Capture, 'file'>, scheme: 'light' | 'da
 /** "Real screen · app.renor.app · Release 8 · captured 4 December 2026". */
 export const CAPTURE_LINE = `Real screen · ${CAPTURE.host} · ${CAPTURE.release} · captured ${CAPTURE.label}`;
 
+/** The same line on one phone-width row: "Real screen · Release 8 · 4 December 2026". */
+export const CAPTURE_LINE_SHORT = `Real screen · ${CAPTURE.release} · ${CAPTURE.label}`;
+
 export const CAPTURES = {
   dashboard: {
     file: 'dashboard',
@@ -274,6 +277,15 @@ export const WORKFLOWS: readonly Workflow[] = [
     capture: CAPTURES.approval,
   },
 ];
+
+/**
+ * A workflow's text split after its first sentence. Phones show only the lead, because the
+ * capture's own caption repeats the rest; larger screens show the whole text.
+ */
+export function leadSentence(text: string): { lead: string; rest: string } {
+  const match = /^(.+?[.!?][”’"]?)\s+(\S[\s\S]*)$/.exec(text);
+  return match?.[1] && match[2] ? { lead: match[1], rest: match[2] } : { lead: text, rest: '' };
+}
 
 /** The workflow a hash lands on (#build-app, or an older anchor like #code-ai), or null. */
 export function workflowIndexFromHash(hash: string): number | null {

@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { BrandMark } from '@/components/custom/brand-mark';
 import { SocialLinks } from '@/components/custom/channel-links';
+import { Disclosure } from '@/components/custom/disclosure';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
 import { Button } from '@/components/ui/button';
 import {
@@ -441,6 +442,30 @@ export function SiteNav() {
 const FOOTER_LINK =
   'inline-flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-9';
 
+const FOOTER_HEADING = 'text-sm font-semibold tracking-[0.1em] text-foreground uppercase';
+
+function FooterLinks({ items, className }: { items: readonly NavItem[]; className?: string }) {
+  return (
+    <ul className={className}>
+      {items.map((item) => (
+        <li key={item.href}>
+          {isExternal(item.href) ? (
+            <a href={item.href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+              {item.label}
+              <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-70" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <Link href={item.href} className={FOOTER_LINK}>
+              {item.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function SiteFooter() {
   const isAuthenticated = useIsAuthenticated();
   const footer = visibleItems('footer', isAuthenticated);
@@ -455,7 +480,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border bg-band">
-      <div className="mx-auto grid max-w-screen-xl gap-12 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.35fr_2fr] lg:gap-16">
+      <div className="mx-auto grid max-w-screen-xl gap-7 px-5 py-9 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.35fr_2fr] lg:gap-16">
         <div className="max-w-sm">
           {/* The brand, then the company that makes it: "Renor · by FounderLab". */}
           <div className="flex flex-wrap items-center gap-x-2 text-base">
@@ -472,15 +497,23 @@ export function SiteFooter() {
             </span>
             <span className="text-muted-foreground">by {companyName}</span>
           </div>
-          <p className="mt-4 type-copy text-muted-foreground">
+          <p className="mt-3 type-copy text-muted-foreground max-sm:text-[0.9375rem] max-sm:leading-relaxed sm:mt-4">
             {companyName} builds <span className="font-medium text-foreground">Renor</span>, the AI
-            workspace for chat, code, websites and projects, alongside the{' '}
-            <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
-            <span className="font-medium text-foreground">Zero to Proof</span>, our build in public.
-            Every product shows its real status.
+            workspace for chat, code, websites and projects
+            <span className="hidden sm:inline">
+              , alongside the{' '}
+              <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
+              <span className="font-medium text-foreground">Zero to Proof</span>, our build in
+              public
+            </span>
+            . Every product shows its real status.
           </p>
           {appLink ? (
-            <Button asChild variant="secondary" className="mt-6 min-h-11 rounded-full px-5">
+            <Button
+              asChild
+              variant="secondary"
+              className="mt-6 min-h-11 rounded-full px-5 max-sm:hidden"
+            >
               <a href={appLink.href} target="_blank" rel="noopener noreferrer">
                 {appLink.label}
                 <ArrowUpRight aria-hidden="true" className="ml-1.5 size-4" />
@@ -488,11 +521,8 @@ export function SiteFooter() {
               </a>
             </Button>
           ) : null}
-          <div className="mt-8">
-            <p
-              id="footer-follow"
-              className="text-sm font-semibold tracking-[0.1em] text-foreground uppercase"
-            >
+          <div className="mt-5 sm:mt-8">
+            <p id="footer-follow" className={FOOTER_HEADING}>
               Follow and shop
             </p>
             <nav aria-labelledby="footer-follow">
@@ -500,35 +530,27 @@ export function SiteFooter() {
             </nav>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+        <div className="hidden grid-cols-2 gap-x-6 gap-y-10 sm:grid sm:grid-cols-4">
           {[...columns].map(([heading, items]) => (
             <nav key={heading} aria-label={`${heading} links`}>
-              <p className="text-sm font-semibold tracking-[0.1em] text-foreground uppercase">
-                {heading}
-              </p>
-              <ul className="mt-3 grid gap-0.5">
-                {items.map((item) => (
-                  <li key={item.href}>
-                    {isExternal(item.href) ? (
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={FOOTER_LINK}
-                      >
-                        {item.label}
-                        <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-70" />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    ) : (
-                      <Link href={item.href} className={FOOTER_LINK}>
-                        {item.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <p className={FOOTER_HEADING}>{heading}</p>
+              <FooterLinks items={items} className="mt-3 grid gap-0.5" />
             </nav>
+          ))}
+        </div>
+        {/* Phones: each link group folds into one row, so the footer stays short and every
+            link is still one tap away. */}
+        <div className="divide-y divide-border border-y border-border sm:hidden">
+          {[...columns].map(([heading, items]) => (
+            <Disclosure
+              key={heading}
+              summary={<span className={FOOTER_HEADING}>{heading}</span>}
+              summaryClassName="py-1"
+            >
+              <nav aria-label={`${heading} links`} className="pb-3">
+                <FooterLinks items={items} className="grid grid-cols-2 gap-x-6" />
+              </nav>
+            </Disclosure>
           ))}
         </div>
       </div>

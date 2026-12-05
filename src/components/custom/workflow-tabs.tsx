@@ -135,7 +135,7 @@ export function WorkflowTabs({
           id={`${base}-panel-${tab.id}`}
           aria-labelledby={`${base}-tab-${tab.id}`}
           hidden={index !== active}
-          className="ws-panel mt-10 sm:mt-12"
+          className="ws-panel mt-5 sm:mt-12"
         >
           {panels[index]}
         </div>

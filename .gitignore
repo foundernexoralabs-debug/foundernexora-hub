@@ -6,3 +6,9 @@ node_modules
 dist
 .vercel
 *.log
+# TypeScript's incremental build cache (tsc --noEmit with "incremental").
+*.tsbuildinfo
+# Next.js rewrites next-env.d.ts on every build in its own style. It stays tracked, so
+# `npm run typecheck` works before a build (as in CI); listing it here keeps Biome, which reads
+# this file, from failing on Next's formatting.
+next-env.d.ts

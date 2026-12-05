@@ -132,11 +132,11 @@
   .ws-loop-stage:last-child {
     padding-bottom: 0;
   }
-  /* On phones the stages are titles only: one line each, centred on their node. */
+  /* On phones the stages are titles only: one line each, centred on their node, close set. */
   @media (max-width: 639px) {
     .ws-loop-stage {
       align-items: center;
-      padding-bottom: 1rem;
+      padding-bottom: 0.5rem;
     }
     .ws-loop-stage::before {
       top: 2.25rem;

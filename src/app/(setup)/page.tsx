@@ -40,7 +40,7 @@ export default function HomePage() {
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         aria-labelledby="hero-title"
-        className="relative isolate overflow-hidden border-b border-border px-5 pt-14 pb-20 sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24"
+        className="relative isolate overflow-hidden border-b border-border px-5 pt-8 pb-9 sm:px-8 sm:pt-20 sm:pb-24 lg:pt-24"
       >
         <HeroGrid />
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
@@ -63,15 +63,15 @@ export default function HomePage() {
           </div>
           <h1
             id="hero-title"
-            className="ws-rise ws-hero-title mt-7 font-display text-balance [animation-delay:80ms]"
+            className="ws-rise ws-hero-title mt-5 font-display text-balance [animation-delay:80ms] sm:mt-7"
           >
             Your intelligent workspace for{' '}
             <span className="ws-accent">building, managing and growing.</span>
           </h1>
-          <p className="ws-rise mt-6 max-w-2xl type-lead text-pretty text-muted-foreground [animation-delay:160ms]">
+          <p className="ws-rise mt-4 max-w-2xl type-lead text-pretty text-muted-foreground [animation-delay:160ms] max-sm:text-[1.0625rem] sm:mt-6">
             {POSITIONING_LEDE}
           </p>
-          <div className="ws-rise mt-9 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
+          <div className="ws-rise mt-7 flex flex-wrap justify-center gap-3 [animation-delay:240ms] sm:mt-9">
             <Button asChild variant="brand" size="xl">
               <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
                 Open Renor <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -84,7 +84,7 @@ export default function HomePage() {
               </a>
             </Button>
           </div>
-          <p className="ws-rise mt-5 type-meta text-muted-foreground [animation-delay:300ms]">
+          <p className="ws-rise mt-4 type-meta text-muted-foreground [animation-delay:300ms] sm:mt-5">
             Free to start, in your browser. Renor is in preview, with{' '}
             <Link
               href={CAPABILITIES_PATH}
@@ -104,20 +104,25 @@ export default function HomePage() {
       <section
         id="workspace"
         aria-labelledby="workspace-title"
-        className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+        className="scroll-mt-20 px-5 py-9 sm:px-8 sm:py-24"
       >
         <div className="ws-reveal mx-auto max-w-screen-xl">
           <div className="max-w-3xl">
             <Eyebrow>One connected workspace</Eyebrow>
-            <h2 id="workspace-title" className="mt-4 font-display type-heading text-balance">
+            <h2
+              id="workspace-title"
+              className="mt-3 font-display type-heading text-balance sm:mt-4"
+            >
               Not a set of tools. One workspace that carries the work through.
             </h2>
-            <p className="mt-5 type-lead text-pretty text-muted-foreground">
-              Every objective moves through the same five steps, whichever part of Renor does the
-              work. Steps that need your yes wait for your approval, on any device.
+            <p className="mt-5 hidden type-lead text-pretty text-muted-foreground sm:block">
+              Every objective moves through the same five steps
+              <span className="hidden sm:inline">, whichever part of Renor does the work</span>.
+              Steps that need your yes wait for your approval
+              <span className="hidden sm:inline">, on any device</span>.
             </p>
           </div>
-          <ConnectedLoop className="mt-10 sm:mt-12" />
+          <ConnectedLoop className="mt-6 sm:mt-12" />
         </div>
       </section>
 
@@ -125,12 +130,12 @@ export default function HomePage() {
       <section
         id="work"
         aria-labelledby="work-title"
-        className="scroll-mt-20 border-y border-border bg-band px-5 py-16 sm:px-8 sm:py-24"
+        className="scroll-mt-20 border-y border-border bg-band px-5 py-9 sm:px-8 sm:py-24"
       >
         <div className="mx-auto max-w-screen-xl">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>What it does today</Eyebrow>
-            <h2 id="work-title" className="mt-4 font-display type-heading text-balance">
+            <h2 id="work-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
               Outcomes, shown on real screens.
             </h2>
             <p className="mt-5 hidden type-lead text-pretty text-muted-foreground sm:block">
@@ -138,7 +143,7 @@ export default function HomePage() {
               status taken from the capability list.
             </p>
           </div>
-          <div className="mt-10 sm:mt-12">
+          <div className="mt-5 sm:mt-12">
             <WorkflowShowcase />
           </div>
         </div>
@@ -148,17 +153,22 @@ export default function HomePage() {
       <section
         id="proof"
         aria-labelledby="proof-title"
-        className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+        className="scroll-mt-20 px-5 py-9 sm:px-8 sm:py-24"
       >
-        <div className="ws-reveal mx-auto grid max-w-screen-xl gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <div className="ws-reveal mx-auto grid max-w-screen-xl gap-6 sm:gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <div>
             <Eyebrow>Verified results</Eyebrow>
-            <h2 id="proof-title" className="mt-4 font-display type-heading text-balance">
+            <h2 id="proof-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
               Results you can check, not claims to trust.
             </h2>
-            <p className="mt-5 type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem]">
-              Renor says what it checked, what it did and what is still waiting on you. These are
-              its own words, quoted from the screens above.
+            <p className="mt-3 type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem] sm:mt-5">
+              <span className="hidden sm:inline">
+                Renor says what it checked, what it did and what is still waiting on you. These are
+                its own words, quoted from the screens above.
+              </span>
+              <span className="sm:hidden">
+                What it checked, what it did and what waits on you, quoted from the screens above.
+              </span>
             </p>
           </div>
           <ResultReceipts />
@@ -169,16 +179,16 @@ export default function HomePage() {
       <section
         id="status"
         aria-labelledby="status-title"
-        className="scroll-mt-20 border-y border-border bg-band px-5 py-16 sm:px-8 sm:py-24"
+        className="scroll-mt-20 border-y border-border bg-band px-5 py-9 sm:px-8 sm:py-24"
       >
         <div className="ws-reveal mx-auto max-w-screen-xl">
           <div className="max-w-3xl">
             <Eyebrow>Honest status</Eyebrow>
-            <h2 id="status-title" className="mt-4 font-display type-heading text-balance">
+            <h2 id="status-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
               What works today, and what is direction.
             </h2>
           </div>
-          <div className="mt-10">
+          <div className="mt-6 sm:mt-10">
             <TodayAndDirection />
           </div>
         </div>

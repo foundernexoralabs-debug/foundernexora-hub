@@ -330,6 +330,57 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+ * Disclosure (<Disclosure>, disclosure.tsx): a native <details> that folds secondary detail
+ * away on phones. The whole summary row is the target (48px tall), the chevron turns when it
+ * opens, and the content eases open where the browser can animate to `auto` and motion is
+ * welcome. Without that support it simply opens.
+ * ------------------------------------------------------------------------- */
+.disclosure > summary {
+  display: flex;
+  min-height: 3rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  border-radius: var(--r-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.disclosure-chevron {
+  flex: none;
+  color: var(--text-2);
+}
+.disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-chevron {
+    transition: transform 220ms var(--ease-out);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .disclosure {
+      interpolate-size: allow-keywords;
+    }
+    .disclosure::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 260ms var(--ease-out),
+        content-visibility 260ms allow-discrete;
+    }
+    .disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Keyboard access: the skip link, focus rings on form fields, and a quiet landing on <main>.
  * ------------------------------------------------------------------------- */
 .skip-link {

@@ -1,7 +1,8 @@
 // @polsia:user-owned — the home page's closing sections: a build-log teaser and the closing call
 // to action. The workspace story above them (hero stage, loop, workflows, receipts, today and
 // direction) lives in workspace.tsx. Server components; every claim and status comes from
-// MILESTONES and NEEDS, never from this file.
+// MILESTONES and NEEDS, never from this file. On phones both stay compact: the newest log entry
+// with its detail clamped to three lines, and the two actions side by side.
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -20,11 +21,11 @@ export function BuildLogTeaser({ count = 2 }: { count?: number }) {
     <section
       id="updates"
       aria-labelledby="updates-title"
-      className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+      className="scroll-mt-20 px-5 py-9 sm:px-8 sm:py-24"
     >
       <div className="mx-auto max-w-4xl">
         <Eyebrow>Build log</Eyebrow>
-        <h2 id="updates-title" className="mt-4 font-display type-heading">
+        <h2 id="updates-title" className="mt-3 font-display type-heading sm:mt-4">
           Progress you can inspect.
         </h2>
         <p className="mt-5 hidden max-w-xl type-lead text-pretty text-muted-foreground sm:block">
@@ -33,11 +34,11 @@ export function BuildLogTeaser({ count = 2 }: { count?: number }) {
         <BuildLogTimeline
           entries={MILESTONES.slice(0, count)}
           newest={MILESTONES[0]}
-          className="mt-10 max-sm:[&>li:nth-child(n+2)]:hidden!"
+          className="mt-6 sm:mt-10 max-sm:[&>li]:pb-0! max-sm:[&>li]:before:content-none! max-sm:[&>li:nth-child(n+2)]:hidden! max-sm:[&_.build-log-body>p]:line-clamp-3"
         />
         <Link
           href="/zero-to-proof#log"
-          className="mt-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline md:ml-[calc(7.5rem+1.5rem+1.125rem+1.5rem)]"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline sm:mt-8 md:ml-[calc(7.5rem+1.5rem+1.125rem+1.5rem)]"
         >
           Full build log on Zero to Proof · {MILESTONES.length} entries
           <ArrowRight aria-hidden="true" className="size-4" />
@@ -79,16 +80,16 @@ export function HomeCta() {
     <section
       id="guide"
       aria-labelledby="guide-title"
-      className="relative isolate scroll-mt-24 overflow-hidden border-t border-border px-5 py-16 sm:px-8 sm:py-24"
+      className="relative isolate scroll-mt-24 overflow-hidden border-t border-border px-5 py-9 sm:px-8 sm:py-24"
     >
       <div aria-hidden="true" className="home-cta-glow" />
       <div className="mx-auto grid max-w-screen-xl gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
         <div>
           <Eyebrow>Start here</Eyebrow>
-          <h2 id="guide-title" className="mt-4 font-display type-title text-balance">
+          <h2 id="guide-title" className="mt-3 font-display type-title text-balance sm:mt-4">
             Bring Renor an objective. <span className="text-link">Free in preview.</span>
           </h2>
-          <p className="mt-6 max-w-xl type-lead text-pretty text-muted-foreground">
+          <p className="mt-4 max-w-xl type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem] sm:mt-6">
             Open Renor in the browser on your computer or your phone, or ask for a place in the
             private beta.
             <span className="hidden sm:inline">
@@ -96,14 +97,14 @@ export function HomeCta() {
               Every feature shows its status, so you know what is ready.
             </span>
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Button asChild variant="brand" size="xl">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-9">
+            <Button asChild variant="brand" size="xl" className="max-sm:px-4">
               <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
                 Open Renor <ArrowUpRight aria-hidden="true" className="size-4" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </Button>
-            <Button asChild variant="outline" size="xl">
+            <Button asChild variant="outline" size="xl" className="max-sm:px-4">
               <Link href="/renor#beta">Join the private beta</Link>
             </Button>
           </div>

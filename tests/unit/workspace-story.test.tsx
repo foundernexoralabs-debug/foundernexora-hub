@@ -17,6 +17,7 @@ import {
   captureSrc,
   direction,
   LOOP,
+  leadSentence,
   POSITIONING,
   RECEIPTS,
   registryCapabilities,
@@ -154,5 +155,34 @@ describe('the pages', () => {
     for (const phrase of RELEASE_9_ONLY_PHRASES) expect(copy, phrase).not.toContain(phrase);
     const source = readFileSync(path.join(root, 'src/components/custom/workspace.tsx'), 'utf-8');
     expect(source).not.toMatch(/\bbots?\b/i);
+  });
+});
+
+describe('compact on phones, complete from 640px', () => {
+  it('splits a workflow’s text after its lead sentence without losing a word', () => {
+    for (const workflow of WORKFLOWS) {
+      const { lead, rest } = leadSentence(workflow.text);
+      expect(lead.length, workflow.id).toBeGreaterThan(20);
+      expect(lead, workflow.id).toMatch(/[.!?][”’"]?$/);
+      expect(rest ? `${lead} ${rest}` : lead, workflow.id).toBe(workflow.text);
+    }
+    expect(leadSentence('One thing. Then another.')).toEqual({
+      lead: 'One thing.',
+      rest: 'Then another.',
+    });
+    expect(leadSentence('Only one sentence.')).toEqual({ lead: 'Only one sentence.', rest: '' });
+  });
+
+  it('keeps every workflow’s full text and every capability status in the markup', async () => {
+    const html = await render('home');
+    const text = textOf(html);
+    for (const workflow of WORKFLOWS) {
+      expect(text, workflow.id).toContain(workflow.text);
+      for (const capability of registryCapabilities(workflow.capabilities))
+        expect(text, capability.id).toContain(capability.name);
+    }
+    // The phone disclosures are native <details>: no script needed to open them.
+    expect(html).toContain('<details class="disclosure');
+    expect(html.match(/<summary/g)?.length ?? 0).toBeGreaterThanOrEqual(WORKFLOWS.length + 1);
   });
 });
