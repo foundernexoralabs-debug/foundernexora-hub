@@ -66,7 +66,7 @@ function OutcomeCard({
       data-outcome={outcome.id}
       data-status={outcomeStatus(outcome)}
       className={cn(
-        'flex flex-col rounded-2xl border border-border p-5 sm:p-6',
+        'flex flex-col rounded-2xl border border-border p-5 sm:p-6 max-sm:p-4',
         tone === 'unlock' ? 'bg-card shadow-xs' : 'bg-band',
       )}
     >
@@ -88,9 +88,9 @@ function OutcomeCard({
         </Heading>
       </div>
       <p className="mt-2 flex-1 type-meta text-pretty text-muted-foreground">{outcome.text}</p>
-      <div className="mt-4 border-t border-border pt-4 sm:mt-5">
+      <div className="mt-4 border-t border-border pt-4 sm:mt-5 max-sm:mt-3 max-sm:pt-3">
         <p className={LABEL}>In Renor today</p>
-        <ul className="mt-3 grid gap-2.5">
+        <ul className="mt-3 grid gap-2.5 max-sm:mt-2 max-sm:gap-2">
           {outcomeCapabilities(outcome).map((capability) => (
             <li
               key={capability.id}
@@ -170,7 +170,7 @@ export function WhyLifetime({
       </div>
 
       {/* What Lifetime unlocks: only what the app gates behind it. */}
-      <div className="mt-10" data-group="unlocks">
+      <div className="mt-10 max-sm:mt-8" data-group="unlocks">
         <GroupHeading
           id="lifetime-unlocks"
           title={WHY_LIFETIME.unlocks.title}
@@ -179,7 +179,7 @@ export function WhyLifetime({
         />
         <ul
           aria-labelledby="lifetime-unlocks"
-          className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 max-sm:mt-4 max-sm:gap-3"
         >
           {LIFETIME_UNLOCK_OUTCOMES.map((outcome) => (
             <OutcomeCard key={outcome.id} outcome={outcome} heading={itemLevel} />
@@ -187,7 +187,7 @@ export function WhyLifetime({
         </ul>
       </div>
 
-      <div className="mt-10 grid gap-x-4 gap-y-10 lg:grid-cols-3">
+      <div className="mt-10 grid gap-x-4 gap-y-10 lg:grid-cols-3 max-sm:mt-8 max-sm:gap-y-8">
         {/* Included for everyone: on Free too, so none of it reads as Lifetime-only. */}
         <div className="lg:col-span-2" data-group="everyone">
           <GroupHeading
@@ -196,7 +196,10 @@ export function WhyLifetime({
             note={WHY_LIFETIME.everyone.note}
             heading={groupLevel}
           />
-          <ul aria-labelledby="lifetime-everyone" className="mt-5 grid gap-4 sm:grid-cols-2">
+          <ul
+            aria-labelledby="lifetime-everyone"
+            className="mt-5 grid gap-4 sm:grid-cols-2 max-sm:mt-4 max-sm:gap-3"
+          >
             {INCLUDED_FOR_EVERYONE_OUTCOMES.map((outcome) => (
               <OutcomeCard key={outcome.id} outcome={outcome} heading={itemLevel} tone="everyone" />
             ))}
@@ -213,7 +216,7 @@ export function WhyLifetime({
           />
           <div
             data-lifetime-terms
-            className="mt-5 rounded-2xl border border-brand-500/50 bg-brand-500/[0.06] p-5 ring-1 ring-brand-500/15 sm:p-6"
+            className="mt-5 rounded-2xl border border-brand-500/50 bg-brand-500/[0.06] p-5 ring-1 ring-brand-500/15 sm:p-6 max-sm:mt-4 max-sm:p-4"
           >
             <ul className="grid gap-4">
               {LIFETIME_PURCHASE_TERMS.map((term) => (
@@ -228,7 +231,11 @@ export function WhyLifetime({
                 </li>
               ))}
             </ul>
-            <div className="mt-5 border-t border-brand-500/25 pt-4" data-lifetime-not-included>
+            {/* Phones: the Lifetime card above lists these same lines, so they show once there. */}
+            <div
+              className="mt-5 border-t border-brand-500/25 pt-4 max-sm:hidden"
+              data-lifetime-not-included
+            >
               <ItemHeading className={LABEL}>{WHY_LIFETIME.notIncluded.title}</ItemHeading>
               <ul className="mt-3 grid gap-2">
                 {WHY_LIFETIME.notIncluded.lines.map((line) => (

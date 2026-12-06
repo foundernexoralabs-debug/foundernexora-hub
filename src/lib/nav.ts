@@ -77,7 +77,7 @@ export const navItems: NavItem[] = [
     order: 0.75,
   },
   { label: 'Plans', href: '/renor/plans', group: 'footer', menu: 'Renor', order: 1 },
-  { label: 'Private beta', href: '/renor#beta', group: 'footer', menu: 'Renor', order: 1.2 },
+  { label: 'Become a tester', href: '/renor#beta', group: 'footer', menu: 'Renor', order: 1.2 },
   { label: 'Launch kit', href: '/launch-kit', group: 'footer', menu: 'Renor', order: 1.4 },
   {
     label: 'Film storyboard',

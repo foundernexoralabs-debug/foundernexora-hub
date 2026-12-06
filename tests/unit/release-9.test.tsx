@@ -217,7 +217,7 @@ describe('Release 8 is the release live on app.renor.app', () => {
     const added = ['saved-keys', 'mac', 'agents', 'actions', 'connections', 'export'];
     for (const id of added) {
       const feature = FEATURES.find((f) => f.id === id);
-      expect(feature?.status, id).toBe('beta');
+      expect(feature?.status, id).toBe('preview');
       expect(renor).toContain(feature?.title ?? '∅');
     }
     const lastNew = Math.max(...added.map((id) => FEATURES.findIndex((f) => f.id === id)));

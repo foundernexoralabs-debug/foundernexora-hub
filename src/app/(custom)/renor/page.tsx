@@ -1,7 +1,7 @@
 // @polsia:user-owned — the Renor introduction: one connected workspace, who it is for, the loop
 // every objective moves through, outcome-led workflows on real Release 8 screens (deep links such
 // as /renor#code-ai still open the right one), every feature with its honest status, known
-// limits, and the private beta. Launch content lives in launch.ts; the workspace story and its
+// limits, and the tester programme. Launch content lives in launch.ts; the workspace story and its
 // captures in workspace-story.ts; area limits in ecosystem.ts.
 import { ArrowDown, ArrowRight, ArrowUpRight, Info, Megaphone, ShoppingBag } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -56,7 +56,7 @@ export default function RenorPage() {
           <FounderOrb state="active" className="ws-rise size-20 sm:size-24" />
           <p className="ws-rise mt-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold tracking-[0.08em] uppercase shadow-xs [animation-delay:60ms]">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-live" />
-            Renor by FounderLab · Private beta
+            Renor by FounderLab · In preview
           </p>
           <h1
             id="renor-title"
@@ -72,7 +72,7 @@ export default function RenorPage() {
           <div className="ws-rise mt-9 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
             <Button asChild variant="brand" size="xl">
               <a href="#beta">
-                Join the private beta <ArrowDown aria-hidden="true" className="size-4" />
+                Become a tester <ArrowDown aria-hidden="true" className="size-4" />
               </a>
             </Button>
             <Button asChild variant="outline" size="xl">
@@ -175,7 +175,7 @@ export default function RenorPage() {
           <SectionHeading
             id="features-title"
             eyebrow="Everything in Renor"
-            title="What works today, what is in beta, what is next."
+            title="What works today, what is in preview, what is next."
             lede="Each feature carries its real status, checked against the app. Planned means not built yet, and we say so."
           />
           <div className="mt-14">
@@ -214,7 +214,7 @@ export default function RenorPage() {
         </div>
       </section>
 
-      {/* ── Private beta ─────────────────────────────────────────────── */}
+      {/* ── Testers ──────────────────────────────────────────────────── */}
       <section
         id="beta"
         aria-labelledby="beta-title"
@@ -226,13 +226,13 @@ export default function RenorPage() {
         />
         <div className="mx-auto grid max-w-screen-xl items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div>
-            <Eyebrow>Private beta</Eyebrow>
+            <Eyebrow>Testers</Eyebrow>
             <h2 id="beta-title" className="mt-4 font-display type-heading text-balance">
               Help shape Renor before everyone else.
             </h2>
             <p className="mt-5 type-lead text-pretty text-muted-foreground">
-              Beta testers try new parts of Renor before they reach everyone, and tell us what works
-              and what does not. Tell us a little about what you want to build.
+              Testers try new parts of Renor before they reach everyone, and tell us what works and
+              what does not. Tell us a little about what you want to build.
             </p>
             <ul className="mt-8 grid gap-3 type-copy">
               <li className="flex gap-3">

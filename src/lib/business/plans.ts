@@ -436,6 +436,16 @@ export function allowanceLines(plan: Plan): { id: string; label: string; value: 
   ];
 }
 
+/**
+ * The early-list note is the same for every paused plan but for the plan's name ("We write once
+ * Pro opens"), so a phone's compact plan comparison says it once, for all of them: "We write once
+ * that plan opens." tests/unit/phone-layout.test.tsx checks it reads the same for every plan.
+ */
+export function sharedEarlyListNote(plans: readonly Plan[]): string {
+  const [first] = plans;
+  return first ? first.action.note.replaceAll(first.name, 'that plan') : '';
+}
+
 /** "Free £0, Pro £12, Plus £29 and Max £79", read from the plans above. */
 export function priceList(): string {
   const items = PLANS.map((plan) => `${plan.name} ${plan.price.label}`);

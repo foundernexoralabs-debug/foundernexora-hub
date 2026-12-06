@@ -59,10 +59,10 @@ const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
   archive: Archive,
 };
 
-/** Feature statuses share the site's badge tones: available reads as live, beta as preview. */
+/** Feature statuses share the site's badge tones: available reads as live. */
 const STATUS_TONE: Record<FeatureStatus, 'live' | 'preview' | 'planned'> = {
   available: 'live',
-  beta: 'preview',
+  preview: 'preview',
   planned: 'planned',
 };
 
@@ -85,9 +85,9 @@ export function FeatureStatusBadge({
   );
 }
 
-/** Every Renor feature, grouped Available → Beta → Planned, each with its status. */
+/** Every Renor feature, grouped Available → Preview → Planned, each with its status. */
 export function FeatureGrid() {
-  const order: FeatureStatus[] = ['available', 'beta', 'planned'];
+  const order: FeatureStatus[] = ['available', 'preview', 'planned'];
   return (
     <div className="grid gap-12">
       {order.map((status) => {

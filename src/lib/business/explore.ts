@@ -95,7 +95,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
     icon: 'external',
   },
   'renor-beta': {
-    title: 'Join the private beta',
+    title: 'Become a tester',
     text: 'Tell us what you want to build. The founder reads every request and replies.',
     short: 'The founder reads every request',
     href: '/renor#beta',

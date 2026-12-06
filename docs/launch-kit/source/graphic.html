@@ -84,7 +84,7 @@ document.body.className = kind
 const brand = `<div class="brand"><img src="orb.webp" alt=""><div><b>Renor</b><small>by <em>FounderLab</em></small></div></div>`
 const headline = `<h1>Think it.<br>Build it.<br><span>Keep it.</span></h1>`
 const lede = `<p class="lede">One AI workspace for conversations, code, websites and the projects that grow from them.</p>`
-const pill = `<span class="pill"><i></i>Private beta now open</span>`
+const pill = `<span class="pill"><i></i>Free to start · In preview</span>`
 const chips = `<div class="chips"><span>Chat</span><span>Code AI</span><span>Website Builder</span><span>Projects</span></div>`
 const windowHtml = (shot) => `<div class="window"><div class="bar"><i></i><i></i><i></i><span>Renor · ${shot === 'code' ? 'Code AI' : 'Website Builder'}</span></div><img src="${shot}.png" alt=""></div>`
 const root = document.getElementById('root')
@@ -96,7 +96,7 @@ if (kind === 'og') {
   root.innerHTML = `<div class="row">${brand}${pill}</div>${headline.replace(/<br>/g, ' ').replace('Build it. ', 'Build it.<br>')}${lede}<div class="shot">${windowHtml('code')}</div>`
 } else {
   document.documentElement.style.cssText += ';--h1:116px;--lede:33px;--pill:26px;--logo:64px;--brand-size:38px;--chip:24px;--gx:30%;--gy:20%;--foot:24px'
-  root.innerHTML = `<div class="hero-brand"><img class="orb" src="orb.webp" alt=""><div><b>Renor</b><small>by <em>FounderLab</em></small></div></div>${headline}${lede}${chips}<div class="shot">${windowHtml('builder')}</div><div class="cta"><span class="button">Join the private beta</span><span class="foot">Renor by FounderLab · free to start while in preview</span></div>`
+  root.innerHTML = `<div class="hero-brand"><img class="orb" src="orb.webp" alt=""><div><b>Renor</b><small>by <em>FounderLab</em></small></div></div>${headline}${lede}${chips}<div class="shot">${windowHtml('builder')}</div><div class="cta"><span class="button">Free to start · In preview</span><span class="foot">Renor by FounderLab · every feature shows its status</span></div>`
 }
 </script>
 </body>

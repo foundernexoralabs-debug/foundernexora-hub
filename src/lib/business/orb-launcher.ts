@@ -85,6 +85,25 @@ export const LAUNCHER_SIZE = { desktop: 56, mobile: 52 } as const;
 /** At or below this width the panel is a bottom sheet. */
 export const SHEET_BREAKPOINT = 480;
 
+/**
+ * Below 640px (Tailwind's `sm`) a floating orb would sit over the ends of text lines, because a
+ * phone's text column runs almost edge to edge. There the launcher docks in the sticky header
+ * instead, beside the theme and menu buttons: the same button and states, a 44px target around
+ * a 34px orb, never over the page's text. DOCK_QUERY matches the media query in
+ * orb-launcher.css that hides the floating launcher on phones.
+ */
+export const LAUNCHER_DOCK = { below: 640, target: 44, orb: 34 } as const;
+export const DOCK_QUERY = `(max-width: ${LAUNCHER_DOCK.below - 0.02}px)`;
+/** The header element the launcher moves into on phones (rendered by SiteNav). */
+export const DOCK_SELECTOR = '[data-orb-dock]';
+
+export type LauncherPlacement = 'float' | 'dock';
+
+/** Docked when the screen is narrow and the header offers a dock; floating otherwise. */
+export function launcherPlacement(narrow: boolean, dockAvailable: boolean): LauncherPlacement {
+  return narrow && dockAvailable ? 'dock' : 'float';
+}
+
 export type PanelPhase = 'closed' | 'opening' | 'open' | 'closing';
 
 export type PanelEvent =

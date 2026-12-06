@@ -335,6 +335,10 @@ export function SiteNav() {
             ))}
           </div>
 
+          {/* Phones: the Ask Renor launcher docks here (OrbLauncher, LAUNCHER_DOCK), so it never
+              floats over the page's text. The space is held from the first paint. */}
+          <div data-orb-dock className="flex size-11 items-center justify-center sm:hidden" />
+
           {/* Always visible */}
           <ThemeToggle className="size-11 lg:size-9" />
 
@@ -347,64 +351,79 @@ export function SiteNav() {
                   <span className="sr-only">Open menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" aria-describedby={undefined} className="flex flex-col">
-                <SheetHeader>
+              {/* The drawer fills the dynamic viewport (h-dvh, so a phone's browser bars never
+                  hide its foot). The links scroll on their own; the app button is pinned below
+                  them, above the home-indicator safe area, so it is always fully in view. */}
+              <SheetContent
+                side="right"
+                aria-describedby={undefined}
+                className="flex h-dvh flex-col gap-0 p-0"
+              >
+                <SheetHeader className="px-6 pt-6 pb-4">
                   <SheetTitle className="text-left">{siteName}</SheetTitle>
                 </SheetHeader>
-                <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1 overflow-y-auto">
-                  {/* All slots, no overflow; a `menu` slot becomes a labeled section. */}
-                  {slots.map((slot) =>
-                    slot.type === 'link' ? (
-                      <Button
-                        key={slot.item.href}
-                        asChild
-                        variant="ghost"
-                        className={cn(
-                          'h-11 w-full justify-start text-base',
-                          isActive(slot.item.href) && 'bg-accent text-accent-foreground',
-                        )}
-                      >
-                        <Link
-                          href={slot.item.href}
-                          aria-current={isActive(slot.item.href) ? 'page' : undefined}
-                          onClick={() => setOpen(false)}
+                <nav aria-label="Mobile" className="flex min-h-0 flex-1 flex-col">
+                  <div
+                    data-menu-links
+                    className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-6 pt-2 pb-4"
+                  >
+                    {/* All slots, no overflow; a `menu` slot becomes a labeled section. */}
+                    {slots.map((slot) =>
+                      slot.type === 'link' ? (
+                        <Button
+                          key={slot.item.href}
+                          asChild
+                          variant="ghost"
+                          className={cn(
+                            'h-11 w-full justify-start text-base',
+                            isActive(slot.item.href) && 'bg-accent text-accent-foreground',
+                          )}
                         >
-                          {slot.item.label}
-                        </Link>
-                      </Button>
-                    ) : (
-                      <div key={`menu:${slot.label}`} className="flex flex-col gap-1">
-                        <p className="px-3 pt-2 text-sm font-medium text-muted-foreground">
-                          {slot.label}
-                        </p>
-                        {slot.items.map((item) => (
-                          <Button
-                            key={item.href}
-                            asChild
-                            variant="ghost"
-                            className={cn(
-                              'h-11 w-full justify-start pl-6 text-base',
-                              isActive(item.href) && 'bg-accent text-accent-foreground',
-                            )}
+                          <Link
+                            href={slot.item.href}
+                            aria-current={isActive(slot.item.href) ? 'page' : undefined}
+                            onClick={() => setOpen(false)}
                           >
-                            <NavItemLink
-                              item={item}
-                              isActive={isActive}
-                              onClick={() => setOpen(false)}
-                            />
-                          </Button>
-                        ))}
-                      </div>
-                    ),
-                  )}
+                            {slot.item.label}
+                          </Link>
+                        </Button>
+                      ) : (
+                        <div key={`menu:${slot.label}`} className="flex flex-col gap-1">
+                          <p className="px-3 pt-2 text-sm font-medium text-muted-foreground">
+                            {slot.label}
+                          </p>
+                          {slot.items.map((item) => (
+                            <Button
+                              key={item.href}
+                              asChild
+                              variant="ghost"
+                              className={cn(
+                                'h-11 w-full justify-start pl-6 text-base',
+                                isActive(item.href) && 'bg-accent text-accent-foreground',
+                              )}
+                            >
+                              <NavItemLink
+                                item={item}
+                                isActive={isActive}
+                                onClick={() => setOpen(false)}
+                              />
+                            </Button>
+                          ))}
+                        </div>
+                      ),
+                    )}
+                  </div>
                   {secondary.length > 0 && (
-                    <div className="mt-2 flex flex-col gap-1 border-t border-border pt-4">
+                    <div
+                      data-menu-foot
+                      className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+                    >
                       {secondary.map((item) => (
                         <Button
                           key={item.href}
                           asChild
-                          variant="secondary"
-                          className="h-11 w-full justify-start text-base"
+                          variant="brand"
+                          className="h-11 w-full rounded-full text-base"
                         >
                           {isExternal(item.href) ? (
                             <a
@@ -414,6 +433,7 @@ export function SiteNav() {
                               onClick={() => setOpen(false)}
                             >
                               {item.label}
+                              <ArrowUpRight aria-hidden="true" className="size-4" />
                               <span className="sr-only"> (opens in a new tab)</span>
                             </a>
                           ) : (

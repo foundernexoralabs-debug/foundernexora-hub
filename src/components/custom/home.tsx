@@ -90,8 +90,8 @@ export function HomeCta() {
             Bring Renor an objective. <span className="text-link">Free in preview.</span>
           </h2>
           <p className="mt-4 max-w-xl type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem] sm:mt-6">
-            Open Renor in the browser on your computer or your phone, or ask for a place in the
-            private beta.
+            Open Renor in the browser on your computer or your phone, or become a tester and try new
+            parts first.
             <span className="hidden sm:inline">
               {' '}
               Every feature shows its status, so you know what is ready.
@@ -105,7 +105,7 @@ export function HomeCta() {
               </a>
             </Button>
             <Button asChild variant="outline" size="xl" className="max-sm:px-4">
-              <Link href="/renor#beta">Join the private beta</Link>
+              <Link href="/renor#beta">Become a tester</Link>
             </Button>
           </div>
         </div>

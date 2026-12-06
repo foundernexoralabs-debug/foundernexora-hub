@@ -38,6 +38,15 @@
   outline-offset: 4px;
 }
 
+/* Phones (below 640px, LAUNCHER_DOCK): a floating orb would cover the ends of text lines, so
+   the launcher docks in the sticky header (data-placement="dock", moved there by OrbLauncher).
+   The floating one is hidden here from the first paint, so it never flashes over the text. */
+@media (max-width: 639.98px) {
+  .ol-launcher[data-placement="float"] {
+    display: none;
+  }
+}
+
 /* Hover / keyboard focus: a touch larger, a little more light, and the tooltip. (`scale`
    composes with the corona's own breathing transform.) */
 .ol-launcher[data-state="hover"],
@@ -104,6 +113,29 @@
 }
 .ol-launcher[aria-expanded="true"] .ol-tip {
   opacity: 0;
+}
+
+/* Docked in the header on a phone: a 44px target around a 34px orb (LAUNCHER_DOCK). */
+.ol-launcher[data-placement="dock"] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+}
+.ol-launcher[data-placement="dock"] .ol-ripple,
+.ol-launcher[data-placement="dock"] .ol-tint {
+  inset: 5px;
+}
+.ol-launcher[data-placement="dock"]:focus-visible {
+  outline-offset: 0;
+}
+/* Docked, the tooltip drops below the header button instead of reaching left over the page. */
+.ol-launcher[data-placement="dock"] .ol-tip {
+  top: calc(100% + 0.5rem);
+  right: 50%;
+  translate: 50% 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -209,10 +241,13 @@
   .ol-panel[data-phase="closing"] {
     animation-name: ol-sheet-down;
   }
-  /* Keep the last links on a page clear of the launcher. */
-  body > footer,
-  footer:last-of-type {
-    padding-bottom: 5rem;
+}
+/* 481–639px: the launcher is in the header, so the panel needs no room for a floating orb
+   below it and grows from the top right, towards the docked orb. */
+@media (min-width: 481px) and (max-width: 639.98px) {
+  .ol-panel {
+    bottom: 1rem;
+    transform-origin: calc(100% - 5rem) -3rem;
   }
 }
 @keyframes ol-sheet-up {
