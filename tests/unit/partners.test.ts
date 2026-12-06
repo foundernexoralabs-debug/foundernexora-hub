@@ -65,9 +65,10 @@ const complete: PartnerProfile = {
     alt: 'Portrait of Example Name',
     permission: { grantedBy: 'Example Name', date: '2026-12-01' },
   },
-  fight: {
+  event: {
+    noun: 'Fight',
     date: '2027-03-13',
-    event: 'Example Event',
+    name: 'Example Event',
     venue: 'Example Venue',
     officialUrl: 'https://example.com/event',
   },
@@ -89,7 +90,17 @@ describe('Sohail’s data file', () => {
     expect(sohail.instagramHandle).toBeNull();
     expect(sohail.intro).toBeNull();
     expect(sohail.photo).toBeNull();
-    expect(sohail.fight).toEqual({ date: null, event: null, venue: null, officialUrl: null });
+    expect(sohail.kind).toBe('athlete');
+    expect(sohail.organisation).toBeNull();
+    expect(sohail.website).toBeNull();
+    expect(sohail.projects).toEqual([]);
+    expect(sohail.event).toEqual({
+      noun: 'Fight',
+      date: null,
+      name: null,
+      venue: null,
+      officialUrl: null,
+    });
     expect(sohail.charity).toEqual({ name: null, url: null });
     expect(sohail.partnershipSummary).toBeNull();
   });
@@ -100,10 +111,10 @@ describe('Sohail’s data file', () => {
       'instagramHandle',
       'intro',
       'photo',
-      'fight.date',
-      'fight.event',
-      'fight.venue',
-      'fight.officialUrl',
+      'event.date',
+      'event.name',
+      'event.venue',
+      'event.officialUrl',
       'charity.name',
       'charity.url',
       'partnershipSummary',
@@ -117,8 +128,9 @@ describe('Sohail’s data file', () => {
 describe('the data model renders nothing for null fields', () => {
   it('gives no partner, fight or charity section while those facts are null', () => {
     expect(partnerView(sohail)).toEqual({
-      athlete: null,
-      fight: null,
+      profile: null,
+      event: null,
+      projects: [],
       charity: null,
       partnershipSummary: null,
     });
@@ -127,7 +139,7 @@ describe('the data model renders nothing for null fields', () => {
   it('renders only Renor and the draft banner for today’s data', () => {
     const html = renderPage(sohail);
     const text = textOf(html);
-    for (const id of ['partner-athlete', 'partner-fight', 'partner-charity', 'partner-intro'])
+    for (const id of ['partner-profile', 'partner-event', 'partner-charity', 'partner-intro'])
       expect(html, id).not.toContain(`data-testid="${id}"`);
     expect(html).not.toContain('instagram.com');
     expect(text).not.toMatch(/\bnull\b|\bundefined\b|NaN/);
@@ -147,9 +159,11 @@ describe('the data model renders nothing for null fields', () => {
   it('renders each section once its data exists', () => {
     const html = renderPage(complete);
     const text = textOf(html);
-    for (const id of ['partner-athlete', 'partner-fight', 'partner-charity', 'partner-intro'])
+    for (const id of ['partner-profile', 'partner-event', 'partner-charity', 'partner-intro'])
       expect(html, id).toContain(`data-testid="${id}"`);
     expect(text).toContain('Meet Example Name');
+    expect(text).toContain('Fight details');
+    expect(text).toContain('Renor’s first athlete partner');
     expect(text).toContain('Saturday 13 March 2027');
     expect(html).toContain('href="https://www.instagram.com/example.handle/"');
     expect(html).toContain('href="https://example.com/event"');
@@ -160,8 +174,8 @@ describe('the data model renders nothing for null fields', () => {
   it('keeps partial data from rendering half a section', () => {
     // Fight facts or a summary without a public name have no one to belong to.
     const noName = { ...complete, publicName: null };
-    expect(partnerView(noName).athlete).toBeNull();
-    expect(partnerView(noName).fight).toBeNull();
+    expect(partnerView(noName).profile).toBeNull();
+    expect(partnerView(noName).event).toBeNull();
     expect(partnerView(noName).partnershipSummary).toBeNull();
     // A charity needs both its name and an https link.
     expect(partnerView({ ...complete, charity: { name: 'X', url: null } }).charity).toBeNull();
@@ -174,13 +188,19 @@ describe('the data model renders nothing for null fields', () => {
     // Only the known fight facts render.
     const linkOnly = {
       ...complete,
-      fight: { date: null, event: null, venue: null, officialUrl: 'https://example.com/e' },
+      event: {
+        noun: 'Fight',
+        date: null,
+        name: null,
+        venue: null,
+        officialUrl: 'https://example.com/e',
+      },
     };
     const text = textOf(renderPage(linkOnly));
     expect(text).toContain('Official event page');
     expect(text).not.toMatch(/Date|Venue|Event (?!page)/);
     // A blank string counts as unknown.
-    expect(partnerView({ ...complete, publicName: '   ' }).athlete).toBeNull();
+    expect(partnerView({ ...complete, publicName: '   ' }).profile).toBeNull();
   });
 
   it('keeps the charity link separate from the partnership and clearly optional', () => {
@@ -216,12 +236,15 @@ describe('a draft stays out of search and navigation', () => {
   it('leaves the page out of /sitemap.xml', async () => {
     const { default: sitemap } = await import('../../src/app/sitemap');
     const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    expect(paths.some((p) => p.startsWith('/partners'))).toBe(false);
+    // The program page is listed; no partner page is while every partner is a draft.
+    expect(paths).toContain('/partners');
+    expect(paths.some((p) => p.startsWith('/partners/'))).toBe(false);
     expect(partnerSeoRoutes()).toEqual([]);
   });
 
   it('is not linked from the navigation', () => {
-    expect(navItems.some((item) => item.href.startsWith('/partners'))).toBe(false);
+    // Only the program page, /partners, is in the navigation: never a partner's own page.
+    expect(navItems.some((item) => item.href.startsWith('/partners/'))).toBe(false);
   });
 
   it('shows the draft banner', () => {
@@ -231,8 +254,8 @@ describe('a draft stays out of search and navigation', () => {
   it('goes public only once approved, with no banner and a sitemap entry', () => {
     expect(partnerRobots(complete)).toBeUndefined();
     expect(partnerMetadata(complete).robots).toBeUndefined();
-    expect(partnerSeoRoutes([sohail, complete])).toEqual([
-      { path: '/partners/sohail', priority: 0.5 },
+    expect(partnerSeoRoutes([sohail, { ...complete, slug: 'example' }])).toEqual([
+      { path: '/partners/example', priority: 0.5 },
     ]);
     expect(renderPage(complete)).not.toContain('Draft — awaiting approval');
   });

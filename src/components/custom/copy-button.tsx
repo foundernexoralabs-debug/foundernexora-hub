@@ -1,10 +1,21 @@
 'use client';
-// @polsia:user-owned — copies a piece of text and says so, for the launch kit's descriptions.
+// @polsia:user-owned — copies a piece of text and says so, for the launch kit's descriptions and
+// the Renor Partners application email.
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({
+  text,
+  label,
+  visibleLabel,
+}: {
+  text: string;
+  /** What is being copied, for screen readers: "Copy <label>". */
+  label: string;
+  /** The button's full visible text, where two copy buttons sit side by side. */
+  visibleLabel?: string;
+}) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   async function copy() {
@@ -31,8 +42,8 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         ) : (
           <Copy aria-hidden="true" className="size-4" />
         )}
-        {state === 'copied' ? 'Copied' : 'Copy'}
-        <span className="sr-only"> {label}</span>
+        {state === 'copied' ? 'Copied' : (visibleLabel ?? 'Copy')}
+        {visibleLabel ? null : <span className="sr-only"> {label}</span>}
       </Button>
       <span aria-live="polite" className="sr-only">
         {state === 'copied'
