@@ -19,6 +19,14 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
+      # Release-sync gate (docs/release-sync.md): renor.app is never published while the live app
+      # contradicts the committed snapshot. Drift exits 1; an unreadable app exits 2 unless the
+      # repository variable SYNC_UNREADABLE is set to "warn" for a known app outage.
+      - name: Release-sync gate
+        run: npm run check:release-gate
+        env:
+          SYNC_UNREADABLE: ${{ vars.SYNC_UNREADABLE }}
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 

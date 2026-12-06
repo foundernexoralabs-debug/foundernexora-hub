@@ -14,19 +14,48 @@ the release that is live on app.renor.app.
 | Registry | `src/lib/business/capabilities.ts` | What the site claims. Each line names the app ids it stands for in `appIds`. `CAPABILITIES_CHECKED` names the release it was checked against. |
 | Comparison | `src/lib/business/app-sync.ts` | Pure rules: the site never claims more than the app, never under-claims something verified in production, and names the same release. |
 | Unit test | `tests/unit/app-sync.test.ts` | Fails on any contradiction between the registry, What's new and the snapshot. |
-| Live check | `scripts/check-app-sync.mjs` (`npm run check:app-sync`) | Compares production's manifest with the snapshot and prints any drift. It runs before every `npm run build`, so before every Vercel build, and it never fails the build unless `SYNC_STRICT=1`. |
+| Live check and release gate | `scripts/check-app-sync.mjs` | Compares production's manifest with the snapshot. It reports one of three outcomes: in step, drift, or unreadable. It runs before every `npm run build` and warns. On a production build it is the release gate (below). |
+| Snapshot update | `scripts/sync-app-snapshot.mjs` (`npm run sync:app-snapshot`) | Saves production's `/capabilities.json` over the snapshot, exactly as served, with its address, the app's `/version.json` id and the time. It refuses until the app serves the manifest. |
+| Gate tests | `tests/unit/app-sync-gate.test.ts` | Cover all three outcomes, both modes, and the real script against a local app. |
 | Next-release switch | `src/lib/business/release-9.ts` | The app's next release, prepared ahead. `RELEASE_9_LIVE_ON = null` keeps all of it off. |
+
+## The release gate
+
+The website and the app ship separately, so publication has to wait for the site to agree with
+the app. The check behaves differently by build:
+
+| Build | Mode | In step | Drift (app readable, differs) | Unreadable (neither endpoint read) |
+|---|---|---|---|---|
+| Local, CI on pull requests, Vercel previews | development | pass | warn, pass | warn, pass |
+| `VERCEL_ENV=production`, `--gate`, `SYNC_GATE=1` or `SYNC_STRICT=1` | release gate | pass | **fail, exit 1** | **fail, exit 2** |
+| Release gate with `SYNC_UNREADABLE=warn` | release gate, known app outage | pass | **fail, exit 1** | pass, printed as unchecked |
+
+**What counts as drift:**
+- a different release name;
+- a capability that is new, gone, or whose status or evidence changed;
+- once the app serves `/capabilities.json`, a snapshot whose `source.kind` is not `production`. This means a snapshot filtered by hand never passes the gate against a manifest the app serves itself.
+
+**The command that gates renor.app.** Production is published by `.github/workflows/deploy.yml`
+on every push to `main`. Its "Release-sync gate" step runs `npm run check:release-gate` before
+`vercel build --prod`. If the step fails, the build and the deploy do not run, and the site already
+live stays as it is. The same check also runs as `prebuild` with `VERCEL_ENV=production` on any
+production build Vercel makes itself. `SYNC_UNREADABLE` comes from a repository variable. It is
+unset by default, and the founder sets it to `warn` only for a known app outage.
+
+Development builds never fail on the app's state, so an app outage does not block ordinary work.
 
 ## The process, for every app release
 
 1. **The app ships.** A release is merged to the app's main branch and deployed. After that,
    `/version.json` (and `/capabilities.json`, once the app serves it) names the new release.
-2. **The live check shows drift.** The next website build, or `npm run check:app-sync`, prints the
-   new release name and every capability that is new, changed status or changed evidence.
-3. **Update the snapshot.** Save production's `/capabilities.json` over
-   `app-capabilities.snapshot.json`. Never use a manifest built from an unreleased branch without
-   filtering it to the live release. `manifestAt()` in `app-sync.ts` drops capabilities whose
-   `since` is later, and the `source` block must then say so.
+2. **The live check shows drift.** `npm run check:app-sync`, or any website build, prints the new
+   release name and every capability that is new, changed status or changed evidence. From this
+   point the release gate refuses to publish renor.app until the site is updated.
+3. **Update the snapshot.** Run `npm run sync:app-snapshot`. It saves production's
+   `/capabilities.json` exactly as served, with `source: { kind: 'production', url, appVersion,
+   fetchedAt }`. Never hand-edit a production snapshot. A manifest built from an unreleased branch
+   is only for preparing a release behind its switch: filter it with `manifestAt()` and say so in
+   `source`. The gate rejects such a snapshot once the app serves its own manifest.
 4. **Update the site in the same change.**
    - Set `CAPABILITIES_CHECKED` to today and the new release name.
    - Add the release to What's new (`releases.ts`) in the app's own words, from its
@@ -39,8 +68,9 @@ the release that is live on app.renor.app.
    registry and What's new name the same release and agree on every status. `release-9.test.tsx`
    (or the next release's equivalent) checks that the switch renders everything when it is on, and
    nothing when it is off.
-6. **Check production.** After the website deploys, `SYNC_STRICT=1 npm run check:app-sync` should
-   print "In step".
+6. **Publish through the gate.** The merge to `main` runs `npm run check:release-gate` before the
+   production build. It must print "In step (every capability)" once the app serves its manifest;
+   until then it prints "In step (release name only)".
 
 ## Rules for statuses
 
@@ -62,3 +92,20 @@ the release that is live on app.renor.app.
   39f40b26. It was then filtered to Release 8, which left out `chat.key-card`, `code.plan-first`
   and `youtube.channel-connect`. Statuses and evidence are as of that Release 9 build.
 - Release 9 (draft PR 252) is prepared behind `RELEASE_9_LIVE_ON = null` and is not advertised.
+
+## Replacing the hand-filtered snapshot (plan)
+
+Release 9 serves `/capabilities.json`; Release 8 does not. When Release 9 is live on app.renor.app:
+
+1. Run `npm run sync:app-snapshot`. The snapshot becomes production's manifest, with the app's
+   commit (`appVersion`) and the time. The hand-filtered Release 8 file and its `omitted` list are
+   gone.
+2. In the same change, set `RELEASE_9_LIVE_ON` to the day it went live, and set
+   `CAPABILITIES_CHECKED` to Release 9. Move each registry status to where the app's manifest puts it.
+3. Run `npx vitest run`. `app-sync.test.ts` then checks the production source: its address, a
+   40-character app commit and the fetch time.
+4. Merge to `main`. The gate compares every capability with production, and publishes only if
+   the site is in step.
+
+Until that change is made, the gate refuses to publish renor.app once Release 9 is live, by design.
+Release 8 stays published in the meantime.
