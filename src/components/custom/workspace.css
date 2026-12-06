@@ -1,0 +1,386 @@
+/* @polsia:user-owned — the connected-workspace story: hero stage, capture frames, the loop,
+   the workflow tabs and the receipts. Colours come from the tokens in custom-style.css. All
+   motion runs only when the visitor has not asked for reduced motion. Everything sits in the
+   components layer, so Tailwind utilities on the same element (absolute, hidden, w-*) still win. */
+
+@layer components {
+  /* ── Hero ───────────────────────────────────────────────────────────────── */
+
+  .ws-hero-title {
+    font-size: clamp(2.375rem, 3.3vw + 1.25rem, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.038em;
+    font-weight: 620;
+  }
+
+  /* The approved line's second half, lit like the orb. Solid ink stays underneath for contrast. */
+  .ws-accent {
+    color: var(--link);
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .ws-accent {
+      background-image: linear-gradient(
+        100deg,
+        var(--link) 10%,
+        color-mix(in oklch, var(--orb-2) 70%, var(--link)) 55%,
+        color-mix(in oklch, var(--orb-violet) 55%, var(--link)) 95%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  /* One soft orb glow behind the product stage: the hero's single light source. */
+  .ws-stage-glow {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 8%;
+    width: min(72rem, 130vw);
+    aspect-ratio: 2 / 1;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in oklch, var(--orb-2) 30%, transparent),
+      color-mix(in oklch, var(--orb-violet) 10%, transparent) 45%,
+      transparent 70%
+    );
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  /* ── Capture frames ─────────────────────────────────────────────────────── */
+
+  .ws-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    box-shadow:
+      0 1px 0 0 color-mix(in oklch, white 40%, transparent) inset,
+      0 30px 80px -40px color-mix(in oklch, var(--orb-3) 45%, transparent),
+      0 12px 32px -20px color-mix(in oklch, black 30%, transparent);
+  }
+  :where(.dark) .ws-frame {
+    box-shadow:
+      0 1px 0 0 color-mix(in oklch, white 6%, transparent) inset,
+      0 30px 90px -40px color-mix(in oklch, var(--orb-2) 40%, transparent),
+      0 12px 32px -18px black;
+  }
+  /* No display rule here: the light/dark pair relies on the `hidden` and `dark:block` utilities. */
+  .ws-frame img {
+    width: 100%;
+    height: auto;
+    vertical-align: bottom;
+  }
+  .ws-frame-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-1);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .ws-frame-bar::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--live);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--live) 22%, transparent);
+  }
+
+  .ws-phone {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.75rem;
+    background: var(--bg-0);
+    padding: 0.3rem;
+    box-shadow:
+      0 24px 60px -24px color-mix(in oklch, black 45%, transparent),
+      0 0 0 1px color-mix(in oklch, var(--bg-0) 80%, transparent);
+  }
+  .ws-phone img {
+    width: 100%;
+    height: auto;
+    vertical-align: bottom;
+    border-radius: 1.45rem;
+  }
+
+  /* ── The loop ───────────────────────────────────────────────────────────── */
+
+  .ws-loop {
+    position: relative;
+    display: grid;
+    gap: 0;
+    container-type: inline-size;
+  }
+  .ws-loop-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 1rem;
+    padding-bottom: 1.5rem;
+  }
+  .ws-loop-stage:last-child {
+    padding-bottom: 0;
+  }
+  /* On phones the stages are titles only: one line each, centred on their node, close set. */
+  @media (max-width: 639px) {
+    .ws-loop-stage {
+      align-items: center;
+      padding-bottom: 0.5rem;
+    }
+    .ws-loop-stage::before {
+      top: 2.25rem;
+    }
+  }
+  /* The thread that joins the stages: vertical on phones, horizontal on wide screens. */
+  .ws-loop-stage::before {
+    content: "";
+    position: absolute;
+    left: calc(1.125rem - 0.5px);
+    top: 2.25rem;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--line-strong), var(--line));
+  }
+  .ws-loop-stage:last-child::before {
+    display: none;
+  }
+  .ws-loop-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklch, var(--orb-2) 45%, var(--line));
+    background: var(--card);
+    color: var(--link);
+    box-shadow: 0 0 0 4px var(--background);
+  }
+  .ws-loop-stage[data-stage="verify"] .ws-loop-node {
+    border-color: color-mix(in oklch, var(--live) 60%, var(--line));
+    color: var(--live);
+  }
+
+  @media (min-width: 1024px) {
+    .ws-loop {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+    .ws-loop-stage {
+      display: block;
+      padding-bottom: 0;
+    }
+    .ws-loop-stage::before {
+      left: 2.75rem;
+      right: -1.75rem;
+      top: calc(1.125rem - 0.5px);
+      bottom: auto;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line-strong), var(--line));
+    }
+    .ws-loop-stage .ws-loop-copy {
+      margin-top: 1.25rem;
+    }
+  }
+
+  /* A light travelling along the thread, once every few seconds. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .ws-loop::after {
+      content: "";
+      position: absolute;
+      top: calc(1.125rem - 1px);
+      left: 0;
+      width: 7rem;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklch, var(--orb-1) 90%, transparent),
+        transparent
+      );
+      filter: blur(0.5px);
+      animation: ws-travel 6s var(--ease-out) infinite;
+      pointer-events: none;
+    }
+  }
+  @keyframes ws-travel {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(calc(100cqw - 7rem));
+      opacity: 0;
+    }
+  }
+
+  /* ── Workflow tabs ──────────────────────────────────────────────────────── */
+
+  .ws-tablist {
+    position: relative;
+    display: flex;
+    gap: 0.375rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 0.3125rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: color-mix(in oklch, var(--bg-2) 70%, transparent);
+  }
+  .ws-tablist::-webkit-scrollbar {
+    display: none;
+  }
+  .ws-tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    scroll-snap-align: start;
+    border-radius: var(--r-pill);
+    padding: 0 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
+  }
+  .ws-tab:hover {
+    color: var(--foreground);
+  }
+  .ws-tab[aria-selected="true"] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+      0 1px 2px color-mix(in oklch, black 12%, transparent),
+      0 0 0 1px var(--line);
+  }
+  .ws-tab-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: var(--tone, var(--planned));
+  }
+  .ws-tab-dot[data-status="live"] {
+    --tone: var(--live);
+  }
+  .ws-tab-dot[data-status="preview"] {
+    --tone: var(--preview);
+  }
+  .ws-tab-dot[data-status="planned"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--text-3);
+  }
+  @media (min-width: 1024px) {
+    .ws-tablist {
+      justify-content: center;
+      width: fit-content;
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-panel:not([hidden]) {
+      animation: ws-fade 420ms var(--ease-out) both;
+    }
+  }
+  @keyframes ws-fade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ── Receipts: a swipeable row on phones, a grid from 640px ──────────────── */
+
+  .ws-receipts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 0.75rem;
+    scrollbar-width: thin;
+  }
+  .ws-receipts > li {
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .ws-receipts {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      overflow: visible;
+      margin-inline: 0;
+      padding: 0;
+    }
+  }
+
+  /* ── Entrances ──────────────────────────────────────────────────────────── */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-rise {
+      animation: ws-rise 720ms var(--ease-out) both;
+    }
+    /* Sections ease in as they scroll into view, where the browser supports scroll timelines. */
+    @supports (animation-timeline: view()) {
+      .ws-reveal {
+        animation: ws-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+  @keyframes ws-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ws-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

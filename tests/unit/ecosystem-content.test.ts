@@ -138,7 +138,7 @@ describe('claims', () => {
   it('known gaps stay disclosed next to the features they limit', () => {
     // Remove a line here only in the same commit that ships the missing piece.
     const limits = (id: string) => RENOR_AREAS.find((area) => area.id === id)?.limits ?? '';
-    expect(limits('builder')).toMatch(/no photography or imagery/i);
+    expect(limits('builder')).toMatch(/no stock library/i);
     expect(limits('builder')).toMatch(/ZIP/);
     expect(limits('code')).toMatch(/GitHub Pages only/);
     expect(limits('code')).toMatch(/not yet on large/i);

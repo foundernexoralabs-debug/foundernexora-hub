@@ -2,6 +2,7 @@
 // grid, the three-step "how it works", and a screenshot frame that follows the theme.
 // Content lives in src/lib/business/launch.ts.
 import {
+  Archive,
   Code2,
   Cpu,
   CreditCard,
@@ -9,14 +10,18 @@ import {
   Gauge,
   GitPullRequest,
   Globe,
+  KeyRound,
+  Laptop,
   type LucideIcon,
   MessageSquare,
   Mic,
   Monitor,
+  Network,
   NotebookPen,
   Puzzle,
   Rocket,
   Search,
+  WandSparkles,
   Youtube,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -47,12 +52,17 @@ const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
   rocket: Rocket,
   monitor: Monitor,
   puzzle: Puzzle,
+  key: KeyRound,
+  laptop: Laptop,
+  agents: Network,
+  wand: WandSparkles,
+  archive: Archive,
 };
 
-/** Feature statuses share the site's badge tones: available reads as live, beta as preview. */
+/** Feature statuses share the site's badge tones: available reads as live. */
 const STATUS_TONE: Record<FeatureStatus, 'live' | 'preview' | 'planned'> = {
   available: 'live',
-  beta: 'preview',
+  preview: 'preview',
   planned: 'planned',
 };
 
@@ -75,9 +85,9 @@ export function FeatureStatusBadge({
   );
 }
 
-/** Every Renor feature, grouped Available → Beta → Planned, each with its status. */
+/** Every Renor feature, grouped Available → Preview → Planned, each with its status. */
 export function FeatureGrid() {
-  const order: FeatureStatus[] = ['available', 'beta', 'planned'];
+  const order: FeatureStatus[] = ['available', 'preview', 'planned'];
   return (
     <div className="grid gap-12">
       {order.map((status) => {
@@ -92,28 +102,32 @@ export function FeatureGrid() {
                 {FEATURE_STATUS[status].description}
               </p>
             </div>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {features.map((feature) => {
                 const Icon = FEATURE_ICONS[feature.icon];
                 return (
                   <li
                     key={feature.id}
                     className={cn(
-                      'flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand-500/45',
+                      'flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-brand-500/45 sm:p-6',
                       status === 'planned' && 'bg-transparent',
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/40 text-link"
+                        className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/40 text-link sm:size-10"
                       >
                         <Icon className="size-5" />
                       </span>
                       <FeatureStatusBadge status={feature.status} />
                     </div>
-                    <h4 className="mt-5 text-lg font-semibold tracking-tight">{feature.title}</h4>
-                    <p className="mt-2 type-copy text-muted-foreground">{feature.text}</p>
+                    <h4 className="mt-3 text-lg font-semibold tracking-tight sm:mt-5">
+                      {feature.title}
+                    </h4>
+                    <p className="mt-1.5 type-meta text-muted-foreground sm:mt-2 sm:type-copy">
+                      {feature.text}
+                    </p>
                   </li>
                 );
               })}

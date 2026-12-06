@@ -69,7 +69,9 @@ describe('founder', () => {
 describe('founder name spelling', () => {
   it('no source file uses "Ahmed" or "Ahmet"', async () => {
     const { execSync } = await import('node:child_process');
-    const hits = execSync('git grep -n -I -E "Ahmed|Ahmet" -- src public || true', { encoding: 'utf8' }).trim();
+    const hits = execSync('git grep -n -I -E "Ahmed|Ahmet" -- src public || true', {
+      encoding: 'utf8',
+    }).trim();
     expect(hits).toBe('');
   });
 });

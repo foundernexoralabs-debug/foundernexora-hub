@@ -2,6 +2,9 @@
  * styles, and @import your own .css files. Prefer tw-animate-css for motion (animate-in,
  * fade-in, slide-in-from-bottom-N, duration-*). globals.css is framework-owned — edit HERE. */
 
+/* The connected-workspace story (home page and /renor): hero stage, loop, workflow tabs. */
+@import "../components/custom/workspace.css";
+
 /* Anchors land below the sticky header; in-page jumps glide unless motion is reduced. */
 html {
   scroll-padding-top: 5rem;
@@ -324,6 +327,73 @@ body {
 .status-badge[data-tone="planned"] .status-badge-dot {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px var(--text-3);
+}
+
+/* ---------------------------------------------------------------------------
+ * Disclosure (<Disclosure>, disclosure.tsx): a native <details> that folds secondary detail
+ * away on phones. The whole summary row is the target (48px tall), the chevron turns when it
+ * opens, and the content eases open where the browser can animate to `auto` and motion is
+ * welcome. Without that support it simply opens.
+ * ------------------------------------------------------------------------- */
+.disclosure > summary {
+  display: flex;
+  min-height: 3rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  border-radius: var(--r-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.disclosure-chevron {
+  flex: none;
+  color: var(--text-2);
+}
+.disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-chevron {
+    transition: transform 220ms var(--ease-out);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .disclosure {
+      interpolate-size: allow-keywords;
+    }
+    .disclosure::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 260ms var(--ease-out),
+        content-visibility 260ms allow-discrete;
+    }
+    .disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* A fold opening on a phone (phone-fold.tsx: capability rooms, plan groups): its content fades
+ * in as it appears. Nothing folds from 640px up, so nothing moves there. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 639.98px) {
+  .phone-fold-panel {
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+  @starting-style {
+    .phone-fold-panel {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------

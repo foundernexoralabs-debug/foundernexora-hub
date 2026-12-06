@@ -1,5 +1,5 @@
 // @polsia:user-owned — the Renor launch: introduction, product tour, feature status,
-// press descriptions, the 60-second film storyboard and the private beta invitation.
+// press descriptions, the 60-second film storyboard and the tester invitation.
 //
 // Rules, enforced by tests/unit/launch.test.ts:
 //   - every feature carries one of FEATURE_STATUS, checked against the Renor app at
@@ -7,22 +7,25 @@
 //   - every tour screenshot exists in public/ in a light and a dark version;
 //   - the 25/50/100-word descriptions are exactly that long;
 //   - the storyboard adds up to 60 seconds and every shot names a real screen;
-//   - the beta invitation is a mailto to the one public address: there is no form backend.
-import { CONTACT_EMAIL, RENOR_LABS_STORE_URL } from '@/lib/business/ecosystem';
+//   - the tester invitation is a mailto to the one public address: there is no form backend.
+import { CONTACT_EMAIL, RENOR_LABS_STORE_URL, STATUS } from '@/lib/business/ecosystem';
 
 /* ── Feature status ────────────────────────────────────────────────────── */
+
+// The site has one status vocabulary: a card's label for preview and planned is the registry's own
+// (STATUS), so the /renor cards and /renor/capabilities use the same words.
 
 export const FEATURE_STATUS = {
   available: {
     label: 'Available',
     description: 'In the Renor app today, tested in a real browser.',
   },
-  beta: {
-    label: 'Beta',
+  preview: {
+    label: STATUS.preview.label,
     description: 'In the app and usable, still being proven in daily use.',
   },
   planned: {
-    label: 'Planned',
+    label: STATUS.planned.label,
     description: 'Designed or intended, not in the app yet.',
   },
 } as const;
@@ -44,7 +47,12 @@ export type FeatureIcon =
   | 'card'
   | 'rocket'
   | 'monitor'
-  | 'puzzle';
+  | 'puzzle'
+  | 'key'
+  | 'laptop'
+  | 'agents'
+  | 'wand'
+  | 'archive';
 
 export interface Feature {
   id: string;
@@ -101,41 +109,83 @@ export const FEATURES: readonly Feature[] = [
     id: 'voice',
     title: 'Voice',
     text: 'Hear answers read aloud in natural female or male voices at no cost, dictate instead of typing, or talk it through on a live call.',
-    status: 'beta',
+    status: 'preview',
     icon: 'mic',
   },
   {
     id: 'research',
     title: 'Web research with sources',
     text: 'Ask about something current and Renor answers with the sources it read, so you can check them.',
-    status: 'beta',
+    status: 'preview',
     icon: 'search',
   },
   {
     id: 'github',
     title: 'GitHub from Chat',
     text: 'Inspect a repository and open a pull request from a conversation, with your approval before anything changes.',
-    status: 'beta',
+    status: 'preview',
     icon: 'git',
   },
   {
     id: 'youtube',
     title: 'YouTube Studio',
     text: 'Finds strong moments in a video and turns them into short clips with captions, titles and hashtags.',
-    status: 'beta',
+    status: 'preview',
     icon: 'video',
   },
   {
     id: 'usage',
     title: 'Plan and usage',
     text: 'Settings shows your weekly AI credits, when they reset and where they went.',
-    status: 'beta',
+    status: 'preview',
     icon: 'gauge',
+  },
+  {
+    id: 'saved-keys',
+    title: 'Keys that follow you',
+    text: 'Provider keys, your GitHub token and connection settings are saved to your account, encrypted, on every device you sign in on.',
+    status: 'preview',
+    icon: 'key',
+  },
+  {
+    id: 'mac',
+    title: 'Your Mac keeps working',
+    text: 'Pair a Mac in Settings and it works on long jobs in the background. Steps that need your yes wait for your approval on any device.',
+    status: 'preview',
+    icon: 'laptop',
+  },
+  {
+    id: 'agents',
+    title: 'Agents and a model picker',
+    text: 'Several agents at once in Code AI, the Website Builder and research, with a model picker in each room.',
+    status: 'preview',
+    icon: 'agents',
+  },
+  {
+    id: 'actions',
+    title: 'Renor does it for you',
+    text: 'Ask Chat to open a project, change the appearance, check a site’s status or make a share link, and it does it.',
+    status: 'preview',
+    icon: 'wand',
+  },
+  {
+    id: 'connections',
+    title: 'One list of connections',
+    text: 'Everything Renor connects to in one place, Composio included, with the right one suggested when a request needs it.',
+    status: 'preview',
+    icon: 'puzzle',
+  },
+  {
+    id: 'export',
+    title: 'Export and import',
+    text: 'Your whole workspace in one file, and back again, with a preview before anything is written.',
+    status: 'preview',
+    icon: 'archive',
   },
   {
     id: 'billing',
     title: 'Paid plans',
-    text: 'Pro, Plus and Max at £12, £29 and £79 a month. Billing is not live: nothing can be bought yet.',
+    text: 'Lifetime: one payment of £149, no renewal, for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents in parallel. Pro, Plus and Max (£12, £29 and £79 a month) are paused. Billing is not live: nothing can be bought yet.',
     status: 'planned',
     icon: 'card',
   },
@@ -379,9 +429,9 @@ export const STORYBOARD: readonly StoryboardShot[] = [
     screen: 'Brand end card (graphic, not an app screen)',
     still: 'orb',
     action:
-      'The orb settles above the wordmark. The website address and “Join the private beta” fade up.',
-    onScreen: 'Renor by FounderLab. Join the private beta.',
-    voiceOver: 'Renor, by FounderLab. Join the private beta.',
+      'The orb settles above the wordmark. The website address and “Free to start, in preview” fade up.',
+    onScreen: 'Renor by FounderLab. Free to start, in preview.',
+    voiceOver: 'Renor, by FounderLab. Free to start, in preview.',
   },
 ];
 
@@ -406,7 +456,7 @@ export interface LaunchGraphic {
 }
 
 const GRAPHIC_ALT =
-  'Renor launch graphic: the glowing Renor orb, the line “Think it. Build it. Keep it.”, a real screenshot of Code AI running a repair queue app, and “Renor by FounderLab, private beta”.';
+  'Renor launch graphic: the glowing Renor orb, the line “Think it. Build it. Keep it.”, a real screenshot of Code AI running a repair queue app, and “Free to start · In preview”.';
 
 export const LAUNCH_GRAPHICS: readonly LaunchGraphic[] = [
   {
@@ -446,18 +496,18 @@ export const LAUNCH_SOCIAL_IMAGE = {
   url: '/launch-kit/renor-launch-og-1200x630.png',
   width: 1200,
   height: 630,
-  alt: 'Renor by FounderLab: one AI workspace for conversations, code, websites and projects. Private beta.',
+  alt: 'Renor by FounderLab: one AI workspace for conversations, code, websites and projects. Free to start, in preview.',
   type: 'image/png',
 } as const;
 
-/* ── Private beta invitation ───────────────────────────────────────────── */
+/* ── Tester invitation ─────────────────────────────────────────────────── */
 
 /**
  * There is no form backend on this site (no database model, no email service), so the
  * invitation is an email the visitor sends from their own mail app, prefilled from the form.
  */
 export const BETA_EMAIL = CONTACT_EMAIL;
-export const BETA_SUBJECT = 'Renor private beta: request to join';
+export const BETA_SUBJECT = 'Renor testers: request to join';
 
 export const BETA_ROLES = [
   'Founder or solo maker',
@@ -481,7 +531,7 @@ export function betaRequestBody({ name, role, building }: BetaRequest = {}): str
   const lines = [
     'Hello,',
     '',
-    'I would like to join the Renor private beta.',
+    'I would like to become a Renor tester.',
     '',
     `Name: ${clean(name, 80) || '(your name)'}`,
     `I am a: ${clean(role, 60) || '(founder, business owner, developer, creator…)'}`,

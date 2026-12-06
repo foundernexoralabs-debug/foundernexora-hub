@@ -3,7 +3,12 @@
 // The single source for /renor/capabilities and for the `featureList` in Renor's structured data
 // (src/lib/business/search-identity.ts), so search engines read the same claims people do.
 //
-// Checked against the Renor app's main branch at 546cb65 (Launch v1, merged 31 October 2026):
+// Checked against the Renor app's main branch at a6c6c8ce (Release 8, live on app.renor.app since
+// 30 November 2026) on 4 December 2026. The app's next release, Release 9, is prepared in
+// release-9.ts and changes anything here only when its switch is on. The committed snapshot of the
+// app's own capability list (app-capabilities.snapshot.json) must agree with every status here:
+// tests/unit/app-sync.test.ts fails on a contradiction (docs/release-sync.md).
+// Statuses:
 //   live     in the app today, and its core workflow has passed a real run;
 //   preview  in the app and usable, still being proven: new in this release, proven so far only
 //            by scripted tests, or a real run that was partial;
@@ -11,7 +16,8 @@
 // tests/unit/capabilities.test.ts fails the build if a status falls outside these three, a planned
 // item reads as available, or a status here contradicts the /renor feature cards (launch.ts).
 import { STATUS, type StatusKey } from '@/lib/business/ecosystem';
-import { PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
+import { FREE_FOR_EVERYONE, LIFETIME_PRICE, PAID_PLANS_NOTICE, PLANS } from '@/lib/business/plans';
+import { RELEASE_9_LIVE, withRelease9Capabilities } from '@/lib/business/release-9';
 
 export type CapabilityStatus = Extract<StatusKey, 'live' | 'preview' | 'planned'>;
 
@@ -36,9 +42,9 @@ export const CAPABILITY_STATUS: Record<CapabilityStatus, { label: string; descri
 
 /** When, and against what, every status below was last checked. */
 export const CAPABILITIES_CHECKED = {
-  iso: '2026-10-31',
-  label: '31 October 2026',
-  release: 'Launch v1',
+  iso: '2026-12-04',
+  label: '4 December 2026',
+  release: 'Release 8',
 } as const;
 
 export type CapabilityAreaId =
@@ -49,9 +55,19 @@ export type CapabilityAreaId =
   | 'voice'
   | 'youtube'
   | 'models'
+  | 'computer'
   | 'access';
 
-export type CapabilityIcon = 'chat' | 'code' | 'globe' | 'folder' | 'mic' | 'video' | 'cpu' | 'key';
+export type CapabilityIcon =
+  | 'chat'
+  | 'code'
+  | 'globe'
+  | 'folder'
+  | 'mic'
+  | 'video'
+  | 'cpu'
+  | 'laptop'
+  | 'key';
 
 export interface CapabilityArea {
   id: CapabilityAreaId;
@@ -72,6 +88,12 @@ export interface Capability {
   status: CapabilityStatus;
   /** The /renor feature card (launch.ts FEATURES) this belongs to; the tests keep them in step. */
   feature?: string;
+  /**
+   * The ids in the app's own capability manifest that this line stands for
+   * (app-capabilities.snapshot.json). tests/unit/app-sync.test.ts compares statuses by these ids.
+   * Absent: a site-only line the app manifest does not list.
+   */
+  appIds?: readonly string[];
 }
 
 const paidPlans = PLANS.filter((plan) => plan.state !== 'open');
@@ -98,12 +120,12 @@ export const RENOR_APP_ADDRESS = 'https://app.renor.app';
 /** The Renor app's host as people type it: "app.renor.app". */
 export const RENOR_APP_HOST = new URL(RENOR_APP_ADDRESS).host;
 
-export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
+const BASE_CAPABILITY_AREAS: readonly CapabilityArea[] = [
   {
     id: 'chat',
     name: 'Chat',
     summary:
-      'Ask, research and plan in one conversation with the model you choose. When you ask it to build, Chat hands the work to the right room.',
+      'Ask, research and plan in one conversation with the model you choose. Chat can act in the app for you, and when you ask it to build, it hands the work to the right room.',
     icon: 'chat',
     room: { path: '/chat', label: 'Open Chat' },
     limit:
@@ -127,7 +149,7 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
     icon: 'globe',
     room: { path: '/builder', label: 'Open the Website Builder' },
     limit:
-      'Sites use artwork drawn for them, not photography. Publishing to a public address is not set up yet, and every detail is worth checking before you publish.',
+      'Photos are the ones you add: there is no stock library. Publishing to a public address is not set up yet, and every detail is worth checking before you publish.',
   },
   {
     id: 'workspace',
@@ -136,7 +158,8 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
       'What you make stays together, so work never starts from zero: every site and app, your notes and your tasks, one click from the Dashboard.',
     icon: 'folder',
     room: { path: '/projects', label: 'Open Projects' },
-    limit: 'Reminders and remembered facts are new, and still being proven in daily use.',
+    limit:
+      'Reminders, remembered facts, tidy names, notifications and the Notes and Tasks actions are still being proven in daily use.',
   },
   {
     id: 'voice',
@@ -146,7 +169,7 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
     icon: 'mic',
     room: { path: '/chat', label: 'Try it in Chat' },
     limit:
-      'The free voices download once (about 90 MB) and run on your device. On a slow device, its own system voice reads instead, and the free male voices are less natural than the female ones.',
+      'The free voices download once (about 90 MB) and run on your device. On a slow device, its own system voice reads instead, and the free male voices are less natural than the female ones. On Safari, read aloud is not reliable in the current release.',
   },
   {
     id: 'youtube',
@@ -164,20 +187,34 @@ export const CAPABILITY_AREAS: readonly CapabilityArea[] = [
       'Use the models available in Renor, or connect your own provider and key. You choose per conversation.',
     icon: 'cpu',
     room: { path: '/settings/ai', label: 'Open AI settings' },
-    limit: 'Your own keys are new: not every provider has been tested with a real key yet.',
+    limit:
+      'Not every provider has been tested with a real key yet, Composio has not yet been tested against the real service, and choosing an OmniRoute model from the picker is not reliable in the current release.',
+  },
+  {
+    id: 'computer',
+    name: 'Your Mac and agents',
+    summary:
+      'Hand Renor long jobs and let them keep going: a paired Mac works in the background, several agents split the work, and a step that needs your yes waits for you on any device.',
+    icon: 'laptop',
+    room: { path: '/settings/ai', label: 'Pair a Mac in Settings' },
+    limit:
+      'Background jobs need a paired Mac that is switched on and online; no other computer can be paired yet. Pairing and keeping phone and Mac in step are still being proven: some Macs have needed pairing again.',
   },
   {
     id: 'access',
     name: 'Access and plans',
     summary:
-      'Renor runs in your browser. Start free with an email or a Google account, and always see where your AI credits stand.',
+      'Renor runs in your browser. Start free with email, Google or GitHub, and always see where your AI credits stand.',
     icon: 'key',
     room: { path: '/plans', label: 'See your plan' },
     limit: PAID_PLANS_NOTICE,
   },
 ];
 
-export const CAPABILITIES: readonly Capability[] = [
+/** Every room. */
+export const CAPABILITY_AREAS: readonly CapabilityArea[] = BASE_CAPABILITY_AREAS;
+
+const BASE_CAPABILITIES: readonly Capability[] = [
   /* ── Chat ─────────────────────────────────────────────────────────── */
   {
     id: 'chat-conversations',
@@ -185,6 +222,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Conversations with the model you choose',
     text: 'Ask, plan and decide in one thread. Every reply is labelled with the model that answered it.',
     status: 'live',
+    appIds: ['chat.conversation'],
     feature: 'chat',
   },
   {
@@ -193,14 +231,16 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Files, images and PDFs',
     text: 'Attach images, PDFs, Word documents and long text, then keep asking about them later in the conversation.',
     status: 'live',
+    appIds: ['chat.files'],
     feature: 'chat',
   },
   {
     id: 'chat-research',
     area: 'chat',
     name: 'Web research with sources',
-    text: 'Ask about something current and Renor reads the web, then answers with the sources it used, so you can check them.',
+    text: 'Ask about something current and Renor reads the web, then answers with the sources it used. Results, office holders, release dates and prices are checked without being asked; with no search set up, it says so instead of guessing.',
     status: 'preview',
+    appIds: ['chat.web-research'],
     feature: 'research',
   },
   {
@@ -216,7 +256,39 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Memory you control',
     text: 'Ask Renor to remember a fact about you or your work, and to forget it again.',
     status: 'preview',
+    appIds: ['chat.memory'],
     feature: 'chat',
+  },
+  {
+    id: 'chat-actions',
+    area: 'chat',
+    name: 'Renor acts in the app',
+    text: 'Ask Chat to open a room or a project, change the appearance, check whether a published site is up or make a share link, and it does it. Anything that changes your work asks first.',
+    status: 'preview',
+    appIds: ['chat.app-actions'],
+    feature: 'actions',
+  },
+  {
+    id: 'chat-focus',
+    area: 'chat',
+    name: 'Your focus, kept in mind',
+    text: 'Tell Renor what matters this week and Chat, live calls and Home lead with it. Something Renor only guessed stays a suggestion until you confirm it.',
+    status: 'preview',
+  },
+  {
+    id: 'chat-connections',
+    area: 'chat',
+    name: 'One list of connections',
+    text: 'Everything Renor can connect to, in one place, including Composio with your own key. When a request needs a connection, Chat suggests the right one.',
+    status: 'preview',
+    feature: 'connections',
+  },
+  {
+    id: 'chat-phone',
+    area: 'chat',
+    name: 'Chat on iPhone',
+    text: 'The message box sits above the keyboard, you can type while Renor listens, messages stay calm, and the thread follows an answer as it streams.',
+    status: 'preview',
   },
   {
     id: 'chat-github',
@@ -234,6 +306,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Multi-file apps and games',
     text: 'Builds web apps and games across several files from a plain-language brief, and picks a build back up when a provider limit pauses it.',
     status: 'live',
+    appIds: ['code.multi-file'],
     feature: 'code',
   },
   {
@@ -250,7 +323,16 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Checked against your brief',
     text: 'A build is checked against what you asked for before it is called done. A failed check says which one, with Fix it one click away.',
     status: 'live',
+    appIds: ['code.brief-check'],
     feature: 'code',
+  },
+  {
+    id: 'code-keep-working',
+    area: 'code',
+    name: 'A working app stays working',
+    text: 'A change that breaks an app that was working is put back, so you never lose the version that ran.',
+    status: 'preview',
+    appIds: ['code.keeps-working'],
   },
   {
     id: 'code-python',
@@ -266,6 +348,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Fix Bug, Truth Audit, Improve, Explain and Tests',
     text: 'One click to repair a bug, audit what the code really does, improve its design, features or speed, explain it, or write its tests.',
     status: 'preview',
+    appIds: ['code.repair'],
     feature: 'code',
   },
   {
@@ -274,6 +357,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Renor Computer in the preview',
     text: 'Say what to check (“play a round and tell me if scoring works”) and Renor clicks, types and tests the running app, step by step. Take control or stop at any moment; it never types passwords or payment details.',
     status: 'preview',
+    appIds: ['computer.in-app'],
   },
   {
     id: 'code-projects',
@@ -286,15 +370,8 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'code-publish',
     area: 'code',
     name: 'Publish to GitHub Pages',
-    text: 'Put a finished app on GitHub Pages from Code AI with your GitHub account, after you confirm.',
+    text: 'Put a finished app on GitHub Pages from Code AI with your GitHub account, after you confirm. Only the exact files that passed the checks are published.',
     status: 'preview',
-  },
-  {
-    id: 'code-computer-engine',
-    area: 'code',
-    name: 'Renor Computer on your own machine',
-    text: 'A real Chrome you can watch and take over, with a terminal and files, running on a computer you own. In development, and not ready to install yet.',
-    status: 'planned',
   },
 
   /* ── Website Builder ──────────────────────────────────────────────── */
@@ -304,6 +381,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Websites from your own facts',
     text: 'Puts your real prices, opening hours, address and services on the page. Anything you leave out stays general rather than invented.',
     status: 'live',
+    appIds: ['builder.site-from-facts'],
     feature: 'builder',
   },
   {
@@ -320,6 +398,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Export as a ZIP',
     text: 'Download the finished site as plain files you can host anywhere.',
     status: 'live',
+    appIds: ['builder.export-zip'],
     feature: 'builder',
   },
   {
@@ -328,14 +407,22 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Forms that work',
     text: 'Booking, sign-up and order forms that open your visitor’s email app, addressed to you, with every field filled in. Order forms add up a live total from your own prices.',
     status: 'preview',
+    appIds: ['builder.forms'],
   },
   {
     id: 'builder-design',
     area: 'builder',
     name: 'A look that fits the brief',
-    text: 'Takes its design direction from the tone of your brief, in your colours, with artwork drawn for your business instead of stock photos.',
+    text: 'Takes its design direction from the tone of your brief, in your colours, with your own photos where you add them, never stock photos.',
     status: 'preview',
     feature: 'builder',
+  },
+  {
+    id: 'builder-status',
+    area: 'builder',
+    name: 'Real website statuses',
+    text: 'Each website’s card says where it really stands, and Chat can check whether a published site is up.',
+    status: 'preview',
   },
   {
     id: 'builder-publish',
@@ -343,6 +430,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'One-click publishing',
     text: 'Put a site on a public address straight from the Builder. Today you export a ZIP and host it yourself.',
     status: 'planned',
+    appIds: ['builder.one-click-publish'],
     feature: 'publishing',
   },
 
@@ -353,6 +441,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Projects room',
     text: 'Every site and app you make, in one place. Search, filter, rename, reopen in the right room, or delete with a confirmation.',
     status: 'live',
+    appIds: ['workspace.projects-notes-tasks'],
     feature: 'projects',
   },
   {
@@ -368,6 +457,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Notes',
     text: 'Notes with titles, tags and search, kept beside the work they belong to.',
     status: 'live',
+    appIds: ['workspace.projects-notes-tasks'],
     feature: 'notes-tasks',
   },
   {
@@ -376,6 +466,25 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Tasks with real deadlines',
     text: 'Tasks with a due date and time, added by you or created from a reminder in Chat.',
     status: 'live',
+    appIds: ['workspace.projects-notes-tasks'],
+    feature: 'notes-tasks',
+  },
+  {
+    id: 'workspace-notes-ai',
+    area: 'workspace',
+    name: 'Notes that act',
+    text: 'Summarise a note, tidy it up, continue your writing or make tasks from it, each with Undo.',
+    status: 'preview',
+    appIds: ['workspace.notes-ai'],
+    feature: 'notes-tasks',
+  },
+  {
+    id: 'workspace-tasks-plan',
+    area: 'workspace',
+    name: 'Goals into dated steps',
+    text: 'Give Tasks a goal and it turns it into dated steps you can work through.',
+    status: 'preview',
+    appIds: ['workspace.goal-steps'],
     feature: 'notes-tasks',
   },
   {
@@ -384,7 +493,40 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Reminders from Chat',
     text: '“Remind me to call Sam tomorrow at 5” becomes a task due at 17:00.',
     status: 'preview',
+    appIds: ['workspace.reminders'],
     feature: 'notes-tasks',
+  },
+
+  {
+    id: 'workspace-export',
+    area: 'workspace',
+    name: 'Export and import everything',
+    text: 'One file with your notes, tasks, chats, projects and memory. Import shows what is new before it writes anything. Keys and tokens are never in the file.',
+    status: 'preview',
+    appIds: ['workspace.export-import'],
+    feature: 'export',
+  },
+  {
+    id: 'workspace-share',
+    area: 'workspace',
+    name: 'Share links',
+    text: 'Share a site or a document as a read-only page. Turn the link off and it stops working straight away.',
+    status: 'preview',
+    feature: 'actions',
+  },
+  {
+    id: 'workspace-notifications',
+    area: 'workspace',
+    name: 'Notifications that sort themselves',
+    text: 'Needs you, Done for you and FYI, so what is waiting on you is never buried. A failure says what failed.',
+    status: 'preview',
+  },
+  {
+    id: 'workspace-names',
+    area: 'workspace',
+    name: 'Tidy names',
+    text: 'Notes, tasks and projects name themselves from what they are, and a rename can be undone.',
+    status: 'preview',
   },
 
   /* ── Voice ────────────────────────────────────────────────────────── */
@@ -394,6 +536,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Six free voices',
     text: 'Answers read aloud in three female and three male natural voices, American and British. They run on your device, with no usage limit, and each has its own preview.',
     status: 'live',
+    appIds: ['voice.read-aloud'],
     feature: 'voice',
   },
   {
@@ -402,14 +545,16 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Dictation',
     text: 'Speak instead of typing. Renor waits for you to finish a thought.',
     status: 'preview',
+    appIds: ['voice.dictation'],
     feature: 'voice',
   },
   {
     id: 'voice-call',
     area: 'voice',
     name: 'Live call',
-    text: 'Talk it through out loud. Renor starts speaking from the first sentence of its answer, in the voice you chose.',
+    text: 'Talk it through out loud. Renor starts speaking from the first sentence of its answer, follows the language you speak, shows its whole answer on the call card, and carries on when an AI provider drops out.',
     status: 'preview',
+    appIds: ['voice.live-call'],
     feature: 'voice',
   },
   {
@@ -418,6 +563,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: '“Hey Renor”',
     text: 'Say “Hey Renor” to start talking without touching the screen.',
     status: 'preview',
+    appIds: ['voice.wake-phrase'],
     feature: 'voice',
   },
 
@@ -428,6 +574,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Short clips from long videos',
     text: 'Finds strong moments in a video and turns them into short clips with captions, titles and hashtags.',
     status: 'preview',
+    appIds: ['youtube.short-clips'],
     feature: 'youtube',
   },
 
@@ -438,14 +585,33 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Your choice of model',
     text: 'Gemini, Groq, OpenRouter, Claude, OpenAI, xAI Grok, a local Ollama, OmniRoute or any OpenAI-compatible endpoint.',
     status: 'live',
+    appIds: ['models.local'],
     feature: 'models',
+  },
+  {
+    id: 'models-picker',
+    area: 'models',
+    name: 'A model picker in every room',
+    text: 'Choose the model for Code AI or the Website Builder, for that room or for every room.',
+    status: 'live',
+    appIds: ['models.room-picker'],
+    feature: 'agents',
+  },
+  {
+    id: 'models-saved-keys',
+    area: 'models',
+    name: 'Keys that follow your account',
+    text: 'Provider keys, your GitHub token and connection settings are saved to your account, encrypted, so a new device or a cleared browser no longer loses them.',
+    status: 'preview',
+    feature: 'saved-keys',
   },
   {
     id: 'models-own-key',
     area: 'models',
     name: 'Bring your own key',
-    text: 'Add your own key for OpenAI, Anthropic, Gemini, Groq, OpenRouter or xAI, and Renor uses it for your requests.',
+    text: 'Add your own key for OpenAI, Anthropic, Gemini, Groq, OpenRouter or xAI, and Renor uses it for your requests. Free for everyone: an answer from your own key uses no credits.',
     status: 'preview',
+    appIds: ['models.own-keys'],
     feature: 'models',
   },
   {
@@ -454,6 +620,44 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Paste any key',
     text: 'Paste a key from a supported provider and Renor recognises which one it is, checks it without spending anything, and keeps it only if it works. Built and in review, not in the app yet.',
     status: 'planned',
+    appIds: ['chat.key-card'],
+  },
+
+  /* ── Your Mac and agents ──────────────────────────────────────────── */
+  {
+    id: 'code-computer-engine',
+    area: 'computer',
+    name: 'Renor Computer on your Mac',
+    text: 'Pair a Mac in Settings with a one-time code and it works on long jobs in the background, even with every tab closed. A full Chrome on your own machine that you can watch and take over is still in development.',
+    status: 'preview',
+    appIds: ['computer.own-mac', 'continuity.mac-pairing', 'agents.background'],
+    feature: 'mac',
+  },
+  {
+    id: 'code-agents',
+    area: 'computer',
+    name: 'Several agents at once',
+    text: 'Code AI, the Website Builder and research split independent work across up to four agents, and Stop reaches every one of them.',
+    status: 'preview',
+    appIds: ['agents.parallel'],
+    feature: 'agents',
+  },
+  {
+    id: 'computer-approvals',
+    area: 'computer',
+    name: 'Approvals on any device',
+    text: 'A step that needs your yes waits for your approval, and you can give it from any device you are signed in on.',
+    status: 'preview',
+    appIds: ['access.approvals-any-device'],
+    feature: 'mac',
+  },
+  {
+    id: 'computer-continuity',
+    area: 'computer',
+    name: 'Phone and computer in step',
+    text: 'What you say in Chat on your phone shows on your computer within seconds, and the other way round.',
+    status: 'preview',
+    appIds: ['continuity.live-sync'],
   },
 
   /* ── Access and plans ─────────────────────────────────────────────── */
@@ -461,15 +665,23 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'access-browser',
     area: 'access',
     name: 'Runs in your browser',
-    text: `Open Renor at ${RENOR_APP_HOST} on a computer or a phone. There is nothing to install.`,
+    text: `Open Renor at ${RENOR_APP_HOST} on a computer or a phone. There is nothing to install, and older Renor addresses forward there.`,
     status: 'live',
   },
   {
     id: 'access-account',
     area: 'access',
     name: 'Free account',
-    text: `Sign up with your email, or continue with Google. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card.`,
+    text: `Sign up with your email and a password, or continue with Google or GitHub. ${freePlan?.name ?? 'Free'} is ${freePlan?.price.label ?? '£0'} a month, with no card. ${FREE_FOR_EVERYONE.summary}`,
     status: 'live',
+  },
+  {
+    id: 'access-free-core',
+    area: 'access',
+    name: 'Free for everyone',
+    text: `${FREE_FOR_EVERYONE.summary} ${FREE_FOR_EVERYONE.note} When a free key reaches its limit, Renor waits for it instead of stopping.`,
+    status: 'live',
+    appIds: ['billing.free'],
   },
   {
     id: 'access-guides',
@@ -490,8 +702,9 @@ export const CAPABILITIES: readonly Capability[] = [
     id: 'access-paid-plans',
     area: 'access',
     name: 'Paid plans',
-    text: `${listOf(paidPlans.map((plan) => plan.name))}, at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
+    text: `Lifetime, one payment of ${LIFETIME_PRICE.label} with no renewal for Code AI and the Website Builder without the weekly limit, more projects, background jobs on your Mac and agents working in parallel, and the monthly plans ${listOf(paidPlans.map((plan) => plan.name))} at ${pricePrefix}${listOf(paidPlans.map((plan) => plan.price.label))} a month, which are paused. Not on sale yet: there is no checkout, and nothing can be bought or charged.`,
     status: 'planned',
+    appIds: ['billing.paid-plans'],
     feature: 'billing',
   },
   {
@@ -500,6 +713,7 @@ export const CAPABILITIES: readonly Capability[] = [
     name: 'Renor for desktop',
     text: 'A desktop build exists in development. A download appears only after verified release files and a security review.',
     status: 'planned',
+    appIds: ['computer.desktop-app'],
     feature: 'desktop',
   },
   {
@@ -511,6 +725,12 @@ export const CAPABILITIES: readonly Capability[] = [
     feature: 'extensions',
   },
 ];
+
+/** Every capability, with Release 9's changes once its switch is on. */
+export const CAPABILITIES: readonly Capability[] = withRelease9Capabilities(
+  BASE_CAPABILITIES,
+  RELEASE_9_LIVE,
+);
 
 /** The capabilities in one area, most available first. */
 export function capabilitiesIn(area: CapabilityAreaId): Capability[] {

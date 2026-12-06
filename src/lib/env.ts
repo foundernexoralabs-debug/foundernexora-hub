@@ -28,7 +28,10 @@ export const env = createEnv({
     // FounderLab AI live app URL — set in Vercel env to the real deployment URL
     NEXT_PUBLIC_FOUNDERLAB_URL: z.string().url().default('https://founderlab-ai0-1.vercel.app'),
     // Desktop app GitHub Releases download page
-    NEXT_PUBLIC_DESKTOP_RELEASE_URL: z.string().url().default('https://github.com/foundernexoralabs-debug/founderlab-desktop/releases/latest'),
+    NEXT_PUBLIC_DESKTOP_RELEASE_URL: z
+      .string()
+      .url()
+      .default('https://github.com/foundernexoralabs-debug/founderlab-desktop/releases/latest'),
     // @polsia:slot env_vars_client start
     // Modules append NEXT_PUBLIC_* env vars here at install time.
     // @polsia:slot env_vars_client end

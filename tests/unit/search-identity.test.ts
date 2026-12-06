@@ -183,6 +183,16 @@ describe('Renor, the web application', () => {
     for (const name of features)
       expect(CAPABILITIES.find((c) => c.name === name)?.status).not.toBe('planned');
   });
+
+  it('follows the registry checked against the live release, exactly', () => {
+    const features = app.featureList as string[];
+    expect(features).toEqual(CAPABILITIES.filter((c) => c.status !== 'planned').map((c) => c.name));
+    // Release 8 (live since 30 November 2026) brought these; Release 9 is not live yet.
+    for (const name of ['Renor Computer on your Mac', 'Approvals on any device', 'Notes that act'])
+      expect(features).toContain(name);
+    expect(features).not.toContain('Paste any key');
+    expect(features).not.toContain('One-click publishing');
+  });
 });
 
 describe('FounderLab, the organisation', () => {

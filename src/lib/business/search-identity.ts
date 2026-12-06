@@ -25,11 +25,15 @@ export const RENOR_ALTERNATE_NAMES = ['Renor AI', `${siteName} by ${companyName}
  * and what it is, in under 160 characters so search results show it whole.
  */
 export const SEARCH_DESCRIPTIONS = {
-  home: 'Renor AI is FounderLab’s AI workspace: chat, Code AI with a live preview, a Website Builder, and notes and tasks that keep projects together. Free to start.',
+  home: 'Renor AI by FounderLab: your intelligent workspace for building, managing and growing. Apps and websites checked before done, notes and tasks kept together.',
   renor:
     'Renor AI by FounderLab is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
   capabilities:
     'Everything Renor AI can do today, each with its honest status: live, preview or planned. Chat, Code AI, the Website Builder, voice, notes, tasks and plans.',
+  integrations:
+    'What Renor AI connects to: GitHub, Vercel, Gmail, Google Calendar, Slack, web search and more, each with its real status. Changes wait for your yes.',
+  plans:
+    'Renor AI plans: chat, live calls, your own keys and local models are free for everyone. Lifetime is £149, paid once, and not on sale yet.',
 } as const;
 
 /** Stable node ids, so every page describes the same entities. */
@@ -118,7 +122,11 @@ export function websiteNode(): Node {
   };
 }
 
-/** Offers only for plans anyone can start today (Free). Paid plans are not on sale. */
+/**
+ * Offers only for plans anyone can start today (Free). Paid plans are not on sale. Lifetime has an
+ * approved price (£149, one payment) but no Offer, not even availability PreOrder: nothing can be
+ * ordered until its checkout is verified and switched on (tests/unit/why-lifetime.test.tsx).
+ */
 function openOffers(): Node[] {
   return PLANS.filter((plan) => plan.state === 'open').map((plan) => ({
     '@type': 'Offer',
@@ -209,4 +217,24 @@ export function webPageNodes({
       })),
     },
   ];
+}
+
+/**
+ * The integrations people can use today, as a list on /renor/integrations: names only, and never
+ * anything planned (the same rule as the app's featureList). Built from integrations.ts.
+ */
+export function integrationsListNode(names: readonly string[]): Node {
+  const url = `${siteUrl}/renor/integrations`;
+  return {
+    '@type': 'ItemList',
+    '@id': `${url}#integrations`,
+    name: `${siteName} integrations`,
+    url,
+    numberOfItems: names.length,
+    itemListElement: names.map((name, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+    })),
+  };
 }

@@ -16,6 +16,14 @@ import {
 } from '../../src/lib/business/billing';
 import { CONTACT_EMAIL } from '../../src/lib/business/ecosystem';
 import { FOUNDER } from '../../src/lib/business/founder';
+import {
+  LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_REFUND,
+  LIFETIME_STATUS,
+  LIFETIME_UPDATES,
+  MANAGED_AI,
+  WHO_YOU_PAY,
+} from '../../src/lib/business/plans';
 import { navItems } from '../../src/lib/nav';
 
 /** Visible text of server-rendered markup: tags become spaces, entities decoded, spaces collapsed. */
@@ -108,15 +116,19 @@ describe('/renor/billing states every rule of the policy', () => {
     expect(policy).toMatch(pattern);
   });
 
-  it('names the seller in the approved words, and is dated 31 October 2026', () => {
+  it('names the seller in the approved words, is dated, and keeps the monthly rules of 31 October 2026', () => {
     expect(policy).toContain(SELLER_IDENTITY);
-    expect(policy).toContain('Last updated 31 October 2026.');
+    expect(policy).toContain('Last updated 5 December 2026.');
+    expect(policy).toMatch(
+      /The rules in the rest of this page are for the monthly plans, from the billing policy of 31 October 2026, and apply from the day their checkout goes live\./,
+    );
   });
 
   it('says paid plans are not on sale yet before any rule', () => {
     const notice = policy.indexOf('Paid plans are not on sale yet.');
     expect(notice).toBeGreaterThan(-1);
-    expect(notice).toBeLessThan(policy.indexOf('Renor has four plans'));
+    expect(notice).toBeLessThan(policy.indexOf('priced per month in pounds sterling'));
+    expect(notice).toBeLessThan(policy.indexOf('billed monthly, in advance'));
     expect(policy).toMatch(/These rules apply from the day checkout goes live/);
   });
 
@@ -124,6 +136,45 @@ describe('/renor/billing states every rule of the policy', () => {
     expect(billing).toContain(BILLING_TITLE);
     expect(String(metadata.description)).toMatch(/cancel any time.*14-day refund.*no overage/i);
     expect(metadata.alternates?.canonical).toBe(BILLING_PATH);
+  });
+});
+
+describe('/renor/billing opens with the commercial model (RENOR-OS-003 §7)', () => {
+  it('says nothing can be bought, and that Lifetime is £149 but not on sale, before any monthly rule', () => {
+    const lifetime = policy.indexOf(LIFETIME_STATUS.line);
+    expect(lifetime).toBeGreaterThan(-1);
+    expect(lifetime).toBeLessThan(policy.indexOf('billed monthly, in advance'));
+    expect(policy).toContain('Nothing can be bought or charged');
+    expect(policy).toContain('£149 once, no renewal. Not on sale yet');
+  });
+
+  it('shows who you pay for what, with every row and the Lifetime boundary', () => {
+    expect(billingHtml).toContain('id="who-you-pay"');
+    for (const row of WHO_YOU_PAY.rows) {
+      expect(billingHtml, row.id).toContain(`data-row="${row.id}" data-payee="${row.payee}"`);
+      expect(policy, row.id).toContain(row.detail);
+    }
+    expect(policy).toContain(WHO_YOU_PAY.boundary);
+    expect(policy).toContain('Billed by your provider, never by Renor');
+  });
+
+  it('states Lifetime at £149, paid once, with no date, its refund, and what it does not pay for', () => {
+    const start = billingHtml.indexOf('<h2 id="lifetime"');
+    const section = textOf(billingHtml.slice(start, billingHtml.indexOf('<h2 id="prices"')));
+    expect(section).toMatch(/^Lifetime One payment, no renewal: Code AI and the Website Builder/);
+    expect(section).toContain('It costs £149, paid once, and it is never charged again.');
+    expect(section).toContain(LIFETIME_STATUS.line);
+    expect(section).toContain(`14-day refund. ${LIFETIME_REFUND}`);
+    expect(section).toContain(`Updates included. ${LIFETIME_UPDATES}`);
+    for (const line of LIFETIME_DOES_NOT_PAY_FOR.lines) expect(section).toContain(line);
+    // £149 is the only figure, and there is no date: nothing says when it goes on sale.
+    expect(section.match(/£\s?\d+/g)).toEqual(['£149', '£149']);
+    expect(section).not.toMatch(/\b20\d\d\b|forever|unlimited/i);
+  });
+
+  it('calls Pro, Plus and Max future monthly subscriptions that are paused', () => {
+    expect(policy).toContain(MANAGED_AI.summary);
+    expect(policy).toMatch(/£12, £29 or £79 a month, paused/);
   });
 });
 
