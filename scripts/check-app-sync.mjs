@@ -18,7 +18,7 @@
 //
 //   npm run check:app-sync        runs before every `npm run build`: development mode, and the
 //                                 release gate on Vercel's production build of renor.app
-//   npm run check:release-gate    the release gate by hand (deploy.yml runs it too)
+//   npm run check:release-gate    the release gate by hand
 //   APP_URL=https://… …           check another deployment (a preview, say)
 //
 // The site-side rules (registry vs snapshot) are in tests/unit/app-sync.test.ts; the process is
