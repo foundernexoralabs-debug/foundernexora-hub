@@ -313,7 +313,7 @@ export const RENOR_SUMMARY = DESCRIPTIONS[25];
 
 /** The /renor hero introduction, word for word (the test checks it still matches /renor). */
 export const RENOR_INTRO =
-  'Renor AI is one workspace for conversations, code, websites, notes and tasks, and the projects that grow from them. It builds apps and sites that actually run, checks them against what you asked for, and keeps everything ready to pick up again.';
+  'Renor is your intelligent workspace for building, managing and growing. Chat, Code AI, the Website Builder, Projects, Notes and Tasks work as one: Renor understands the objective, does the work you allow, checks it, and keeps it ready to pick up again.';
 
 /** The status line used across the site (the /renor hero and the launch kit facts). */
 export const RENOR_STATUS_LINE = 'Free to start while in preview.';
