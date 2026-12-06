@@ -1,15 +1,20 @@
 // @polsia:user-owned — billing, cancellation and refunds for Renor's paid plans, in plain English.
-// Written from the founder's billing policy of 31 October 2026 (rules 1–12 and the seller line).
-// Paid plans are not on sale yet, and the page says so before any rule. It makes no VAT or tax
+// It opens with the commercial model of RENOR-OS-003 §7 (4 December 2026): what you pay for, and to
+// whom; Lifetime as one payment of £149 (approved 5 December 2026) that is not on sale, with its
+// 14-day refund; Renor Managed AI (Pro, Plus, Max) as future monthly plans, paused. The monthly rules are the founder's billing policy of
+// 31 October 2026 (rules 1–12 and the seller line). Nothing can be bought yet, and the page says so
+// before any rule. It makes no VAT or tax
 // claim, names no card statement descriptor and carries no personal details: those stay out until
 // confirmed (tests/unit/billing-page.test.ts). Uses the same LegalDocument layout as Privacy and Terms.
 import {
   BellRing,
-  CalendarClock,
   CircleSlash,
+  KeyRound,
   type LucideIcon,
   PoundSterling,
+  Receipt,
   Undo2,
+  Wallet,
   XCircle,
 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -17,23 +22,41 @@ import Link from 'next/link';
 import { PageHero } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { LegalDocument, type LegalSection } from '@/components/custom/legal-document';
+import { WhoYouPay } from '@/components/custom/who-you-pay';
 import { BILLING_PATH, BILLING_TITLE, SELLER_IDENTITY } from '@/lib/business/billing';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
-import { PAID_PLANS_NOTICE, PLANS, priceList } from '@/lib/business/plans';
+import {
+  LIFETIME,
+  LIFETIME_DOES_NOT_PAY_FOR,
+  LIFETIME_PRICE,
+  LIFETIME_REFUND,
+  LIFETIME_STATUS,
+  LIFETIME_UPDATES,
+  MANAGED_AI,
+  PAID_PLANS_NOTICE,
+  PLANS,
+  priceList,
+  WHO_YOU_PAY,
+} from '@/lib/business/plans';
 import { pageMetadata } from '@/lib/business/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: BILLING_TITLE,
   description:
-    'How paying for Renor Pro, Plus and Max works: billed monthly in advance, cancel any time, a 14-day refund on your first subscription, no overage charges and 30 days’ notice of any price change.',
+    'Nothing can be bought on Renor yet. Who you will pay, and for what. For the monthly plans: cancel any time, a 14-day refund and no overage charges.',
   path: BILLING_PATH,
 });
 
-const UPDATED = '31 October 2026';
+const UPDATED = '5 December 2026';
+
+/** The day the founder set the monthly plans' billing rules (rules 1–12 below). */
+const MONTHLY_POLICY_OF = '31 October 2026';
 
 const SECTIONS: readonly LegalSection[] = [
-  { id: 'prices', title: 'Prices' },
-  { id: 'how-billing-works', title: 'How billing works' },
+  { id: 'who-you-pay', title: 'What you pay for, and to whom' },
+  { id: 'lifetime', title: 'Lifetime' },
+  { id: 'prices', title: 'Monthly plans' },
+  { id: 'how-billing-works', title: 'How monthly billing works' },
   { id: 'cancel-any-time', title: 'Cancel any time' },
   { id: 'refunds', title: 'Refunds' },
   { id: 'upgrades-and-downgrades', title: 'Upgrades and downgrades' },
@@ -46,25 +69,37 @@ const SECTIONS: readonly LegalSection[] = [
 
 const LINK = 'text-foreground underline underline-offset-4';
 
-/** "£0, £12, £29 or £79", read from the plans so the two pages can never disagree. */
-const PRICE_RANGE = (() => {
-  const labels = PLANS.map((plan) => plan.price.label);
+/** "£12, £29 or £79", the paused monthly plans, read from the plans so two pages never disagree. */
+const MONTHLY_RANGE = (() => {
+  const labels = PLANS.filter((plan) => plan.price.amount > 0).map((plan) => plan.price.label);
   return `${labels.slice(0, -1).join(', ')} or ${labels.at(-1)}`;
 })();
 
-/** The six answers people look for first. Each one is stated in full in its section below. */
+/** The answers people look for first. Each one is stated in full in its section below. */
 const AT_A_GLANCE: readonly { icon: LucideIcon; term: string; detail: string; href: string }[] = [
   {
-    icon: PoundSterling,
-    term: 'Prices',
-    detail: `${PRICE_RANGE} a month`,
-    href: '#prices',
+    icon: Wallet,
+    term: 'Today',
+    detail: 'Nothing can be bought or charged',
+    href: '#who-you-pay',
   },
   {
-    icon: CalendarClock,
-    term: 'Billing',
-    detail: 'Monthly, in advance',
-    href: '#how-billing-works',
+    icon: Receipt,
+    term: 'Lifetime',
+    detail: `${LIFETIME_PRICE.label} once, no renewal. ${LIFETIME_STATUS.label}`,
+    href: '#lifetime',
+  },
+  {
+    icon: KeyRound,
+    term: 'Your own AI keys',
+    detail: 'Billed by your provider, never by Renor',
+    href: '#who-you-pay',
+  },
+  {
+    icon: PoundSterling,
+    term: 'Monthly plans',
+    detail: `${MONTHLY_RANGE} a month, paused`,
+    href: '#prices',
   },
   {
     icon: XCircle,
@@ -136,11 +171,12 @@ export default function BillingPage() {
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PageHero
         eyebrow={BILLING_TITLE}
-        title="Pay monthly. Cancel any time."
+        title="Nothing to pay today. Clear rules for later."
         lede={
           <>
-            How paying for Pro, Plus and Max works, how to cancel, and when you get money back. Last
-            updated {UPDATED}.
+            Renor is free to use, and nothing can be bought yet. Here is what you will pay for, and
+            to whom, and how paying, cancelling and refunds work once paying opens. Last updated{' '}
+            {UPDATED}.
           </>
         }
       />
@@ -151,8 +187,8 @@ export default function BillingPage() {
             className="rounded-tile border border-amber-600/30 bg-amber-50 p-4 text-[0.9375rem] leading-relaxed text-amber-950 sm:p-5 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100"
           >
             <strong className="font-semibold">Paid plans are not on sale yet.</strong>{' '}
-            {PAID_PLANS_NOTICE} These rules apply from the day checkout goes live. To hear when it
-            does, join the early list on the{' '}
+            {LIFETIME_STATUS.line} {PAID_PLANS_NOTICE} These rules apply from the day checkout goes
+            live. To hear when it does, join the early list on the{' '}
             <Link href="/renor/plans" className="font-semibold underline underline-offset-4">
               Plans page
             </Link>
@@ -161,10 +197,39 @@ export default function BillingPage() {
           <AtAGlance />
         </div>
 
-        <h2 id="prices">Prices</h2>
+        <h2 id="who-you-pay">What you pay for, and to whom</h2>
+        <p>{WHO_YOU_PAY.lede}</p>
+        <WhoYouPay className="mt-6" />
+
+        <h2 id="lifetime">Lifetime</h2>
         <p>
-          Renor has four plans, priced per month in pounds sterling: {priceList()}. Free costs
-          nothing.
+          {LIFETIME.summary} It costs {LIFETIME_PRICE.label}, paid once, and it is never charged
+          again.
+        </p>
+        <p>
+          {LIFETIME_STATUS.line} Before anyone can pay, the price and these terms are shown in full.
+        </p>
+        <ul>
+          <li>
+            <strong className="text-foreground">14-day refund.</strong> {LIFETIME_REFUND}
+          </li>
+          <li>
+            <strong className="text-foreground">Updates included.</strong> {LIFETIME_UPDATES}
+          </li>
+        </ul>
+        <p>{LIFETIME_DOES_NOT_PAY_FOR.title}:</p>
+        <ul>
+          {LIFETIME_DOES_NOT_PAY_FOR.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+
+        <h2 id="prices">Monthly plans</h2>
+        <p>{MANAGED_AI.summary}</p>
+        <p>
+          Renor’s plans are priced per month in pounds sterling: {priceList()}. Free costs nothing.
+          The rules in the rest of this page are for the monthly plans, from the billing policy of{' '}
+          {MONTHLY_POLICY_OF}, and apply from the day their checkout goes live.
         </p>
         <p>
           Each plan’s weekly AI credits, projects and agent jobs are planned allowances: the credit
@@ -175,7 +240,7 @@ export default function BillingPage() {
           .
         </p>
 
-        <h2 id="how-billing-works">How billing works</h2>
+        <h2 id="how-billing-works">How monthly billing works</h2>
         <p>
           Paid plans are billed monthly, in advance. Your plan renews automatically on the same date
           each month until you cancel.

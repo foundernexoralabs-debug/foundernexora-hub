@@ -2,6 +2,8 @@
 // with its honest status (live, preview or planned) and the main known limit of each room.
 // Every line comes from src/lib/business/capabilities.ts; the same list feeds the featureList in
 // Renor's structured data, so search engines read exactly what people read.
+// On a phone each room folds into an expandable group, the first one open (phone-fold.tsx);
+// from 640px up the page is laid out in full.
 import { ArrowRight, ArrowUpRight, Info } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,6 +11,7 @@ import { AREA_ICONS } from '@/components/custom/capability-icons';
 import { CapabilityIndex } from '@/components/custom/capability-index';
 import { PageHero, StatusBadge } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
+import { PhoneFold, PhoneFoldPanel, PhoneFoldToggle } from '@/components/custom/phone-fold';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +29,7 @@ import {
   roomUrl,
   statusCounts,
 } from '@/lib/business/capabilities';
+import { roomStartsOpen, statusTally } from '@/lib/business/phone-fold';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
@@ -118,7 +122,50 @@ function AtAGlance() {
   );
 }
 
-function AreaSection({ area }: { area: CapabilityArea }) {
+/** The room's link in the Renor app; on a phone it moves inside the room's fold. */
+function RoomLink({ area, className }: { area: CapabilityArea; className?: string }) {
+  return (
+    <a
+      href={roomUrl(area)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[0.9375rem] font-semibold transition-colors hover:border-brand-500/60 hover:text-link focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        className,
+      )}
+    >
+      {area.room.label}
+      <ArrowUpRight aria-hidden="true" className="size-4" />
+      <span className="sr-only"> in Renor (opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** "10 capabilities · 2 live · 8 preview", from the registry, for a folded room on a phone. */
+function RoomTally({ items }: { items: readonly { status: CapabilityStatus }[] }) {
+  const tally = statusTally(
+    items.map((item) => item.status),
+    CAPABILITY_STATUS_ORDER,
+  );
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span>{items.length === 1 ? '1 capability' : `${items.length} capabilities`}</span>
+      {tally.map(({ status, count }) => (
+        <span key={status} className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className={STATUS_DOT[status]} />
+          {count} {CAPABILITY_STATUS[status].label.toLowerCase()}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * One room. From 640px up it is laid out as it always was. On a phone it folds to its header row
+ * (PhoneFold): the first room starts open, the summary and the room link move inside the
+ * fold, and the rows are tighter, so every room's name and status tally fit in a few screens.
+ */
+function AreaSection({ area, index }: { area: CapabilityArea; index: number }) {
   const Icon = AREA_ICONS[area.icon];
   const items = capabilitiesIn(area.id);
   const headingId = `${area.id}-title`;
@@ -126,64 +173,68 @@ function AreaSection({ area }: { area: CapabilityArea }) {
     <section
       id={area.id}
       aria-labelledby={headingId}
-      className="scroll-mt-24 border-t border-border pt-12 first:border-t-0 first:pt-0"
+      className="scroll-mt-24 border-t border-border pt-12 first:border-t-0 first:pt-0 max-sm:pt-0"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-        <div className="flex max-w-2xl items-start gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/10 text-link"
-          >
-            <Icon className="size-5" strokeWidth={1.75} />
-          </span>
-          <div>
-            <h2 id={headingId} className="font-display type-subheading">
-              {area.name}
-            </h2>
-            <p className="mt-2 type-copy text-pretty text-muted-foreground">{area.summary}</p>
-          </div>
-        </div>
-        <a
-          href={roomUrl(area)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[0.9375rem] font-semibold transition-colors hover:border-brand-500/60 hover:text-link focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          {area.room.label}
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-          <span className="sr-only"> in Renor (opens in a new tab)</span>
-        </a>
-      </div>
-
-      <ul className="mt-7 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {items.map((capability) => (
-          <li
-            key={capability.id}
-            className={cn('px-5 py-5 sm:px-6', capability.status === 'planned' && 'bg-muted/35')}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="pt-0.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
-                {capability.name}
-              </h3>
-              <StatusBadge
-                status={capability.status}
-                description={CAPABILITY_STATUS[capability.status].description}
-                className="shrink-0"
-              />
+      <PhoneFold id={area.id} initiallyOpen={roomStartsOpen(index)}>
+        <div className="relative flex flex-wrap items-start justify-between gap-x-8 gap-y-5 max-sm:py-3.5">
+          <div className="flex max-w-2xl items-start gap-4 max-sm:w-full max-sm:items-center max-sm:gap-3.5">
+            <span
+              aria-hidden="true"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/10 text-link max-sm:size-10"
+            >
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            <div className="max-sm:min-w-0 max-sm:flex-1">
+              <h2 id={headingId} className="font-display type-subheading">
+                <PhoneFoldToggle label={area.name} detail={<RoomTally items={items} />} />
+              </h2>
+              <p className="mt-2 type-copy text-pretty text-muted-foreground max-sm:hidden">
+                {area.summary}
+              </p>
             </div>
-            <p className="mt-2 max-w-3xl type-copy text-pretty text-muted-foreground">
-              {capability.text}
-            </p>
-          </li>
-        ))}
-      </ul>
+          </div>
+          <RoomLink area={area} className="max-sm:hidden" />
+        </div>
 
-      <p className="mt-4 flex gap-2.5 type-meta text-muted-foreground">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span>
-          <span className="font-semibold text-foreground">Known limit.</span> {area.limit}
-        </span>
-      </p>
+        <PhoneFoldPanel className="max-sm:pb-6">
+          <div className="sm:hidden">
+            <p className="type-copy text-pretty text-muted-foreground">{area.summary}</p>
+            <RoomLink area={area} className="mt-3" />
+          </div>
+          <ul className="mt-7 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card max-sm:mt-4">
+            {items.map((capability) => (
+              <li
+                key={capability.id}
+                className={cn(
+                  'px-5 py-5 sm:px-6 max-sm:px-4 max-sm:py-4',
+                  capability.status === 'planned' && 'bg-muted/35',
+                )}
+              >
+                <div className="flex items-start justify-between gap-4 max-sm:gap-3">
+                  <h3 className="pt-0.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
+                    {capability.name}
+                  </h3>
+                  <StatusBadge
+                    status={capability.status}
+                    description={CAPABILITY_STATUS[capability.status].description}
+                    className="shrink-0"
+                  />
+                </div>
+                <p className="mt-2 max-w-3xl type-copy text-pretty text-muted-foreground max-sm:mt-1.5">
+                  {capability.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-4 flex gap-2.5 type-meta text-muted-foreground">
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <span className="font-semibold text-foreground">Known limit.</span> {area.limit}
+            </span>
+          </p>
+        </PhoneFoldPanel>
+      </PhoneFold>
     </section>
   );
 }
@@ -225,9 +276,11 @@ export default function CapabilitiesPage() {
         </Button>
       </PageHero>
 
-      <div className="px-5 py-16 sm:px-8 sm:py-24">
+      <div className="px-5 py-16 sm:px-8 sm:py-24 max-sm:pt-8 max-sm:pb-12">
         <div className="mx-auto grid max-w-screen-xl gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
+          {/* On a phone the folded rooms below are the index: each shows its name and count. */}
           <CapabilityIndex
+            className="max-sm:hidden"
             entries={CAPABILITY_AREAS.map((area) => ({
               id: area.id,
               name: area.name,
@@ -235,9 +288,9 @@ export default function CapabilitiesPage() {
               count: capabilitiesIn(area.id).length,
             }))}
           />
-          <div className="grid gap-12">
-            {CAPABILITY_AREAS.map((area) => (
-              <AreaSection key={area.id} area={area} />
+          <div className="grid gap-12 max-sm:gap-0 max-sm:border-y max-sm:border-border">
+            {CAPABILITY_AREAS.map((area, index) => (
+              <AreaSection key={area.id} area={area} index={index} />
             ))}
           </div>
         </div>
@@ -246,7 +299,7 @@ export default function CapabilitiesPage() {
       <section
         id="how-we-decide"
         aria-labelledby="how-we-decide-title"
-        className="scroll-mt-20 border-t border-border bg-band px-5 py-16 sm:px-8 sm:py-24"
+        className="scroll-mt-20 border-t border-border bg-band px-5 py-16 sm:px-8 sm:py-24 max-sm:py-12"
       >
         <div className="mx-auto max-w-screen-xl">
           <p className="text-sm font-semibold tracking-[0.12em] text-link uppercase">
@@ -263,9 +316,9 @@ export default function CapabilitiesPage() {
             <time dateTime={CAPABILITIES_CHECKED.iso}>{CAPABILITIES_CHECKED.label}</time>. When
             something changes in the app, this page changes with it.
           </p>
-          <dl className="mt-12 grid gap-4 md:grid-cols-3">
+          <dl className="mt-12 grid gap-4 md:grid-cols-3 max-sm:mt-8 max-sm:gap-3">
             {CAPABILITY_STATUS_ORDER.map((status) => (
-              <div key={status} className="rounded-2xl border border-border bg-card p-6">
+              <div key={status} className="rounded-2xl border border-border bg-card p-6 max-sm:p-5">
                 <dt className="flex items-center justify-between gap-3">
                   <StatusBadge
                     status={status}
@@ -275,13 +328,13 @@ export default function CapabilitiesPage() {
                     {counts[status]}
                   </span>
                 </dt>
-                <dd className="mt-4 type-copy text-muted-foreground">
+                <dd className="mt-4 type-copy text-muted-foreground max-sm:mt-3">
                   {CAPABILITY_STATUS[status].description}
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="mt-8 type-meta text-muted-foreground">
+          <p className="mt-8 type-meta text-muted-foreground max-sm:mt-6">
             Found something out of date?{' '}
             <Link
               href="/contact"

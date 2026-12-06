@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-app-sync.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
@@ -15,6 +16,9 @@
     "format": "biome format --write",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:app-sync": "node scripts/check-app-sync.mjs",
+    "check:release-gate": "node scripts/check-app-sync.mjs --gate",
+    "sync:app-snapshot": "node scripts/sync-app-snapshot.mjs",
     "partner-kit": "node scripts/partner-kit/render.mjs"
   },
   "dependencies": {

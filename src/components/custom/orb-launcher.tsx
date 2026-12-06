@@ -1,4 +1,6 @@
-// @polsia:user-owned — the Ask Renor launcher: Renor's living orb, bottom-right on every page.
+// @polsia:user-owned — the Ask Renor launcher: Renor's living orb, bottom-right on every page
+// from 640px up. On a phone it docks in the sticky header instead (LAUNCHER_DOCK), so it never
+// sits over the ends of text lines as the page scrolls.
 //
 // The orb is the Renor app's own living orb (FounderOrb: the approved picture drawn by the app's
 // canvas engine, so it turns, crackles and sparkles, sharp at every pixel density); the header
@@ -13,11 +15,15 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FounderOrb } from '@/components/custom/founder-orb';
 import {
+  DOCK_QUERY,
+  DOCK_SELECTOR,
   guideTabFromHash,
   IDLE_SIGNALS,
   LAUNCHER_ORB_STATE,
+  launcherPlacement,
   launcherTiming,
   type OrbSignals,
   orbVisual,
@@ -46,6 +52,26 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
+/**
+ * The header's dock on a phone, or null where the launcher floats. The server renders the
+ * floating launcher, which the CSS hides below 640px, so a phone never shows it over the text
+ * before it moves into the header.
+ */
+function useHeaderDock(): HTMLElement | null {
+  const [dock, setDock] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const query = window.matchMedia(DOCK_QUERY);
+    const update = () => {
+      const target = document.querySelector<HTMLElement>(DOCK_SELECTOR);
+      setDock(launcherPlacement(query.matches, target !== null) === 'dock' ? target : null);
+    };
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return dock;
+}
+
 export function OrbLauncher() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const [phase, dispatch] = useReducer(panelReducer, 'closed');
@@ -60,6 +86,7 @@ export function OrbLauncher() {
   const [error, setError] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const timing = launcherTiming(reducedMotion);
+  const dock = useHeaderDock();
 
   const open = useCallback((tab: Tab = 'ask') => {
     setLoaded(true);
@@ -121,29 +148,35 @@ export function OrbLauncher() {
     void loadGuide();
   };
 
+  const launcher = (
+    <button
+      ref={launcherRef}
+      type="button"
+      data-state={state}
+      data-placement={dock ? 'dock' : 'float'}
+      aria-haspopup="dialog"
+      aria-expanded={expanded}
+      aria-label="Ask Renor: questions and problem reports"
+      onClick={() => (expanded ? close() : open('ask'))}
+      onPointerEnter={warm}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={warm}
+      onBlur={() => setHovered(false)}
+      className="ol-launcher"
+    >
+      <FounderOrb state={LAUNCHER_ORB_STATE[state]} detail="status" className="ol-orb" />
+      <span className="ol-ripple" aria-hidden="true" />
+      <span className="ol-tint" aria-hidden="true" />
+      <span className="ol-tip" aria-hidden="true">
+        Ask Renor
+      </span>
+    </button>
+  );
+
   return (
     <>
-      <button
-        ref={launcherRef}
-        type="button"
-        data-state={state}
-        aria-haspopup="dialog"
-        aria-expanded={expanded}
-        aria-label="Ask Renor: questions and problem reports"
-        onClick={() => (expanded ? close() : open('ask'))}
-        onPointerEnter={warm}
-        onPointerLeave={() => setHovered(false)}
-        onFocus={warm}
-        onBlur={() => setHovered(false)}
-        className="ol-launcher"
-      >
-        <FounderOrb state={LAUNCHER_ORB_STATE[state]} detail="status" className="ol-orb" />
-        <span className="ol-ripple" aria-hidden="true" />
-        <span className="ol-tint" aria-hidden="true" />
-        <span className="ol-tip" aria-hidden="true">
-          Ask Renor
-        </span>
-      </button>
+      {/* Phones: the same launcher, moved into the header's dock, clear of the page's text. */}
+      {dock ? createPortal(launcher, dock) : launcher}
       {loaded ? (
         <GuidePanel
           phase={phase}

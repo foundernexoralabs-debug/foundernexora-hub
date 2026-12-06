@@ -33,7 +33,7 @@ function pngSize(file: string) {
 }
 
 describe('feature status', () => {
-  it('uses only Available, Beta and Planned, with every group present', () => {
+  it('uses only Available, Preview and Planned, with every group present', () => {
     for (const feature of FEATURES) expect(Object.keys(FEATURE_STATUS)).toContain(feature.status);
     for (const status of Object.keys(FEATURE_STATUS)) {
       expect(
@@ -171,7 +171,7 @@ describe('launch graphics', () => {
   });
 });
 
-describe('private beta invitation', () => {
+describe('tester invitation', () => {
   it('is a mailto to the one public address with the subject and answers filled in', () => {
     const href = betaMailto({ name: 'Ada', role: 'Developer', building: 'A shift planner' });
     const url = new URL(href);
@@ -190,7 +190,7 @@ describe('private beta invitation', () => {
     expect(body.length).toBeLessThan(900);
   });
 
-  it('has no hidden form backend: the beta form posts nowhere', () => {
+  it('has no hidden form backend: the tester form posts nowhere', () => {
     const form = read('src/components/custom/beta-invite.tsx');
     expect(form).not.toMatch(/fetch\(|apiFetch|action=/);
     expect(form).toContain('window.location.href = href');
