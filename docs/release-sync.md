@@ -35,12 +35,19 @@ the app. The check behaves differently by build:
 - a capability that is new, gone, or whose status or evidence changed;
 - once the app serves `/capabilities.json`, a snapshot whose `source.kind` is not `production`. This means a snapshot filtered by hand never passes the gate against a manifest the app serves itself.
 
-**The command that gates renor.app.** Production is published by `.github/workflows/deploy.yml`
-on every push to `main`. Its "Release-sync gate" step runs `npm run check:release-gate` before
-`vercel build --prod`. If the step fails, the build and the deploy do not run, and the site already
-live stays as it is. The same check also runs as `prebuild` with `VERCEL_ENV=production` on any
-production build Vercel makes itself. `SYNC_UNREADABLE` comes from a repository variable. It is
-unset by default, and the founder sets it to `warn` only for a known app outage.
+**What gates renor.app.** Vercel's Git integration publishes renor.app. Every push to `main`
+starts a production build, and that build runs `npm run build`. Its `prebuild` is
+`node scripts/check-app-sync.mjs`, and with `VERCEL_ENV=production` it runs as the release gate.
+If the gate fails, the build fails, nothing is promoted, and the site already live stays as it is.
+On 6 December 2026, the production build of `40a13cd3` (deployment
+`dpl_5eGCCSQTqFE9we4iQN5kG7MERrdS`) logged `App sync (release gate): … In step (release name only)`
+before `next build`. `SYNC_UNREADABLE` is a Vercel project environment variable. It is unset by
+default, and the founder sets it to `warn` only for a known app outage.
+
+`.github/workflows/deploy.yml` also runs `npm run check:release-gate`. That workflow has never
+deployed: since 31 October 2026 every run has stopped at `vercel build`, because the repository has
+no `VERCEL_TOKEN` secret. Whether to remove it or give it a token is the founder's decision. Until
+then, Vercel's own production build is the path that publishes, and the path that gates.
 
 Development builds never fail on the app's state, so an app outage does not block ordinary work.
 
@@ -68,9 +75,9 @@ Development builds never fail on the app's state, so an app outage does not bloc
    registry and What's new name the same release and agree on every status. `release-9.test.tsx`
    (or the next release's equivalent) checks that the switch renders everything when it is on, and
    nothing when it is off.
-6. **Publish through the gate.** The merge to `main` runs `npm run check:release-gate` before the
-   production build. It must print "In step (every capability)" once the app serves its manifest;
-   until then it prints "In step (release name only)".
+6. **Publish through the gate.** The merge to `main` starts Vercel's production build, whose
+   `prebuild` runs the gate. Its build log must show "In step (every capability)" once the app
+   serves its manifest; until then it shows "In step (release name only)".
 
 ## Rules for statuses
 

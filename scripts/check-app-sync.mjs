@@ -16,9 +16,9 @@
 //     unreadable → exit 2, unless SYNC_UNREADABLE=warn is set for a known app outage, which is
 //                  printed. Nothing can be checked, so by default the gate does not pass.
 //
-//   npm run check:app-sync        development mode (also runs before every `npm run build`)
-//   npm run check:release-gate    release gate (run by .github/workflows/deploy.yml before the
-//                                 production build of renor.app)
+//   npm run check:app-sync        runs before every `npm run build`: development mode, and the
+//                                 release gate on Vercel's production build of renor.app
+//   npm run check:release-gate    the release gate by hand (deploy.yml runs it too)
 //   APP_URL=https://… …           check another deployment (a preview, say)
 //
 // The site-side rules (registry vs snapshot) are in tests/unit/app-sync.test.ts; the process is
