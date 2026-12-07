@@ -44,10 +44,15 @@ On 6 December 2026, the production build of `40a13cd3` (deployment
 before `next build`. `SYNC_UNREADABLE` is a Vercel project environment variable. It is unset by
 default, and the founder sets it to `warn` only for a known app outage.
 
-`.github/workflows/deploy.yml` also runs `npm run check:release-gate`. That workflow has never
-deployed: since 31 October 2026 every run has stopped at `vercel build`, because the repository has
-no `VERCEL_TOKEN` secret. Whether to remove it or give it a token is the founder's decision. Until
-then, Vercel's own production build is the path that publishes, and the path that gates.
+**One publisher.** Vercel's Git integration is the only path to production. No GitHub workflow
+deploys. The old `.github/workflows/deploy.yml` never deployed, because the repository had no
+`VERCEL_TOKEN` secret, and every run since 31 October 2026 failed. It was removed on 6 December
+2026 rather than given a token: one publisher means one production credential, one status signal,
+and no two deployments racing. `tests/unit/app-sync-gate.test.ts` holds this. It checks that no
+workflow publishes, and that the production build's `prebuild` is the gate and fails on drift.
+
+**Rollback.** Promote the previous production deployment in Vercel (Instant Rollback). Nothing in
+this repository has to change, and the gate does not run on a rollback because nothing is built.
 
 Development builds never fail on the app's state, so an app outage does not block ordinary work.
 
