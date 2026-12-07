@@ -36,7 +36,7 @@ import {
 } from '@/lib/business/launch';
 import { cn } from '@/lib/utils';
 
-const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
+export const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
   chat: MessageSquare,
   code: Code2,
   globe: Globe,
