@@ -89,7 +89,8 @@ export const chrome: ChromeMessages = {
   newTab: '(opens in a new tab)',
   more: 'More',
   language: 'Language',
-  scope: 'The home page and menus are translated. Other pages are in English for now.',
+  scope:
+    'The home, product, plans and about pages and the menus are translated. Other pages are in English for now.',
   englishOnly: 'This page is in English only. Another language opens its translated home page.',
   footerBlurb:
     'FounderLab builds Renor, the AI workspace for chat, code, websites and projects, alongside the Renor Plugin Store and Zero to Proof, our build in public. Every product shows its real status.',

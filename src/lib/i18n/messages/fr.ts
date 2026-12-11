@@ -9,7 +9,7 @@ export const chrome: ChromeMessages = {
   more: 'Plus',
   language: 'Langue',
   scope:
-    'La page d’accueil et les menus sont traduits. Les autres pages sont en anglais pour le moment.',
+    'L’accueil, le produit, les offres, la page À propos et les menus sont traduits. Les autres pages sont en anglais pour le moment.',
   englishOnly:
     'Cette page existe uniquement en anglais. Une autre langue ouvre sa page d’accueil traduite.',
   footerBlurb:

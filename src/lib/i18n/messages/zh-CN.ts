@@ -9,7 +9,7 @@ export const chrome: ChromeMessages = {
   newTab: '（在新标签页中打开）',
   more: '更多',
   language: '语言',
-  scope: '首页和菜单已翻译，其他页面暂时为英文。',
+  scope: '首页、产品、方案、关于页面和菜单已翻译，其他页面暂时为英文。',
   englishOnly: '此页面只有英文版。选择其他语言会打开该语言的首页。',
   footerBlurb:
     'FounderLab 打造了 Renor——用于聊天、编程、网站和项目的 AI 工作空间，还有 Renor Plugin Store 和 Zero to Proof（我们的公开构建记录）。每个产品都显示其真实状态。',

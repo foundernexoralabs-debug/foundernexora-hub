@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { pageMetadata } from '@/lib/business/seo';
 import { CHROME, chromeFor, navLabel } from '@/lib/i18n/chrome';
 import { format, formatDate, HOME, homeFor } from '@/lib/i18n/home';
-import { LOCALES } from '@/lib/i18n/locales';
+import { LOCALES, TRANSLATED_PATHS } from '@/lib/i18n/locales';
+import { PAGES, pagesFor } from '@/lib/i18n/pages';
 import { navItems } from '@/lib/nav';
 import { localizedRoutes } from '@/lib/seo-routes';
 
@@ -131,17 +132,55 @@ describe('SEO for translated pages', () => {
   });
 
   it('adds no alternates to a page that is only in English', () => {
+    expect(
+      pageMetadata({ title: 'Plans', description: 'x', path: '/de/renor/plans', locale: 'de' })
+        .alternates?.languages,
+    ).toMatchObject({ en: '/renor/plans', de: '/de/renor/plans', 'x-default': '/renor/plans' });
     const page = pageMetadata({ title: 'Terms', description: 'x', path: '/terms' });
     expect(page.alternates).toEqual({ canonical: '/terms' });
   });
 
   it('puts every translated home in the sitemap, each with all its alternates', () => {
     const routes = localizedRoutes();
-    expect(routes.map((r) => r.path).sort()).toEqual(
-      others.map((l) => `/${l.code.toLowerCase().replace('ps-af', 'ps')}`).sort(),
-    );
+    expect(routes).toHaveLength(others.length * TRANSLATED_PATHS.length);
+    expect(routes.map((r) => r.path)).toContain('/ps/renor/plans');
+    expect(routes.map((r) => r.path)).toContain('/zh-tw/company');
     for (const route of routes) {
       expect(Object.keys(route.alternates?.languages ?? {})).toHaveLength(LOCALES.length + 1);
     }
   });
+});
+
+describe('translated product, plans and about pages', () => {
+  const english = new Map(leaves(pagesFor('en')));
+
+  it('exist for every language', () => {
+    expect(Object.keys(PAGES).sort()).toEqual(LOCALES.map((l) => l.code).sort());
+  });
+
+  it.each(others.map((l) => [l.english, l.code]))(
+    '%s has every string, keeps product names, prices and plan names',
+    (_name, code) => {
+      const page = new Map(leaves(pagesFor(code)));
+      expect([...page.keys()].sort()).toEqual([...english.keys()].sort());
+      for (const [key, source] of english) {
+        const text = page.get(key) ?? '';
+        if (key.endsWith('heroBefore') || key.endsWith('heroAfter')) continue;
+        expect(text.trim(), `${code} ${key}`).not.toBe('');
+        if (source.length > 24) expect(text, `${code} ${key} is still English`).not.toBe(source);
+        for (const name of [...PRODUCT_NAMES, 'Lifetime', 'Managed AI', 'Pro', 'Plus', 'Max']) {
+          if (new RegExp(`\\b${name}\\b`).test(source)) {
+            expect(text, `${code} ${key} lost “${name}”`).toContain(name);
+          }
+        }
+        // Prices are never translated away: £149 stays 149, in the same currency.
+        if (source.includes('£149')) {
+          expect(text, `${code} ${key}`).toContain('£');
+          expect(text, `${code} ${key}`).toContain('149');
+        }
+        expect(text, `${code} ${key}`).not.toMatch(/\bbots?\b/i);
+      }
+      expect(pagesFor(code).plans.oneTime, code).toContain('{price}');
+    },
+  );
 });

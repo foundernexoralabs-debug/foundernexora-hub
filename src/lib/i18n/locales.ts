@@ -178,7 +178,7 @@ export const TRANSLATED_LOCALES: readonly SiteLocale[] = LOCALES.filter((l) => l
  * Pages with a translated version in every language, as their English path. Every other page
  * is English only, so it has no hreflang alternates and the switcher says so.
  */
-export const TRANSLATED_PATHS: readonly string[] = ['/'];
+export const TRANSLATED_PATHS: readonly string[] = ['/', '/renor', '/renor/plans', '/company'];
 
 const BY_CODE = new Map(LOCALES.map((l) => [l.code.toLowerCase(), l]));
 const BY_SEGMENT = new Map(TRANSLATED_LOCALES.map((l) => [l.segment, l]));
@@ -256,6 +256,36 @@ export function languageAlternates(englishPath: string): Record<string, string> 
   for (const locale of LOCALES) entries[locale.code] = localizeHref(englishPath, locale.code);
   entries['x-default'] = englishPath;
   return entries;
+}
+
+/* ── Links into the Renor app ──────────────────────────────────────────────────────────────── */
+
+/** The Renor app's own origin: links there carry the visitor's language. */
+export const APP_ORIGIN = 'https://app.renor.app';
+
+/** The code the app takes in `?lang=`: our codes, except Pashto, which the app names `ps`. */
+export function appLanguageCode(code: string): string {
+  const locale = getLocale(code);
+  return locale.code === 'ps-AF' ? 'ps' : locale.code;
+}
+
+/**
+ * A link into the app in a language: `https://app.renor.app/?lang=de`. English adds nothing, and
+ * a link anywhere else is returned as it is, so this is safe to apply to any href.
+ */
+export function withAppLanguage(href: string, code: string): string {
+  const locale = getLocale(code);
+  if (!locale.segment) return href;
+  if (
+    href !== APP_ORIGIN &&
+    !href.startsWith(`${APP_ORIGIN}/`) &&
+    !href.startsWith(`${APP_ORIGIN}?`)
+  ) {
+    return href;
+  }
+  const url = new URL(href);
+  url.searchParams.set('lang', appLanguageCode(locale.code));
+  return url.toString();
 }
 
 /* ── Choosing a language for a visitor ──────────────────────────────────────────────────────── */

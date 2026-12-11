@@ -45,7 +45,11 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900, isMobile: false, hasTouch: false },
 ];
 
-const urlFor = (locale) => `${BASE}/${locale.segment}`;
+const urlFor = (locale, page = '') => `${BASE}/${[locale.segment, page].filter(Boolean).join('/')}`;
+/** The translated pages beyond the home page (src/lib/i18n/locales.ts TRANSLATED_PATHS). */
+const PAGES = ['renor', 'renor/plans', 'company'];
+/** The app's name for each language in ?lang= (Pashto is `ps`). */
+const appLang = (locale) => (locale.code === 'ps-AF' ? 'ps' : locale.code);
 /** The report goes to stdout; a check script talks, so it writes rather than logs. */
 const log = (line) => process.stdout.write(`${line}\n`);
 const failures = [];
@@ -98,6 +102,37 @@ try {
       assert.equal(alternates.length, LOCALES.length + 1, 'every language plus x-default');
     });
   }
+  for (const locale of LOCALES) {
+    await check(`${locale.code}: product, plans and about pages from the server`, async () => {
+      for (const page of PAGES) {
+        const response = await fetch(urlFor(locale, page));
+        assert.equal(response.status, 200, page);
+        const html = await response.text();
+        const tag = html.match(/<html[^>]*>/)?.[0] ?? '';
+        assert.match(
+          tag,
+          new RegExp(`lang="${locale.code}" dir="${locale.dir}"`),
+          `${page}: ${tag}`,
+        );
+        const alternates = html.match(/<link rel="alternate" hrefLang="[^"]+"/g) ?? [];
+        assert.equal(alternates.length, LOCALES.length + 1, `${page}: hreflang`);
+        // Every link into the app carries the language; English links carry none.
+        const appLinks = html.match(/href="https:\/\/app\.renor\.app[^"]*"/g) ?? [];
+        assert.ok(appLinks.length > 0, `${page}: links to the app`);
+        for (const link of appLinks) {
+          if (locale.segment) {
+            assert.ok(link.includes(`lang=${appLang(locale)}`), `${page}: ${link}`);
+          } else {
+            assert.ok(!link.includes('lang='), `${page}: ${link}`);
+          }
+        }
+      }
+    });
+  }
+  await check('legal pages stay English: no translated version', async () => {
+    assert.equal((await fetch(`${BASE}/de/terms`)).status, 404);
+    assert.equal((await fetch(`${BASE}/ar/renor/billing`)).status, 404);
+  });
   await check('an unknown language segment is a 404, not a page', async () => {
     assert.equal((await fetch(`${BASE}/xx`)).status, 404);
   });
@@ -160,6 +195,51 @@ try {
         }
       });
     }
+    for (const locale of LOCALES) {
+      if (!locale.segment) continue;
+      await check(
+        `${locale.code}: product, plans, about render, no horizontal scroll`,
+        async () => {
+          for (const route of PAGES) {
+            errors.length = 0;
+            await page.goto(urlFor(locale, route), { waitUntil: 'networkidle' });
+            const state = await page.evaluate(() => ({
+              lang: document.documentElement.lang,
+              dir: getComputedStyle(document.body).direction,
+              h1: document.querySelector('h1')?.textContent?.trim() ?? '',
+              scrollWidth: Math.max(
+                document.documentElement.scrollWidth,
+                document.body.scrollWidth,
+              ),
+              innerWidth: window.innerWidth,
+              app: [...document.querySelectorAll('a[href^="https://app.renor.app"]')].map(
+                (a) => a.getAttribute('href') ?? '',
+              ),
+            }));
+            assert.equal(state.lang, locale.code, route);
+            assert.equal(state.dir, locale.dir, route);
+            assert.ok(state.h1.length > 3, `${route}: heading`);
+            assert.ok(
+              state.scrollWidth <= state.innerWidth,
+              `${route} is ${state.scrollWidth}px wide in a ${state.innerWidth}px window`,
+            );
+            assert.ok(state.app.length > 0, `${route}: app links`);
+            for (const href of state.app) assert.ok(href.includes(`lang=${appLang(locale)}`), href);
+            assert.deepEqual(errors, [], `${route}: console is clean`);
+            if (SHOTS && (locale.code === 'ar' || locale.code === 'de')) {
+              await page.screenshot({
+                path: path.join(
+                  SHOTS,
+                  `${viewport.name}-${locale.code}-${route.replace('/', '-')}.png`,
+                ),
+                fullPage: true,
+              });
+            }
+          }
+        },
+      );
+    }
+
     await check('the switcher keeps one width in every language (no header shift)', async () => {
       assert.equal(triggerWidths.size, 1, `widths: ${[...triggerWidths].join(', ')}`);
     });
@@ -261,7 +341,7 @@ try {
     });
 
     await check('an English-only page says so, and a language opens its home', async () => {
-      await page.goto(`${BASE}/company`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE}/terms`, { waitUntil: 'networkidle' });
       await page.locator('.lang-trigger').click();
       await page.getByText('This page is in English only').waitFor();
       await page.getByRole('menuitemradio', { name: /Türkçe/ }).click();

@@ -10,7 +10,7 @@ export const chrome: ChromeMessages = {
   more: 'Mais',
   language: 'Idioma',
   scope:
-    'A página inicial e os menus estão traduzidos. As outras páginas estão em inglês por enquanto.',
+    'O início, o produto, os planos, a página Sobre e os menus estão traduzidos. As outras páginas estão em inglês por enquanto.',
   englishOnly: 'Esta página existe só em inglês. Outro idioma abre a página inicial traduzida.',
   footerBlurb:
     'A FounderLab cria o Renor, o espaço de trabalho com IA para chat, código, sites e projetos, além da Renor Plugin Store e do Zero to Proof, nossa construção em público. Cada produto mostra seu status real.',

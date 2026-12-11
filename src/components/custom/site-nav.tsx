@@ -25,7 +25,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { companyName } from '@/lib/brand';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
 import { type ChromeMessages, chromeFor, navLabel } from '@/lib/i18n/chrome';
-import { localeFromPathname, localizeHref } from '@/lib/i18n/locales';
+import { localeFromPathname, localizeHref, withAppLanguage } from '@/lib/i18n/locales';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 import { siteName } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -69,7 +69,8 @@ function localizeItem(item: NavItem, code: string): NavItem {
     ...item,
     label: navLabel(messages, item.label),
     menu: item.menu ? navLabel(messages, item.menu) : undefined,
-    href: localizeHref(item.href, code),
+    // Translated pages stay in the language; links into the app carry it (`?lang=`).
+    href: withAppLanguage(localizeHref(item.href, code), code),
   };
 }
 

@@ -8,7 +8,8 @@ export const chrome: ChromeMessages = {
   newTab: '(yeni sekmede açılır)',
   more: 'Daha fazla',
   language: 'Dil',
-  scope: 'Ana sayfa ve menüler çevrildi. Diğer sayfalar şimdilik İngilizce.',
+  scope:
+    'Ana sayfa, ürün, planlar, hakkında sayfası ve menüler çevrildi. Diğer sayfalar şimdilik İngilizce.',
   englishOnly: 'Bu sayfa yalnızca İngilizce. Başka bir dil, çevrilmiş ana sayfayı açar.',
   footerBlurb:
     'FounderLab; sohbet, kod, web siteleri ve projeler için yapay zekâ çalışma alanı Renor’u, Renor Plugin Store’u ve herkesin önünde inşa ettiğimiz Zero to Proof’u geliştiriyor. Her ürün gerçek durumunu gösterir.',

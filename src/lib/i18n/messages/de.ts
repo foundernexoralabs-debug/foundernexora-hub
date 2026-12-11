@@ -8,7 +8,8 @@ export const chrome: ChromeMessages = {
   newTab: '(öffnet in einem neuen Tab)',
   more: 'Mehr',
   language: 'Sprache',
-  scope: 'Startseite und Menüs sind übersetzt. Die übrigen Seiten sind vorerst auf Englisch.',
+  scope:
+    'Startseite, Produkt, Tarife, Über uns und die Menüs sind übersetzt. Die übrigen Seiten sind vorerst auf Englisch.',
   englishOnly:
     'Diese Seite gibt es nur auf Englisch. Eine andere Sprache öffnet die übersetzte Startseite.',
   footerBlurb:

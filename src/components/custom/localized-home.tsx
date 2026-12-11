@@ -18,7 +18,7 @@ import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { CAPTURE, CAPTURES, WORKFLOWS, workflowStatus } from '@/lib/business/workspace-story';
 import { chromeFor } from '@/lib/i18n/chrome';
 import { format, formatDate, homeFor } from '@/lib/i18n/home';
-import type { SiteLocale } from '@/lib/i18n/locales';
+import { localizeHref, type SiteLocale, withAppLanguage } from '@/lib/i18n/locales';
 
 /** "(in English)" after a link to a page that has no translation yet. */
 function InEnglish({ label }: { label: string }) {
@@ -57,7 +57,11 @@ export function LocalizedHome({ locale }: { locale: SiteLocale }) {
           </p>
           <div className="ws-rise mt-7 flex flex-wrap justify-center gap-3 [animation-delay:240ms] sm:mt-9">
             <Button asChild variant="brand" size="xl">
-              <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
+              <a
+                href={withAppLanguage(RENOR_APP_URL, locale.code)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {t.openRenor} <ArrowUpRight aria-hidden="true" className="size-4" />
                 <span className="sr-only"> {chrome.newTab}</span>
               </a>
@@ -201,15 +205,17 @@ export function LocalizedHome({ locale }: { locale: SiteLocale }) {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3 sm:mt-9">
             <Button asChild variant="brand" size="xl" className="max-sm:px-4">
-              <a href={RENOR_APP_URL} target="_blank" rel="noopener noreferrer">
+              <a
+                href={withAppLanguage(RENOR_APP_URL, locale.code)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {t.openRenor} <ArrowUpRight aria-hidden="true" className="size-4" />
                 <span className="sr-only"> {chrome.newTab}</span>
               </a>
             </Button>
             <Button asChild variant="outline" size="xl" className="max-sm:px-4">
-              <Link href="/renor#beta" hrefLang="en">
-                {t.becomeTester}
-              </Link>
+              <Link href={localizeHref('/renor#beta', locale.code)}>{t.becomeTester}</Link>
             </Button>
           </div>
         </div>

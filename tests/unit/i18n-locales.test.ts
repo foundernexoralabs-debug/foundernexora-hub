@@ -16,6 +16,7 @@ import {
   stripLocale,
   switchTarget,
   TRANSLATED_LOCALES,
+  withAppLanguage,
 } from '@/lib/i18n/locales';
 import { locale as htmlLocale } from '@/lib/locale';
 
@@ -147,7 +148,9 @@ describe('routing', () => {
     expect(localizeHref('/#workspace', 'fa')).toBe('/fa#workspace');
     expect(localizeHref('/?ref=x', 'zh-CN')).toBe('/zh-cn?ref=x');
     expect(localizeHref('/', 'en')).toBe('/');
-    expect(localizeHref('/renor/plans', 'de')).toBe('/renor/plans');
+    expect(localizeHref('/renor/plans', 'de')).toBe('/de/renor/plans');
+    expect(localizeHref('/renor#beta', 'ar')).toBe('/ar/renor#beta');
+    expect(localizeHref('/terms', 'de')).toBe('/terms');
     expect(localizeHref('https://app.renor.app', 'de')).toBe('https://app.renor.app');
     expect(localizeHref('//cdn.example', 'de')).toBe('//cdn.example');
   });
@@ -156,8 +159,11 @@ describe('routing', () => {
     expect(switchTarget('/', 'ar')).toBe('/ar');
     expect(switchTarget('/ar', 'zh-TW')).toBe('/zh-tw');
     expect(switchTarget('/ar', 'en')).toBe('/');
-    expect(switchTarget('/renor/plans', 'de')).toBe('/de');
-    expect(switchTarget('/renor/plans', 'en')).toBe('/renor/plans');
+    expect(switchTarget('/renor/plans', 'de')).toBe('/de/renor/plans');
+    expect(switchTarget('/fa/company', 'ur')).toBe('/ur/company');
+    expect(switchTarget('/fa/company', 'en')).toBe('/company');
+    expect(switchTarget('/terms', 'de')).toBe('/de');
+    expect(switchTarget('/terms', 'en')).toBe('/terms');
   });
 
   it('lists every language and x-default as hreflang alternates of a translated page', () => {
@@ -167,11 +173,53 @@ describe('routing', () => {
     expect(alternates.en).toBe('/');
     expect(alternates['pt-BR']).toBe('/pt-br');
     expect(alternates['ps-AF']).toBe('/ps');
-    expect(languageAlternates('/company')).toEqual({});
+    expect(languageAlternates('/renor/plans')['zh-TW']).toBe('/zh-tw/renor/plans');
+    expect(languageAlternates('/terms')).toEqual({});
+  });
+
+  it('translates the main visitor pages, and keeps the legal pages English', () => {
+    for (const path of ['/', '/renor', '/renor/plans', '/company']) {
+      expect(isTranslatedPath(path), path).toBe(true);
+    }
+    for (const path of ['/terms', '/privacy', '/renor/billing', '/accessibility']) {
+      expect(isTranslatedPath(path), path).toBe(false);
+    }
   });
 
   it('falls back to English for <html lang dir> outside a request', () => {
     expect(htmlLocale.lang).toBe('en');
     expect(htmlLocale.dir).toBe('ltr');
+  });
+});
+
+describe('withAppLanguage: links into the Renor app carry the language', () => {
+  it('adds ?lang= in every language but English', () => {
+    expect(withAppLanguage('https://app.renor.app', 'en')).toBe('https://app.renor.app');
+    expect(withAppLanguage('https://app.renor.app', 'de')).toBe('https://app.renor.app/?lang=de');
+    expect(withAppLanguage('https://app.renor.app', 'pt-BR')).toBe(
+      'https://app.renor.app/?lang=pt-BR',
+    );
+    expect(withAppLanguage('https://app.renor.app', 'zh-CN')).toBe(
+      'https://app.renor.app/?lang=zh-CN',
+    );
+  });
+
+  it('names Pashto the way the app does, ps', () => {
+    expect(withAppLanguage('https://app.renor.app', 'ps-AF')).toBe(
+      'https://app.renor.app/?lang=ps',
+    );
+  });
+
+  it('keeps an existing query and path, and leaves every other link alone', () => {
+    expect(withAppLanguage('https://app.renor.app/projects?x=1', 'ar')).toBe(
+      'https://app.renor.app/projects?x=1&lang=ar',
+    );
+    expect(withAppLanguage('https://renorlabs.example/shop', 'ar')).toBe(
+      'https://renorlabs.example/shop',
+    );
+    expect(withAppLanguage('https://app.renor.app.evil.example', 'ar')).toBe(
+      'https://app.renor.app.evil.example',
+    );
+    expect(withAppLanguage('/renor', 'ar')).toBe('/renor');
   });
 });
