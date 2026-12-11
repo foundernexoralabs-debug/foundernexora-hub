@@ -1,0 +1,171 @@
+/* @polsia:user-owned — languages: the header's language switcher, the translated home page, and
+   the rules every right-to-left or non-Latin page needs. Keyed on <html lang dir>, which the
+   server sets per request (src/lib/locale.ts) and the client keeps in step (HtmlLocaleSync). */
+
+/* ── The switcher ──────────────────────────────────────────────────────── */
+
+@layer components {
+  /* One width in every language ("EN", "PT", "简"), so the header never shifts. */
+  .lang-trigger {
+    min-width: 4.25rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .lang-trigger-code {
+    display: inline-block;
+    min-width: 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .lang-trigger[data-state="open"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .lang-menu {
+    border-color: color-mix(in oklch, var(--border) 85%, transparent);
+    background: color-mix(in oklch, var(--popover) 94%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    max-height: min(36rem, var(--radix-dropdown-menu-content-available-height));
+    overscroll-behavior: contain;
+  }
+
+  .lang-option {
+    position: relative;
+    display: flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    user-select: none;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.625rem;
+    padding: 0.5rem 0.625rem;
+    outline: none;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  .lang-option[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  /* Keyboard focus is unmistakable, not just a tint. */
+  .lang-option:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+  .lang-option[data-state="checked"] {
+    background: color-mix(in oklch, var(--link) 10%, transparent);
+  }
+  .lang-option[data-state="checked"][data-highlighted] {
+    background: color-mix(in oklch, var(--link) 16%, var(--accent));
+  }
+  .lang-option-native {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .lang-option[data-state="checked"] .lang-option-native {
+    color: var(--link);
+  }
+  .lang-option-english {
+    margin-inline-start: auto;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .lang-option-check {
+    display: inline-flex;
+    color: var(--link);
+  }
+  /* The check takes the English name's place at the row's end. */
+  .lang-option[data-state="checked"] .lang-option-english {
+    display: none;
+  }
+  .lang-option[data-state="checked"] .lang-option-check {
+    margin-inline-start: auto;
+  }
+
+  /* ── The translated home page ───────────────────────────────────────── */
+
+  .lang-en-mark {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0 0.45rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .lang-outcome {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--card);
+  }
+  .lang-outcome-shot {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-band);
+    padding: 1rem 1rem 0;
+  }
+  .lang-outcome-shot > * {
+    margin-bottom: -1px;
+  }
+  @media (min-width: 768px) {
+    .lang-outcome[data-wide="true"] {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+    }
+    .lang-outcome[data-wide="true"] .lang-outcome-shot {
+      height: 100%;
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--border);
+      padding: 1.5rem 1.5rem 0;
+    }
+  }
+}
+
+/* ── Every page in a script Latin fonts do not cover ──────────────────── */
+
+/* Arabic script is joined: letter-spacing would break the joins. Unlayered, so it outranks the
+   tracking utilities (which live in a cascade layer) without !important. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps)) body * {
+  letter-spacing: 0;
+}
+/* Arabic script and Devanagari sit taller than Latin: give headings room to breathe. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(hi)) :is(h1, h2, h3, .ws-hero-title) {
+  line-height: 1.4;
+}
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(hi)) .ws-hero-title {
+  font-size: clamp(2.125rem, 2.8vw + 1.25rem, 3.875rem);
+}
+/* Chinese has no spaces to break at and reads best a little looser. */
+html:lang(zh) :is(h1, h2, h3, .ws-hero-title) {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+html:lang(zh) body {
+  line-break: strict;
+}
+/* Long compound words (German, Turkish) wrap instead of pushing the page sideways. */
+html:not(:lang(en)) :is(h1, h2, h3) {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* ── Right to left ────────────────────────────────────────────────────── */
+
+/* Arrows that mean "forward" point the way the language reads. */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right) {
+  scale: -1 1;
+}
+/* Product captures are screens of the left-to-right app: keep their framing as designed. */
+[dir="rtl"] [lang="en"][dir="ltr"] .lucide-arrow-up-right {
+  scale: 1 1;
+}

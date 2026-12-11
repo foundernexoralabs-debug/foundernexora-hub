@@ -6,6 +6,7 @@
 // search-engine ownership tags when the deploy provides them (siteVerification below).
 import type { Metadata } from 'next';
 import { companyName, siteName } from '@/lib/brand';
+import { getLocale, languageAlternates, stripLocale } from '@/lib/i18n/locales';
 
 /** The framework's file-based social image (src/app/opengraph-image.tsx). */
 const SOCIAL_IMAGE = {
@@ -36,6 +37,11 @@ export interface PageMetadataInput {
   ownImage?: boolean;
   /** A page-specific social image (a static file in public/), e.g. the Renor launch card. */
   image?: { url: string; width: number; height: number; alt: string; type?: string };
+  /**
+   * The page's language (src/lib/i18n/locales.ts); English when unset. A page that has
+   * translations gets hreflang alternates for every language and x-default automatically.
+   */
+  locale?: string;
 }
 
 const SITE_WORD = new RegExp(`\\b${siteName}\\b`);
@@ -93,19 +99,24 @@ export function pageMetadata({
   absolute = false,
   ownImage = false,
   image,
+  locale,
 }: PageMetadataInput): Metadata {
   const socialImage = image ?? SOCIAL_IMAGE;
   const exact = absolute || namesSite(title);
   const social = socialTitle ?? (exact ? title : `${title} · ${siteName}`);
   const verification = siteVerification();
+  const languages = languageAlternates(stripLocale(path));
   return {
     title: exact ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      ...(Object.keys(languages).length > 0 ? { languages } : {}),
+    },
     openGraph: {
       type: 'website',
       siteName,
-      locale: 'en_GB',
+      locale: getLocale(locale).og,
       url: path,
       title: social,
       description,

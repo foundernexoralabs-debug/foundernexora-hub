@@ -9,6 +9,7 @@ import * as React from 'react';
 import { BrandMark } from '@/components/custom/brand-mark';
 import { SocialLinks } from '@/components/custom/channel-links';
 import { Disclosure } from '@/components/custom/disclosure';
+import { LanguageSwitcher } from '@/components/custom/language-switcher';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +24,8 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { companyName } from '@/lib/brand';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
+import { type ChromeMessages, chromeFor, navLabel } from '@/lib/i18n/chrome';
+import { localeFromPathname, localizeHref } from '@/lib/i18n/locales';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 import { siteName } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -44,14 +47,36 @@ function useIsAuthenticated(): boolean {
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
-function visibleItems(group: NavGroup, isAuthenticated: boolean): NavItem[] {
+function visibleItems(group: NavGroup, isAuthenticated: boolean, code = 'en'): NavItem[] {
   return navItems
     .filter((item) => item.group === group && (!item.requiresAuth || isAuthenticated))
     .sort(
       (a, b) =>
         (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
         a.label.localeCompare(b.label),
-    );
+    )
+    .map((item) => localizeItem(item, code));
+}
+
+/**
+ * A nav item in the page's language: its label and menu heading translated (product names stay
+ * as they are), and its link pointing at the translated page when there is one.
+ */
+function localizeItem(item: NavItem, code: string): NavItem {
+  if (code === 'en') return item;
+  const messages = chromeFor(code);
+  return {
+    ...item,
+    label: navLabel(messages, item.label),
+    menu: item.menu ? navLabel(messages, item.menu) : undefined,
+    href: localizeHref(item.href, code),
+  };
+}
+
+/** The page's language and its header/footer strings, from the URL (`/de/…` is German). */
+function usePageChrome(): { code: string; messages: ChromeMessages } {
+  const code = localeFromPathname(usePathname()).code;
+  return { code, messages: chromeFor(code) };
 }
 
 // Inline top-bar slots (a slot = one link OR one `menu` dropdown), capped so the
@@ -112,6 +137,7 @@ const NavItemLink = React.forwardRef<
     isActive: (href: string) => boolean;
   } & React.AnchorHTMLAttributes<HTMLAnchorElement>
 >(function NavItemLink({ item, isActive, className, ...props }, ref) {
+  const { messages } = usePageChrome();
   if (isExternal(item.href)) {
     return (
       <a
@@ -124,7 +150,7 @@ const NavItemLink = React.forwardRef<
       >
         {item.label}
         <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-70" />
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> {messages.newTab}</span>
       </a>
     );
   }
@@ -167,10 +193,10 @@ function useScrolledPast(threshold: number): boolean {
  * The first stop for keyboard users: jumps past the header to the page's content. Every
  * page's <main> carries id="main" and tabIndex={-1}, so following the link moves focus there.
  */
-function SkipLink() {
+function SkipLink({ label }: { label: string }) {
   return (
     <a href="#main" className="skip-link">
-      Skip to content
+      {label}
     </a>
   );
 }
@@ -178,9 +204,13 @@ function SkipLink() {
 export function SiteNav() {
   const scrolled = useScrolledPast(24);
   const isAuthenticated = useIsAuthenticated();
-  // The brand links home, so drop a redundant '/' item from the rendered links.
-  const primary = visibleItems('primary', isAuthenticated).filter((item) => item.href !== '/');
-  const secondary = visibleItems('secondary', isAuthenticated);
+  const { code, messages } = usePageChrome();
+  const homeHref = localizeHref('/', code);
+  // The brand links home, so drop a redundant home item from the rendered links.
+  const primary = visibleItems('primary', isAuthenticated, code).filter(
+    (item) => item.href !== homeHref,
+  );
+  const secondary = visibleItems('secondary', isAuthenticated, code);
 
   // Top-bar slots (links + `menu` dropdowns); `inline` renders, `overflow` → "More".
   const slots = buildPrimarySlots(primary);
@@ -204,14 +234,14 @@ export function SiteNav() {
       className="site-header sticky top-0 z-40 w-full border-b border-border bg-background"
       data-scrolled={scrolled ? 'true' : undefined}
     >
-      <SkipLink />
+      <SkipLink label={messages.skipToContent} />
       <nav
         aria-label="Primary"
         className="mx-auto flex h-16 max-w-screen-xl items-center gap-2 px-4 sm:px-6"
       >
         <Link
-          href="/"
-          aria-label={`${siteName} home`}
+          href={homeHref}
+          aria-label={messages.homeLabel}
           className="mr-2 inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-base font-semibold tracking-tight"
         >
           <BrandMark />
@@ -268,7 +298,7 @@ export function SiteNav() {
                   size="nav"
                   className={cn(overflow.some(isSlotActive) && 'bg-accent text-accent-foreground')}
                 >
-                  More
+                  {messages.more}
                   <ChevronDown className="ml-1 size-4 opacity-60" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
@@ -324,7 +354,7 @@ export function SiteNav() {
                 {isExternal(item.href) ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer">
                     {item.label}
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only"> {messages.newTab}</span>
                   </a>
                 ) : (
                   <Link href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
@@ -341,6 +371,7 @@ export function SiteNav() {
 
           {/* Always visible */}
           <ThemeToggle className="size-11 lg:size-9" />
+          <LanguageSwitcher />
 
           {/* Phones and tablets (below lg): burger + drawer — only when there's something to collapse */}
           {collapsedCount > 0 && (
@@ -348,7 +379,7 @@ export function SiteNav() {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="size-11 lg:hidden">
                   <Menu />
-                  <span className="sr-only">Open menu</span>
+                  <span className="sr-only">{messages.openMenu}</span>
                 </Button>
               </SheetTrigger>
               {/* The drawer fills the dynamic viewport (h-dvh, so a phone's browser bars never
@@ -434,7 +465,7 @@ export function SiteNav() {
                             >
                               {item.label}
                               <ArrowUpRight aria-hidden="true" className="size-4" />
-                              <span className="sr-only"> (opens in a new tab)</span>
+                              <span className="sr-only"> {messages.newTab}</span>
                             </a>
                           ) : (
                             <Link
@@ -465,6 +496,7 @@ const FOOTER_LINK =
 const FOOTER_HEADING = 'text-sm font-semibold tracking-[0.1em] text-foreground uppercase';
 
 function FooterLinks({ items, className }: { items: readonly NavItem[]; className?: string }) {
+  const { messages } = usePageChrome();
   return (
     <ul className={className}>
       {items.map((item) => (
@@ -473,7 +505,7 @@ function FooterLinks({ items, className }: { items: readonly NavItem[]; classNam
             <a href={item.href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
               {item.label}
               <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-70" />
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> {messages.newTab}</span>
             </a>
           ) : (
             <Link href={item.href} className={FOOTER_LINK}>
@@ -488,7 +520,8 @@ function FooterLinks({ items, className }: { items: readonly NavItem[]; classNam
 
 export function SiteFooter() {
   const isAuthenticated = useIsAuthenticated();
-  const footer = visibleItems('footer', isAuthenticated);
+  const { code, messages } = usePageChrome();
+  const footer = visibleItems('footer', isAuthenticated, code);
   if (footer.length === 0) return null;
   // Columns in first-seen order; an item without a `menu` lands in "More".
   const columns = new Map<string, NavItem[]>();
@@ -496,7 +529,9 @@ export function SiteFooter() {
     const key = item.menu ?? 'More';
     columns.set(key, [...(columns.get(key) ?? []), item]);
   }
-  const appLink = navItems.find((item) => item.group === 'secondary' && isExternal(item.href));
+  const appLink = visibleItems('secondary', isAuthenticated, code).find((item) =>
+    isExternal(item.href),
+  );
 
   return (
     <footer className="border-t border-border bg-band">
@@ -505,8 +540,8 @@ export function SiteFooter() {
           {/* The brand, then the company that makes it: "Renor · by FounderLab". */}
           <div className="flex flex-wrap items-center gap-x-2 text-base">
             <Link
-              href="/"
-              aria-label={`${siteName} home`}
+              href={localizeHref('/', code)}
+              aria-label={messages.homeLabel}
               className="inline-flex min-h-11 items-center gap-2.5 rounded-lg font-semibold tracking-tight"
             >
               <BrandMark />
@@ -515,19 +550,27 @@ export function SiteFooter() {
             <span aria-hidden="true" className="text-muted-foreground">
               ·
             </span>
-            <span className="text-muted-foreground">by {companyName}</span>
-          </div>
-          <p className="mt-3 type-copy text-muted-foreground max-sm:text-[0.9375rem] max-sm:leading-relaxed sm:mt-4">
-            {companyName} builds <span className="font-medium text-foreground">Renor</span>, the AI
-            workspace for chat, code, websites and projects
-            <span className="hidden sm:inline">
-              , alongside the{' '}
-              <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
-              <span className="font-medium text-foreground">Zero to Proof</span>, our build in
-              public
+            <span className="text-muted-foreground">
+              {code === 'en' ? `by ${companyName}` : messages.byCompany}
             </span>
-            . Every product shows its real status.
-          </p>
+          </div>
+          {code !== 'en' ? (
+            <p className="mt-3 type-copy text-pretty text-muted-foreground max-sm:text-[0.9375rem] max-sm:leading-relaxed sm:mt-4">
+              {messages.footerBlurb}
+            </p>
+          ) : (
+            <p className="mt-3 type-copy text-muted-foreground max-sm:text-[0.9375rem] max-sm:leading-relaxed sm:mt-4">
+              {companyName} builds <span className="font-medium text-foreground">Renor</span>, the
+              AI workspace for chat, code, websites and projects
+              <span className="hidden sm:inline">
+                , alongside the{' '}
+                <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
+                <span className="font-medium text-foreground">Zero to Proof</span>, our build in
+                public
+              </span>
+              . Every product shows its real status.
+            </p>
+          )}
           {appLink ? (
             <Button
               asChild
@@ -537,13 +580,13 @@ export function SiteFooter() {
               <a href={appLink.href} target="_blank" rel="noopener noreferrer">
                 {appLink.label}
                 <ArrowUpRight aria-hidden="true" className="ml-1.5 size-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> {messages.newTab}</span>
               </a>
             </Button>
           ) : null}
           <div className="mt-5 sm:mt-8">
             <p id="footer-follow" className={FOOTER_HEADING}>
-              Follow and shop
+              {messages.followAndShop}
             </p>
             <nav aria-labelledby="footer-follow">
               <SocialLinks className="mt-3" />
@@ -577,13 +620,13 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 type-meta text-muted-foreground sm:px-8">
           <p className="py-2">
-            © {new Date().getFullYear()} {companyName}. Renor is in preview.
+            © {new Date().getFullYear()} {companyName}. {messages.inPreview}
           </p>
           <a
             href={CONTACT_MAILTO}
             className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
           >
-            <span className="sr-only">Email </span>
+            <span className="sr-only">{messages.email} </span>
             {CONTACT_EMAIL}
           </a>
         </div>

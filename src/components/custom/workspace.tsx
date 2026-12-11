@@ -174,10 +174,18 @@ const LOOP_ICONS: Record<LoopStage['id'], ComponentType<SVGProps<SVGSVGElement>>
 };
 
 /** The five stages every objective moves through, joined by one thread. */
-export function ConnectedLoop({ className }: { className?: string }) {
+export function ConnectedLoop({
+  className,
+  copy,
+}: {
+  className?: string;
+  /** The stages' words in another language (the translated home page); English otherwise. */
+  copy?: Readonly<Record<LoopStage['id'], Pick<LoopStage, 'title' | 'text'>>>;
+}) {
   return (
     <ol className={cn('ws-loop', className)}>
-      {LOOP.map((stage) => {
+      {LOOP.map((source) => {
+        const stage = copy ? { ...source, ...copy[source.id] } : source;
         const Icon = LOOP_ICONS[stage.id];
         return (
           <li key={stage.id} className="ws-loop-stage" data-stage={stage.id}>

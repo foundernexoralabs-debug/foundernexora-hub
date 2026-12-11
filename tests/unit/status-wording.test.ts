@@ -60,7 +60,9 @@ describe('status wording', () => {
   it('says "In preview" in the /renor eyebrow, as the home page and the footer do', () => {
     expect(read('src/app/(custom)/renor/page.tsx')).toContain('Renor by FounderLab · In preview');
     expect(read('src/app/(setup)/page.tsx')).toContain('Renor is in preview');
-    expect(read('src/components/custom/site-nav.tsx')).toContain('Renor is in preview.');
+    // The footer's line lives with the other header and footer strings, in every language.
+    expect(read('src/lib/i18n/messages/en.ts')).toContain("inPreview: 'Renor is in preview.'");
+    expect(read('src/components/custom/site-nav.tsx')).toContain('{messages.inPreview}');
   });
 
   it('names the tester programme the same way in every place that links to it', () => {

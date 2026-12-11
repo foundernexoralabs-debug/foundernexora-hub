@@ -11,7 +11,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { userNextConfig, userRedirects } from '../../next.user-config';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: () => {}, prefetch: () => {} }),
+}));
 vi.mock('../../src/components/custom/founder-orb.css', () => ({}));
 
 const { SiteFooter, SiteNav } = await import('../../src/components/custom/site-nav');

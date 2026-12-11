@@ -301,7 +301,8 @@ describe('the move from /store to /plugins', () => {
   });
 
   it('puts every product page in the sitemap under /plugins', async () => {
-    expect((await seoRoutes()).map((route) => route.path)).toEqual([
+    const paths = (await seoRoutes()).map((route) => route.path);
+    expect(paths.filter((path) => path.startsWith('/plugins'))).toEqual([
       `/plugins/${KIT}`,
       `/plugins/${PACK}`,
     ]);
