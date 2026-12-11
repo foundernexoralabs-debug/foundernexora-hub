@@ -25,10 +25,7 @@ import {
   statusTally,
 } from '../../src/lib/business/phone-fold';
 
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/renor',
-  useRouter: () => ({ push: () => {}, prefetch: () => {} }),
-}));
+vi.mock('next/navigation', () => ({ usePathname: () => '/renor' }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('../../src/components/custom/founder-orb.css', () => ({}));
 vi.mock('../../src/components/custom/orb-launcher.css', () => ({}));

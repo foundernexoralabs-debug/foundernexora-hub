@@ -5,13 +5,15 @@
 // button), so it works the same with a keyboard, a screen reader, a mouse and a thumb. Choosing
 // a language remembers it on this device (src/lib/i18n/locales.ts LOCALE_STORAGE_KEY) and
 // opens the same page in that language when it has a translation, else the translated home
-// page. The button keeps one width in every language, so the header never shifts.
+// page. The button keeps one width in every language, so the header never shifts. Styles:
+// language.css, loaded on every page by head-content.tsx.
 
 'use client';
 
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { Check, Languages } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,29 +43,12 @@ function rememberLanguage(code: string) {
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const pathname = usePathname() ?? '/';
-  const router = useRouter();
   const current = localeFromPathname(pathname);
   const messages = chromeFor(current.code);
   const translated = isTranslatedPath(stripLocale(pathname));
-  const [open, setOpen] = React.useState(false);
-
-  // Warm the other languages' home pages once the menu opens, so a choice lands at once.
-  React.useEffect(() => {
-    if (!open) return;
-    for (const locale of LOCALES) {
-      if (locale.code !== current.code) router.prefetch(switchTarget(pathname, locale.code));
-    }
-  }, [open, current.code, pathname, router]);
-
-  const choose = (code: string) => {
-    rememberLanguage(code);
-    if (code === current.code) return;
-    const target = switchTarget(pathname, code);
-    router.push(target, { scroll: false });
-  };
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen} dir={current.dir} modal={false}>
+    <DropdownMenu dir={current.dir} modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -86,25 +71,35 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <Languages aria-hidden="true" className="size-3.5" />
           {messages.language}
         </DropdownMenuPrimitive.Label>
-        <DropdownMenuPrimitive.RadioGroup value={current.code} onValueChange={choose}>
+        <DropdownMenuPrimitive.RadioGroup value={current.code}>
           {LOCALES.map((locale) => (
             <DropdownMenuPrimitive.RadioItem
               key={locale.code}
               value={locale.code}
               textValue={locale.native}
               className="lang-option"
+              asChild
             >
-              <span lang={locale.code} dir={locale.dir} className="lang-option-native">
-                {locale.native}
-              </span>
-              {locale.english !== locale.native ? (
-                <span lang="en" dir="ltr" className="lang-option-english">
-                  {locale.english}
+              {/* A real link: Enter, a click or a tap all navigate on the client, the router
+                  prefetches it while the menu is open, and it still works as a plain link. */}
+              <Link
+                href={switchTarget(pathname, locale.code)}
+                hrefLang={locale.code}
+                scroll={false}
+                onClick={() => rememberLanguage(locale.code)}
+              >
+                <span lang={locale.code} dir={locale.dir} className="lang-option-native">
+                  {locale.native}
                 </span>
-              ) : null}
-              <DropdownMenuPrimitive.ItemIndicator className="lang-option-check">
-                <Check aria-hidden="true" className="size-4" />
-              </DropdownMenuPrimitive.ItemIndicator>
+                {locale.english !== locale.native ? (
+                  <span lang="en" dir="ltr" className="lang-option-english">
+                    {locale.english}
+                  </span>
+                ) : null}
+                <DropdownMenuPrimitive.ItemIndicator className="lang-option-check">
+                  <Check aria-hidden="true" className="size-4" />
+                </DropdownMenuPrimitive.ItemIndicator>
+              </Link>
             </DropdownMenuPrimitive.RadioItem>
           ))}
         </DropdownMenuPrimitive.RadioGroup>

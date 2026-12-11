@@ -10,6 +10,9 @@ import {
   matchLanguage,
   type Script,
 } from '@/lib/i18n/locales';
+// Languages: the switcher, the translated home page, and the right-to-left and script rules.
+// Loaded here, beside the font tokens, so every page has them.
+import './language.css';
 
 /**
  * Points the theme's font tokens at the self-hosted fonts from src/lib/fonts.ts.

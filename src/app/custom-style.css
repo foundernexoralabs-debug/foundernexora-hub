@@ -4,8 +4,6 @@
 
 /* The connected-workspace story (home page and /renor): hero stage, loop, workflow tabs. */
 @import "../components/custom/workspace.css";
-/* Languages: the switcher, the translated home page, right-to-left and script rules. */
-@import "../components/custom/language.css";
 
 /* Anchors land below the sticky header; in-page jumps glide unless motion is reduced. */
 html {
