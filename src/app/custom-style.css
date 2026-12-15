@@ -512,3 +512,73 @@ body {
     transform: translate(-10%, 8%) rotate(-6deg);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * App status (<AppLinkGuard>, app-link-guard.tsx): the message shown when app.renor.app does not
+ * answer before an "Open Renor" link is followed. A soft glow in the status tone behind the panel
+ * and a status orb: amber, breathing, while the app is unavailable; green once it is back.
+ * ------------------------------------------------------------------------- */
+.app-status-panel {
+  --tone: var(--preview);
+  position: relative;
+  isolation: isolate;
+}
+[data-app-status="back"] .app-status-panel {
+  --tone: var(--live);
+}
+[data-app-status="checking"] .app-status-panel {
+  --tone: var(--orb-violet);
+}
+.app-status-panel::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 15rem;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--tone) 22%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.app-status-orb {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--tone);
+  border: 1px solid color-mix(in oklch, var(--tone) 40%, transparent);
+  background: color-mix(in oklch, var(--tone) 12%, transparent);
+  position: relative;
+}
+.app-status-orb::after {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--tone) 26%, transparent);
+}
+.app-status-orb[data-phase="checking"]::after {
+  display: none;
+}
+.app-status-orb[data-phase="down"]::after {
+  animation: app-status-breathe 2.4s ease-in-out infinite;
+}
+@keyframes app-status-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--tone) 26%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in oklch, var(--tone) 6%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-status-orb[data-phase="down"]::after {
+    animation: none;
+  }
+}

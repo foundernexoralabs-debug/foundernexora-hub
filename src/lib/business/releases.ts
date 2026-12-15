@@ -1,10 +1,14 @@
 // @polsia:user-owned — What's new: the Renor app's release notes, for /renor/whats-new.
 //
 // Shipped releases are copied word for word from the app's own What's new list
-// (src/release/whatsNew.js at a6c6c8ce, the commit live on app.renor.app, read on 4 December 2026).
-// Release 8 is live since 30 November 2026; the app itself shows it without a date, so the date
-// here is the day it went live (version.json built 30 Nov, 23:33 UTC). Release 9, the app's next
-// release, joins the top of the list only when its switch is on (release-9.ts).
+// (src/release/whatsNew.js). Release 10 is checked against production's /version.json, which
+// carries the live release's notes (read on 15 December 2026, app commit bbe05e4c). Release 9's
+// notes live in release-9.ts behind its switch, which is on since 8 December 2026.
+//
+// This list is the record of what shipped. Which release is live NOW is never read from here: the
+// pages ask production (live-release.ts) and show no release number at all when it cannot be
+// read, so this list can fall behind without the site naming a stale release as current.
+import { currentReleaseName, type LiveRelease, releaseAnchor } from '@/lib/business/live-release';
 import { RELEASE_9_LIVE_ON, RELEASE_9_NOTES, RELEASE_9_TITLE } from '@/lib/business/release-9';
 
 export const WHATS_NEW_PATH = '/renor/whats-new';
@@ -31,6 +35,19 @@ const notes = (...items: string[]): readonly ReleaseNoteGroup[] => [{ title: '',
 
 /** Every release that is live or was live on app.renor.app, newest first. */
 export const SHIPPED_RELEASES: readonly Release[] = [
+  {
+    id: 'release-10',
+    title: 'Release 10',
+    date: '2026-12-11',
+    groups: notes(
+      'Use your own free AI keys, with a link to each provider’s key page. Your keys and connections stay on your account after a reinstall or on a new device.',
+      'Ask Chat how a project is going and it answers from the project itself, then carries on the work when you say so.',
+      'Your Mac answers with your project in mind and replies sooner. When you allow it, it can open apps and links and make reminders, notes and calendar events.',
+      'A new Automations room runs your automations on a schedule, and your Mac can run them for you.',
+      'Code AI shows only the buttons you need at each step, checks your app honestly, and keeps the preview’s data when you reload.',
+      'Renor installs as one app called Renor and updates itself on every device, and answers arrive sooner when an AI provider is slow.',
+    ),
+  },
   {
     id: 'release-8',
     title: 'Release 8',
@@ -128,17 +145,46 @@ export function release9Entry(liveOn: string): Release {
   };
 }
 
-/** Every release to show, newest first: Release 9 on top only once it is live. */
+/** Every release to show, newest first by the day it went live; Release 9 only once it is live. */
 export function releasesFor(liveOn: string | null): Release[] {
-  return liveOn ? [release9Entry(liveOn), ...SHIPPED_RELEASES] : [...SHIPPED_RELEASES];
+  const all = liveOn ? [release9Entry(liveOn), ...SHIPPED_RELEASES] : [...SHIPPED_RELEASES];
+  return all.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export const RELEASES: readonly Release[] = releasesFor(RELEASE_9_LIVE_ON);
 
-/** The release live on app.renor.app now. */
+/**
+ * The newest release this list records. Not necessarily the one live now: pages that name the
+ * current release use the production read in live-release.ts instead.
+ */
 export const LATEST_RELEASE: Release = RELEASES[0] as Release;
 
 /** Every note in a release, in order: for counts, search and tests. */
 export function releaseNotes(release: Release): string[] {
   return release.groups.flatMap((group) => group.notes);
+}
+
+/**
+ * What /renor/whats-new lists, given what production says now. A release production names that
+ * this list does not have yet is added on top in the app's own words (its /version.json notes), so
+ * a new release shows the hour it ships. `liveId` is the entry to mark "Live now": only ever the
+ * release production names, and none when production could not be read.
+ */
+export function whatsNewEntries(
+  live: LiveRelease,
+  releases: readonly Release[] = RELEASES,
+): { entries: Release[]; liveId: string | null } {
+  const name = currentReleaseName(live);
+  const entries = [...releases];
+  if (name && live.state === 'live' && !entries.some((release) => release.title === name)) {
+    if (live.notes.length > 0)
+      entries.unshift({
+        id: releaseAnchor(name),
+        title: name,
+        date: live.date ?? '',
+        groups: notes(...live.notes),
+      });
+  }
+  const liveEntry = name ? entries.find((release) => release.title === name) : undefined;
+  return { entries, liveId: liveEntry?.id ?? null };
 }

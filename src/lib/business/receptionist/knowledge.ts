@@ -428,8 +428,10 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'latest-release',
     title: 'What is new? Latest Renor release.',
     keywords: ['new', 'latest', 'release', 'update', 'changelog', 'milestone', 'version'],
-    answer: `${LATEST_RELEASE.title} is the newest Renor release, live since ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${LATEST_RELEASE.date}T00:00:00Z`))}. ${releaseNotes(LATEST_RELEASE).slice(0, 3).join(' ')} Every release is listed on What’s new${latest ? `, and the dated build log is on Zero to Proof` : ''}.`,
-    source: { label: 'What’s new', href: `${WHATS_NEW_PATH}#${LATEST_RELEASE.id}` },
+    // Not "the release live now": the Guide's answers are fixed at build time and a newer release
+    // can ship before the next one. What's new reads that from production (live-release.ts).
+    answer: `The newest release notes on this site are for ${LATEST_RELEASE.title}, from ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${LATEST_RELEASE.date}T00:00:00Z`))}. ${releaseNotes(LATEST_RELEASE).slice(0, 3).join(' ')} What’s new lists every release and marks the one live on app.renor.app now${latest ? `, and the dated build log is on Zero to Proof` : ''}.`,
+    source: { label: 'What’s new', href: WHATS_NEW_PATH },
   },
   {
     id: 'hire-founder',

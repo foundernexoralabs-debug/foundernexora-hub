@@ -3,11 +3,12 @@
 // The single source for /renor/capabilities and for the `featureList` in Renor's structured data
 // (src/lib/business/search-identity.ts), so search engines read the same claims people do.
 //
-// Checked against the Renor app's main branch at a6c6c8ce (Release 8, live on app.renor.app since
-// 30 November 2026) on 4 December 2026. The app's next release, Release 9, is prepared in
-// release-9.ts and changes anything here only when its switch is on. The committed snapshot of the
-// app's own capability list (app-capabilities.snapshot.json) must agree with every status here:
-// tests/unit/app-sync.test.ts fails on a contradiction (docs/release-sync.md).
+// Checked against production's own capability manifest (app.renor.app/capabilities.json, saved in
+// app-capabilities.snapshot.json by `npm run sync:app-snapshot`) on 15 December 2026. Release 9's
+// changes apply through release-9.ts. Every status here must agree with the snapshot:
+// tests/unit/app-sync.test.ts fails on a contradiction (docs/release-sync.md). At request time the
+// pages also cap each status at what production says now (live-release.ts), so a release that
+// lowers a status shows lowered before this file is updated.
 // Statuses:
 //   live     in the app today, and its core workflow has passed a real run;
 //   preview  in the app and usable, still being proven: new in this release, proven so far only
@@ -40,11 +41,16 @@ export const CAPABILITY_STATUS: Record<CapabilityStatus, { label: string; descri
   },
 };
 
-/** When, and against what, every status below was last checked. */
+/**
+ * When, and against what, every status below was last checked: the committed snapshot's release
+ * (tests/unit/app-sync.test.ts fails if the two differ). It records what the statuses were checked
+ * against and is never shown as the release live now; pages read that from production
+ * (live-release.ts). Kept as a literal so client bundles do not carry the whole snapshot.
+ */
 export const CAPABILITIES_CHECKED = {
-  iso: '2026-12-04',
-  label: '4 December 2026',
-  release: 'Release 8',
+  iso: '2026-12-15',
+  label: '15 December 2026',
+  release: 'Release 10',
 } as const;
 
 export type CapabilityAreaId =

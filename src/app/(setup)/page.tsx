@@ -1,7 +1,9 @@
 // @polsia:user-owned — FounderLab's front door, led by Renor: one connected workspace that
 // understands the objective, coordinates its parts, acts with your approval, verifies the outcome
 // and keeps continuity. Every status comes from the capability registry (capabilities.ts) and
-// every picture is a real, dated capture of app.renor.app (workspace-story.ts).
+// every picture is a real, dated capture of app.renor.app (workspace-story.ts). The release named in
+// the hero is read from production (live-release.ts), refreshed at most hourly; when production
+// cannot be read the hero names no release at all.
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -20,7 +22,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { CAPABILITIES_PATH } from '@/lib/business/capabilities';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
-import { LATEST_RELEASE, WHATS_NEW_PATH } from '@/lib/business/releases';
+import { currentReleaseName, getLiveRelease, releaseAnchor } from '@/lib/business/live-release';
+import { WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
@@ -32,7 +35,11 @@ export const metadata: Metadata = pageMetadata({
   absolute: true,
 });
 
-export default function HomePage() {
+/** Re-read the live release at most once an hour (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 3600;
+
+export default async function HomePage() {
+  const releaseName = currentReleaseName(await getLiveRelease());
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
@@ -51,10 +58,23 @@ export default function HomePage() {
               <span className="text-muted-foreground">by FounderLab</span>
             </p>
             <Link
-              href={`${WHATS_NEW_PATH}#${LATEST_RELEASE.id}`}
+              href={
+                releaseName ? `${WHATS_NEW_PATH}#${releaseAnchor(releaseName)}` : WHATS_NEW_PATH
+              }
+              data-release={releaseName ?? undefined}
               className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
             >
-              What’s new in {LATEST_RELEASE.title}
+              {releaseName ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-live shadow-[0_0_0_3px_color-mix(in_oklch,var(--live)_28%,transparent)]"
+                  />
+                  {releaseName} is live · What’s new
+                </>
+              ) : (
+                'What’s new in Renor'
+              )}
               <ArrowRight
                 aria-hidden="true"
                 className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -139,8 +159,8 @@ export default function HomePage() {
               Outcomes, shown on real screens.
             </h2>
             <p className="mt-5 hidden type-lead text-pretty text-muted-foreground sm:block">
-              Each one captured from {CAPTURE.host} ({CAPTURE.release}) on {CAPTURE.label}, with its
-              status taken from the capability list.
+              Each one captured from {CAPTURE.host} on {CAPTURE.label}, with its status taken from
+              the capability list.
             </p>
           </div>
           <div className="mt-5 sm:mt-12">

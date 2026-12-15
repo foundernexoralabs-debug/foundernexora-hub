@@ -5,7 +5,54 @@ several places: the capability registry, What's new, the build log, the feature 
 Guide and the structured data that search engines read. Release sync keeps all of them in step with
 the release that is live on app.renor.app.
 
-## The pieces
+It works in two layers:
+
+1. **Live, at request time (since 15 December 2026).** The pages that name the current release or
+   show capability statuses read them from production itself, refreshed at most hourly. Nothing
+   has to be edited or redeployed for the site to name a new release.
+2. **Committed, at review time.** The snapshot, the registry and What's new are updated through the
+   process below, and the release gate keeps a website deploy from contradicting the app.
+
+## Why the live layer exists
+
+On 15 December 2026 the founder opened renor.app on a college computer and it said "Release 8"
+28 times, while production was on Release 10. Release 8 had been typed into the pages, and the
+last change published to renor.app was merged on 7 December, the day before Release 9 shipped.
+Nothing on the site could notice that the app had moved on, and the release gate only runs when the
+site is built. The live layer removes the cause: no page types the current release any more.
+
+## What production serves (checked 15 December 2026)
+
+| File | Cache-Control | What the site reads |
+|---|---|---|
+| `https://app.renor.app/capabilities.json` | `public, max-age=0, must-revalidate` | `schema: 1`, `release { name, date }`, and every capability with `status`, `verification` and plain-words `limits`. Built by the app from `src/release/capabilities.js`. |
+| `https://app.renor.app/version.json` | `no-store` | `{ id, builtAt, release, date, notes }`: the deployed commit and the live release's own notes. |
+| `https://app.renor.app/manifest.webmanifest` | | The app's install manifest (`display: standalone`). |
+| `https://app.renor.app/guides/install` | | The app's install guide, readable before sign-in. |
+
+All are served with `access-control-allow-origin: *`. On that day both JSON files named
+Release 10 (`2026-12-11`, app commit `bbe05e4c`), with 57 capabilities.
+
+## The live layer
+
+| Piece | Where | What it does |
+|---|---|---|
+| Reader | `src/lib/business/live-release.ts` | `readLiveRelease()` fetches both files with a 5 second limit, validates them, and returns `live` (name, date, notes, commit, manifest) or `unavailable` with the reason. It never throws. |
+| Caching (ISR) | the same fetch, and `export const revalidate = 3600` on the pages | The fetch goes through Next's data cache with `revalidate: 3600` and the tag `app-release`. The home page, What's new and Capabilities export the same `revalidate`, so they are rendered at build time and refreshed at most once an hour. Production is never asked once per visit. |
+| Honest fallback | `currentReleaseName()` | Only a production read gives a release name. When production cannot be read (paused deployment, timeout, an unexpected body), the pages name **no** release. The committed snapshot is never shown as the current release. |
+| Home | `src/app/(setup)/page.tsx` | The hero pill says "Release N is live · What's new" from production, or "What's new in Renor" when production cannot be read. |
+| What's new | `src/app/(custom)/renor/whats-new/page.tsx`, `whatsNewEntries()` in `releases.ts` | Marks "Live now" only on the release production names. A release production names that `releases.ts` does not list yet is shown on top in the app's own words (its `/version.json` notes). |
+| Capabilities | `src/app/(custom)/renor/capabilities/page.tsx`, `capWithProduction()`, `unlistedAppCapabilities()` | Each status is capped at what production says now, so a release that lowers a status shows lowered before the registry is edited. What production lists that the registry does not describe yet is shown under "Also in Release N", in the app's words, with its first limit. `NOT_ANNOUNCED` holds back what the site deliberately does not announce (the YouTube channel connection). When production cannot be read, the page says the statuses are as last checked, and names no release. |
+| Captions | `src/lib/business/workspace-story.ts` | Screenshots carry their capture date ("captured 4 December 2026"), not a release: a release beside a picture read as "the release live now". |
+| Guide | `src/lib/business/receptionist/knowledge.ts` | Says which release's notes the site has, and that What's new marks the live one; it does not claim a release is live. |
+| Tests | `tests/unit/live-release.test.tsx` | A stale snapshot can't be shown as current; a fetch failure gives the honest fallback; the capability list and statuses render from production's data; the pages are ISR, not per visit. |
+
+The committed registry still says what each line means; the live layer only ever lowers a status
+or adds what production lists, so the site can never claim more than the app.
+
+## The committed layer
+
+### The pieces
 
 | Piece | Where | What it does |
 |---|---|---|
@@ -17,9 +64,9 @@ the release that is live on app.renor.app.
 | Live check and release gate | `scripts/check-app-sync.mjs` | Compares production's manifest with the snapshot. It reports one of three outcomes: in step, drift, or unreadable. It runs before every `npm run build` and warns. On a production build it is the release gate (below). |
 | Snapshot update | `scripts/sync-app-snapshot.mjs` (`npm run sync:app-snapshot`) | Saves production's `/capabilities.json` over the snapshot, exactly as served, with its address, the app's `/version.json` id and the time. It refuses until the app serves the manifest. |
 | Gate tests | `tests/unit/app-sync-gate.test.ts` | Cover all three outcomes, both modes, and the real script against a local app. |
-| Next-release switch | `src/lib/business/release-9.ts` | The app's next release, prepared ahead. `RELEASE_9_LIVE_ON = null` keeps all of it off. |
+| Next-release switch | `src/lib/business/release-9.ts` | Release 9, prepared ahead behind one switch; on since 8 December 2026 (`RELEASE_9_LIVE_ON = '2026-12-08'`). |
 
-## The release gate
+### The release gate
 
 The website and the app ship separately, so publication has to wait for the site to agree with
 the app. The check behaves differently by build:
@@ -56,7 +103,7 @@ this repository has to change, and the gate does not run on a rollback because n
 
 Development builds never fail on the app's state, so an app outage does not block ordinary work.
 
-## The process, for every app release
+### The process, for every app release
 
 1. **The app ships.** A release is merged to the app's main branch and deployed. After that,
    `/version.json` (and `/capabilities.json`, once the app serves it) names the new release.
@@ -84,7 +131,7 @@ Development builds never fail on the app's state, so an app outage does not bloc
    `prebuild` runs the gate. Its build log must show "In step (every capability)" once the app
    serves its manifest; until then it shows "In step (release name only)".
 
-## Rules for statuses
+### Rules for statuses
 
 - **Errors:** a site status higher than the app's; a usable site line for an app id the live
   release does not have; a site line below an app capability that is `verified-production`; or a
@@ -95,29 +142,60 @@ Development builds never fail on the app's state, so an app outage does not bloc
 - **Notes:** an app capability the site does not mention, or a site line with no app id. These are
   informational.
 
-## Today (4 December 2026)
+## Today (15 December 2026)
 
-- Production is **Release 8** (app commit a6c6c8ce, live since 30 November 2026).
-- The app does not serve `/capabilities.json` yet (404), so the live check falls back to
-  `/version.json`.
-- The snapshot was generated from the app's manifest builder on `lane/r9-capmanifest` at
-  39f40b26. It was then filtered to Release 8, which left out `chat.key-card`, `code.plan-first`
-  and `youtube.channel-connect`. Statuses and evidence are as of that Release 9 build.
-- Release 9 (draft PR 252) is prepared behind `RELEASE_9_LIVE_ON = null` and is not advertised.
+- Production is **Release 10** (app commit `bbe05e4c`, live since 11 December 2026). Release 11 is
+  in integration and is not on production.
+- The app serves `/capabilities.json`, so the snapshot is production's own manifest
+  (`source.kind: 'production'`), written by `npm run sync:app-snapshot` on 15 December 2026.
+  The hand-filtered Release 8 snapshot is gone.
+- Release 9's switch is on (`2026-12-08`), Release 10 is in What's new and the build log, and
+  `CAPABILITIES_CHECKED` names Release 10. `npm run check:release-gate` reports
+  "In step (every capability)".
+- Pages read the live release from production (above), so when Release 11 reaches production the
+  site names it within the hour, before anyone edits this repository. The committed layer is then
+  updated by the process above, and the release gate holds website deploys until it is.
 
-## Replacing the hand-filtered snapshot (plan)
+## Links never dead-end
 
-Release 9 serves `/capabilities.json`; Release 8 does not. When Release 9 is live on app.renor.app:
+**Link health** (`scripts/check-links.mjs`, `npm run check:links`). Crawls the site from `/` and
+`/sitemap.xml`, follows every internal link, checks every `#fragment` names an element on its page,
+and checks every link into `https://app.renor.app` once. Any answer other than 2xx or 3xx fails it,
+listed with the pages that link there. Other external links are counted, not checked.
 
-1. Run `npm run sync:app-snapshot`. The snapshot becomes production's manifest, with the app's
-   commit (`appVersion`) and the time. The hand-filtered Release 8 file and its `omitted` list are
-   gone.
-2. In the same change, set `RELEASE_9_LIVE_ON` to the day it went live, and set
-   `CAPABILITIES_CHECKED` to Release 9. Move each registry status to where the app's manifest puts it.
-3. Run `npx vitest run`. `app-sync.test.ts` then checks the production source: its address, a
-   40-character app commit and the fetch time.
-4. Merge to `main`. The gate compares every capability with production, and publishes only if
-   the site is in step.
+- CI (`.github/workflows/ci.yml`, "Link health"): after the build, against `next start` on the
+  runner. A paused app fails this step, which is the point: the links would dead-end.
+- Daily (`.github/workflows/link-health.yml`, 06:17 UTC, and on demand): against production
+  renor.app. Read-only, on GitHub's included Actions minutes; a failed run emails the watchers.
+- Tests: `tests/unit/link-health.test.ts`, against two local servers (a site and an app).
 
-Until that change is made, the gate refuses to publish renor.app once Release 9 is live, by design.
-Release 8 stays published in the meantime.
+**At the moment of the click** (`src/components/custom/app-link-guard.tsx`, mounted once in
+`global-mounts.tsx`). Every link into the app, on every page, is checked from the visitor's browser
+before it is followed: the browser loads the app's own `/favicon.svg` with a fresh query string
+(`src/lib/business/app-reachability.ts`). Hovering or focusing a link starts the check, so the
+click usually opens the app at once. If the icon does not load within 3.5 seconds (a paused
+deployment answers 503), a designed message says "Renor is briefly unavailable; we're on it", with
+**Try again** and **Open anyway** (a direct link), and it looks again every 20 seconds while open,
+saying when Renor is back. The check is an image, not `fetch()`, because the site's
+Content-Security-Policy allows images from any https origin but connections only to itself, and
+it needs no server function. New-tab and new-window clicks are left to the browser. Tests:
+`tests/unit/app-reachability.test.tsx`.
+
+## Install the app, not the website
+
+Until 15 December 2026 both addresses could be installed: this website, whose manifest said
+`display: standalone`, and the app. The founder used the browser's "install this site" on
+renor.app and got a copy of the website in an app window, which looked different and lower in
+quality than Renor, did not sign in and did not keep any work. Two installable surfaces with one
+name confused the person who built them, so they would confuse everyone.
+
+Now there is one:
+
+- `src/app/manifest.ts` asks for an ordinary tab (`display: 'browser'`), so browsers no longer offer
+  to install renor.app as an app, and names the real app in `related_applications`
+  (`https://app.renor.app/manifest.webmanifest`). The file is framework-owned; this is a deliberate,
+  documented local change, held by `tests/unit/install-surface.test.ts` so a template upgrade that
+  reverts it fails the tests.
+- **Install Renor** is in the Renor menu and the footer, at `/renor/install` (and `/install`). The
+  page explains the difference and sends people to the app's own install guide,
+  `https://app.renor.app/guides/install`, which detects the device and shows its steps.

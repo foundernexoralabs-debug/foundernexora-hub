@@ -1,5 +1,5 @@
 // @polsia:user-owned — the Renor introduction: one connected workspace, who it is for, the loop
-// every objective moves through, outcome-led workflows on real Release 8 screens (deep links such
+// every objective moves through, outcome-led workflows on real, dated app screens (deep links such
 // as /renor#code-ai still open the right one), every feature with its honest status, known
 // limits, and the tester programme. Launch content lives in launch.ts; the workspace story and its
 // captures in workspace-story.ts; area limits in ecosystem.ts.
@@ -151,8 +151,8 @@ export default function RenorPage() {
             title="What it does, on real screens."
             lede={
               <>
-                Every picture is the real Renor app, captured from {CAPTURE.host} ({CAPTURE.release}
-                ) on {CAPTURE.label}. To keep the story in one place we used invented businesses:{' '}
+                Every picture is the real Renor app, captured from {CAPTURE.host} on {CAPTURE.label}
+                . To keep the story in one place we used invented businesses:{' '}
                 <strong className="text-foreground">Larkspur Cycles</strong> and{' '}
                 <strong className="text-foreground">Harbour Lane Bikes</strong>. Neither is a
                 customer.

@@ -1,7 +1,8 @@
 // @polsia:user-owned — /renor/whats-new: the Renor app's release notes, newest first, in the words
-// each release shipped with. The newest release is the one live on app.renor.app (Release 8, since
-// 30 November 2026). The app's next release, Release 9, joins the top only when its switch is on
-// (src/lib/business/release-9.ts); until then nothing from it shows. Content: releases.ts.
+// each release shipped with. Content: releases.ts. Which release is live now is read from
+// production (live-release.ts, refreshed at most hourly): that entry is marked "Live now", and a
+// release production names that releases.ts does not list yet is shown on top in the app's own
+// words. When production cannot be read, no release is called live.
 import { ArrowUpRight, FlaskConical } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -11,11 +12,13 @@ import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { FOUNDER } from '@/lib/business/founder';
-import { LATEST_RELEASE, RELEASES, type Release, WHATS_NEW_PATH } from '@/lib/business/releases';
+import { currentReleaseName, getLiveRelease } from '@/lib/business/live-release';
+import { type Release, WHATS_NEW_PATH, whatsNewEntries } from '@/lib/business/releases';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
 
-const DESCRIPTION = `What changed in Renor, release by release, in plain words. ${LATEST_RELEASE.title} is the release live on app.renor.app now.`;
+const DESCRIPTION =
+  'What changed in Renor, release by release, in plain words, with the release live on app.renor.app marked.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'What’s new in Renor',
@@ -32,7 +35,15 @@ const longDate = new Intl.DateTimeFormat('en-GB', {
 
 const formatDate = (iso: string) => longDate.format(new Date(`${iso}T00:00:00Z`));
 
-function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }) {
+function ReleaseEntry({
+  release,
+  featured,
+  live,
+}: {
+  release: Release;
+  featured: boolean;
+  live: boolean;
+}) {
   const headingId = `${release.id}-title`;
   return (
     <article
@@ -45,10 +56,12 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
           {release.title}
         </h2>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 type-meta text-muted-foreground">
-          <time dateTime={release.date} className="type-mono">
-            {formatDate(release.date)}
-          </time>
-          {latest ? (
+          {release.date ? (
+            <time dateTime={release.date} className="type-mono">
+              {formatDate(release.date)}
+            </time>
+          ) : null}
+          {live ? (
             <span className="status-badge" data-tone="live">
               <span aria-hidden="true" className="status-badge-dot" />
               Live now
@@ -60,11 +73,11 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
       <div
         className={cn(
           'min-w-0',
-          latest &&
+          featured &&
             'whats-new-latest relative isolate overflow-hidden rounded-panel border border-border bg-card p-6 shadow-lg sm:p-9',
         )}
       >
-        {latest ? (
+        {featured ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-32 -right-32 -z-10 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-500)_22%,transparent),transparent_66%)]"
@@ -129,7 +142,14 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
   );
 }
 
-export default function WhatsNewPage() {
+/** Re-read the live release at most once an hour (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 3600;
+
+export default async function WhatsNewPage() {
+  const live = await getLiveRelease();
+  const liveName = currentReleaseName(live);
+  const { entries, liveId } = whatsNewEntries(live);
+  const newest = entries[0] as Release;
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd
@@ -138,7 +158,7 @@ export default function WhatsNewPage() {
           name: 'What’s new in Renor',
           description: DESCRIPTION,
           trail: [{ name: 'Renor AI', path: '/renor' }],
-          dateModified: LATEST_RELEASE.date,
+          dateModified: entries.find((release) => release.date)?.date,
         }}
       />
       <PageHero
@@ -146,11 +166,14 @@ export default function WhatsNewPage() {
         title="What changed in Renor, release by release."
         lede={
           <>
-            Every release of the Renor app, in the words it shipped with. Only what is live is
-            listed.{' '}
-            <strong className="font-semibold text-foreground">
-              {LATEST_RELEASE.title} is live now.
-            </strong>
+            Every release of the Renor app, in the words it shipped with. Only what has shipped is
+            listed.
+            {liveName ? (
+              <>
+                {' '}
+                <strong className="font-semibold text-foreground">{liveName} is live now.</strong>
+              </>
+            ) : null}
           </>
         }
       >
@@ -161,14 +184,19 @@ export default function WhatsNewPage() {
           </a>
         </Button>
         <Button asChild variant="outline" size="xl">
-          <a href={`#${LATEST_RELEASE.id}`}>Read {LATEST_RELEASE.title}</a>
+          <a href={`#${liveId ?? newest.id}`}>Read {liveId ? liveName : 'the newest notes'}</a>
         </Button>
       </PageHero>
 
       <section aria-label="Releases" className="px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-screen-xl">
-          {RELEASES.map((release, index) => (
-            <ReleaseEntry key={release.id} release={release} latest={index === 0} />
+          {entries.map((release, index) => (
+            <ReleaseEntry
+              key={release.id}
+              release={release}
+              featured={liveId ? release.id === liveId : index === 0}
+              live={release.id === liveId}
+            />
           ))}
           <p className="mt-6 border-t border-border pt-8 type-meta text-muted-foreground">
             Before Release 2, Renor’s progress is in{' '}
