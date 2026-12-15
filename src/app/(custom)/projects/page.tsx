@@ -7,6 +7,9 @@ import { ExploreBand } from '@/components/custom/explore';
 import { PROJECTS, type Project, STATUS, type StatusKey } from '@/lib/business/ecosystem';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Projects — what FounderLab is building',
   description:

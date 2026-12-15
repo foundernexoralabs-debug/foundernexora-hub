@@ -25,6 +25,9 @@ import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Renor by FounderLab — your intelligent workspace for building, managing and growing',
   description: SEARCH_DESCRIPTIONS.home,

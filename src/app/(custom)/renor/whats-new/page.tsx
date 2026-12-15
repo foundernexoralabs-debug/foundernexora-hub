@@ -17,6 +17,9 @@ import { cn } from '@/lib/utils';
 
 const DESCRIPTION = `What changed in Renor, release by release, in plain words. ${LATEST_RELEASE.title} is the release live on app.renor.app now.`;
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'What’s new in Renor',
   description: DESCRIPTION,
