@@ -5,7 +5,9 @@
 // Rules this file keeps (tests/unit/workspace-story.test.tsx holds it to them):
 //   - every status comes from the capability registry (capabilities.ts) by id, never from here;
 //     an id the registry does not list (yet) is simply not shown;
-//   - every picture is a real capture of app.renor.app (Release 8), with its date on the page;
+//   - every picture is a real capture of app.renor.app, with its date on the page. The captions
+//     name the capture date, not a release: a release name beside a picture read as "the release
+//     live now" once the app moved on (founder, 15 December 2026);
 //   - every receipt is quoted word for word from one of those captures;
 //   - anything not in the app is labelled direction, never available.
 import {
@@ -25,11 +27,14 @@ export const POSITIONING_LEDE =
 
 /* ── The captures ──────────────────────────────────────────────────────────────────────────── */
 
-/** When the product captures on this page were taken, and from which release of the app. */
+/**
+ * When the product captures on this page were taken. They are Release 8 screens (hence the
+ * /assets/renor/r8/ folder); the release is deliberately not printed beside them, so a caption can
+ * never be read as a claim about which release is live now.
+ */
 export const CAPTURE = {
   iso: '2026-12-04',
   label: '4 December 2026',
-  release: 'Release 8',
   host: 'app.renor.app',
 } as const;
 
@@ -58,11 +63,11 @@ export function captureSrc(capture: Pick<Capture, 'file'>, scheme: 'light' | 'da
   return `/assets/renor/r8/${capture.file}-${scheme}.webp`;
 }
 
-/** "Real screen · app.renor.app · Release 8 · captured 4 December 2026". */
-export const CAPTURE_LINE = `Real screen · ${CAPTURE.host} · ${CAPTURE.release} · captured ${CAPTURE.label}`;
+/** "Real screen · app.renor.app · captured 4 December 2026". */
+export const CAPTURE_LINE = `Real screen · ${CAPTURE.host} · captured ${CAPTURE.label}`;
 
-/** The same line on one phone-width row: "Real screen · Release 8 · 4 December 2026". */
-export const CAPTURE_LINE_SHORT = `Real screen · ${CAPTURE.release} · ${CAPTURE.label}`;
+/** The same line on one phone-width row: "Real screen · 4 December 2026". */
+export const CAPTURE_LINE_SHORT = `Real screen · ${CAPTURE.label}`;
 
 export const CAPTURES = {
   dashboard: {

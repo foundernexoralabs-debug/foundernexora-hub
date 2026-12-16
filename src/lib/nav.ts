@@ -39,6 +39,8 @@ export const navItems: NavItem[] = [
     order: 1.75,
   },
   { label: 'Plans', href: '/renor/plans', group: 'primary', menu: 'Renor', order: 2 },
+  // Renor installs from app.renor.app, never from this website (src/app/manifest.ts).
+  { label: 'Install Renor', href: '/renor/install', group: 'primary', menu: 'Renor', order: 2.25 },
   { label: 'Launch kit', href: '/launch-kit', group: 'primary', menu: 'Renor', order: 2.5 },
   { label: 'Plugin Store', href: '/plugins', group: 'primary', menu: 'Plugins', order: 3 },
   {
@@ -86,6 +88,7 @@ export const navItems: NavItem[] = [
     menu: 'Renor',
     order: 1.6,
   },
+  { label: 'Install Renor', href: '/renor/install', group: 'footer', menu: 'Renor', order: 1.8 },
   { label: 'Open the app', href: RENOR_APP_URL, group: 'footer', menu: 'Renor', order: 2 },
   { label: 'Plugin Store', href: '/plugins', group: 'footer', menu: 'Plugin Store', order: 3 },
   {
