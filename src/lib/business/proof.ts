@@ -41,7 +41,7 @@ export const PROOF: Record<
   },
   partial: {
     label: 'Partly proven in a real run',
-    short: 'Partly, in a real run',
+    short: 'Partly in a real run',
     description: 'A real run covered part of it; the rest is covered by automated tests.',
     tone: 'partial',
   },

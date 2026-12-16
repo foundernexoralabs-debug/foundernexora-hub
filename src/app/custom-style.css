@@ -587,76 +587,79 @@ body {
  * Proof (proof.tsx): how far a capability is proven, from the app's own records. Five steps
  * from strongest to none, each with its own tone: production green, preview-build blue,
  * partial amber, tests a quiet slate, not-yet a hollow outline. Quiet by design: proof sits
- * under a status, it never competes with it.
+ * under a status, it never competes with it. In the components layer, so utilities such as
+ * max-sm:hidden on a chip still apply.
  * ------------------------------------------------------------------------- */
-[data-proof] {
-  --proof: var(--planned);
-}
-[data-proof="verified-production"] {
-  --proof: var(--live);
-}
-[data-proof="verified-preview"] {
-  --proof: var(--brand-500);
-}
-[data-proof="partial"] {
-  --proof: var(--preview);
-}
-[data-proof="tests-only"] {
-  --proof: var(--text-3);
-}
-.proof-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  font-weight: 500;
-  color: var(--text-3);
-}
-.proof-chip > svg {
-  color: color-mix(in oklch, var(--proof) 85%, var(--text-1, currentColor));
-}
-.proof-chip[data-proof="verified-production"],
-.proof-chip[data-proof="verified-preview"] {
-  color: var(--text-2);
-}
-.proof-bar {
-  display: flex;
-  gap: 3px;
-  height: 0.75rem;
-  border-radius: var(--r-pill);
-  overflow: hidden;
-}
-.proof-bar-segment {
-  flex-basis: 0;
-  min-width: 0.5rem;
-  background: var(--proof);
-}
-.proof-bar-segment[data-proof="unverified"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  border-radius: 0 var(--r-pill) var(--r-pill) 0;
-}
-.proof-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  flex: none;
-  border-radius: 9999px;
-  background: var(--proof);
-}
-.proof-dot[data-proof="unverified"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--text-3);
-}
-.proof-ledger-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-@media (prefers-reduced-motion: no-preference) {
+@layer components {
+  [data-proof] {
+    --proof: var(--planned);
+  }
+  [data-proof="verified-production"] {
+    --proof: var(--live);
+  }
+  [data-proof="verified-preview"] {
+    --proof: var(--brand-500);
+  }
+  [data-proof="partial"] {
+    --proof: var(--preview);
+  }
+  [data-proof="tests-only"] {
+    --proof: var(--text-3);
+  }
+  .proof-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .proof-chip > svg {
+    color: color-mix(in oklch, var(--proof) 85%, var(--text-1, currentColor));
+  }
+  .proof-chip[data-proof="verified-production"],
+  .proof-chip[data-proof="verified-preview"] {
+    color: var(--text-2);
+  }
+  .proof-bar {
+    display: flex;
+    gap: 3px;
+    height: 0.75rem;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
   .proof-bar-segment {
-    transform-origin: left center;
-    animation: proof-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    flex-basis: 0;
+    min-width: 0.5rem;
+    background: var(--proof);
+  }
+  .proof-bar-segment[data-proof="unverified"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+    border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  }
+  .proof-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--proof);
+  }
+  .proof-dot[data-proof="unverified"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--text-3);
+  }
+  .proof-ledger-figure {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .proof-bar-segment {
+      transform-origin: left center;
+      animation: proof-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   }
 }
 @keyframes proof-grow {

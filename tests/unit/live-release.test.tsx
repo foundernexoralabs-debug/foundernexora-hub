@@ -294,10 +294,18 @@ describe('What’s new shows where “Live now” comes from', () => {
     );
   });
 
+  it('beside the hero, what is on the app now: the release, its build and its proof count', async () => {
+    stubLiveApp(productionFiles());
+    const html = await render('whatsNew');
+    expect(html).toContain(`data-on-app="${SNAPSHOT_RELEASE}"`);
+    expect(textOf(html)).toMatch(/Capabilities \d+, \d+ through a real run/);
+  });
+
   it('with production unreadable there is no receipt and no release called live', async () => {
     stubAppDown();
     const html = await render('whatsNew');
     expect(html).not.toContain('data-live-receipt');
+    expect(html).toContain('data-on-app="unavailable"');
     expect(textOf(html)).not.toMatch(/is live now/);
   });
 });
