@@ -233,6 +233,14 @@ export interface Milestone {
 
 const BASE_MILESTONES: readonly Milestone[] = [
   {
+    date: '2026-12-11',
+    title: 'Release 10: your own free keys, and an Automations room',
+    detail:
+      'Your own free AI keys, with a link to each provider’s key page, kept on your account across reinstalls and devices. Chat answers from the project itself when you ask how it is going. A new Automations room runs work on a schedule, and your Mac can run it for you. Renor installs as one app and updates itself on every device.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
     date: '2026-11-30',
     title: 'Release 8: your things follow you, and work keeps going',
     detail:
@@ -313,11 +321,11 @@ const BASE_MILESTONES: readonly Milestone[] = [
   },
 ];
 
-/** The build log, newest first. Release 9's entry joins the top only once it is live. */
+/** The build log, newest first by date. Release 9's entry joins only once its switch is on. */
 export const MILESTONES: readonly Milestone[] = withRelease9Milestone(
   BASE_MILESTONES,
   RELEASE_9_LIVE_ON,
-);
+).sort((a, b) => b.date.localeCompare(a.date));
 
 export const MILESTONE_WHERE = {
   app: 'In the Renor app',

@@ -408,9 +408,20 @@ function DirectionList({ planned }: { planned: readonly Capability[] }) {
 }
 
 /** What the registry says works today, beside what is direction and cannot be used yet. */
-export function TodayAndDirection() {
-  const counts = todayCounts();
-  const planned = direction();
+/**
+ * Today versus direction. The page passes the registry lines capped at production's statuses and
+ * a line saying where they were read; without them it falls back to the committed registry and
+ * its check date.
+ */
+export function TodayAndDirection({
+  capabilities,
+  source,
+}: {
+  capabilities?: readonly Capability[];
+  source?: ReactNode;
+} = {}) {
+  const counts = todayCounts(capabilities);
+  const planned = direction(capabilities);
   return (
     <div className="grid gap-3 sm:gap-5 lg:grid-cols-2">
       <section
@@ -429,7 +440,7 @@ export function TodayAndDirection() {
             <dd className="mt-2 sm:mt-3">
               <span className="type-mono text-3xl font-semibold sm:text-4xl">{counts.live}</span>
               <span className="mt-1 block type-meta text-muted-foreground max-sm:text-sm">
-                core workflow passed a real run
+                in the app for everyone
               </span>
             </dd>
           </div>
@@ -446,10 +457,7 @@ export function TodayAndDirection() {
           </div>
         </dl>
         <p className="mt-4 flex-1 type-meta text-pretty text-muted-foreground sm:mt-5">
-          <span className="sm:hidden">Last checked {CAPABILITIES_CHECKED.label}.</span>
-          <span className="hidden sm:inline">
-            Statuses last checked on {CAPABILITIES_CHECKED.label}.
-          </span>
+          {source ?? <>Statuses last checked on {CAPABILITIES_CHECKED.label}.</>}
         </p>
         <Link
           href={CAPABILITIES_PATH}

@@ -18,6 +18,7 @@
     "test": "vitest run",
     "check:app-sync": "node scripts/check-app-sync.mjs",
     "check:release-gate": "node scripts/check-app-sync.mjs --gate",
+    "check:links": "node scripts/check-links.mjs",
     "sync:app-snapshot": "node scripts/sync-app-snapshot.mjs"
   },
   "dependencies": {

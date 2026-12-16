@@ -24,6 +24,7 @@ import {
   roomStartsOpen,
   statusTally,
 } from '../../src/lib/business/phone-fold';
+import { renderPageModule, stubLiveApp } from './helpers/live-app';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/renor' }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
@@ -227,7 +228,8 @@ describe('folds on phones', () => {
     const { CAPABILITY_AREAS, CAPABILITIES, CAPABILITY_STATUS } = await import(
       '../../src/lib/business/capabilities'
     );
-    container.innerHTML = renderToStaticMarkup(createElement(CapabilitiesPage));
+    stubLiveApp();
+    container.innerHTML = await renderPageModule({ default: CapabilitiesPage });
     CAPABILITY_AREAS.forEach((area, index) => {
       const section = container.querySelector(`section#${area.id}`);
       const toggle = section?.querySelector(`h2#${area.id}-title button`);

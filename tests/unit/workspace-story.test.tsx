@@ -5,14 +5,13 @@
 // keeps to the site's rules (no "bot", no hype, no "four rooms", no generic filler).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CAPABILITIES } from '../../src/lib/business/capabilities';
 import { RELEASE_9_ONLY_PHRASES } from '../../src/lib/business/release-9';
 import {
   CAPTURE,
   CAPTURE_LINE,
+  CAPTURE_LINE_SHORT,
   CAPTURES,
   captureSrc,
   direction,
@@ -25,6 +24,7 @@ import {
   workflowIndexFromHash,
   workflowStatus,
 } from '../../src/lib/business/workspace-story';
+import { renderPageModule, stubLiveApp } from './helpers/live-app';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../../src/components/custom/founder-orb.css', () => ({}));
@@ -44,8 +44,9 @@ const textOf = (html: string) =>
 
 async function render(page: 'home' | 'renor'): Promise<string> {
   const file = page === 'home' ? '../../src/app/(setup)/page' : '../../src/app/(custom)/renor/page';
-  const mod = (await import(/* @vite-ignore */ file)) as { default: () => React.ReactElement };
-  return renderToStaticMarkup(createElement(mod.default));
+  stubLiveApp();
+  const mod = (await import(/* @vite-ignore */ file)) as Parameters<typeof renderPageModule>[0];
+  return renderPageModule(mod);
 }
 
 describe('statuses come from the registry', () => {
@@ -79,11 +80,13 @@ describe('every picture is a real, dated capture', () => {
     }
   });
 
-  it('says where, when and from which release it was captured', () => {
-    expect(CAPTURE.release).toBe('Release 8');
+  it('says where and when it was captured, and never names a release beside it', () => {
+    // A release name beside a picture reads as "the release live now" once the app moves on
+    // (founder, 15 December 2026). The capture date is the honest, permanent fact.
     expect(CAPTURE_LINE).toContain('app.renor.app');
-    expect(CAPTURE_LINE).toContain('Release 8');
     expect(CAPTURE_LINE).toContain(CAPTURE.label);
+    expect(CAPTURE_LINE).not.toMatch(/Release \d/);
+    expect(CAPTURE_LINE_SHORT).not.toMatch(/Release \d/);
     expect(Number.isNaN(Date.parse(`${CAPTURE.iso}T00:00:00Z`))).toBe(false);
   });
 

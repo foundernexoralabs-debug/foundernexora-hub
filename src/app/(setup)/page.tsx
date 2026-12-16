@@ -1,7 +1,9 @@
 // @polsia:user-owned — FounderLab's front door, led by Renor: one connected workspace that
 // understands the objective, coordinates its parts, acts with your approval, verifies the outcome
 // and keeps continuity. Every status comes from the capability registry (capabilities.ts) and
-// every picture is a real, dated capture of app.renor.app (workspace-story.ts).
+// every picture is a real, dated capture of app.renor.app (workspace-story.ts). The release named in
+// the hero is read from production (live-release.ts), refreshed at most hourly; when production
+// cannot be read the hero names no release at all.
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,6 +11,8 @@ import { BrandMark } from '@/components/custom/brand-mark';
 import { Eyebrow, HeroGrid } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { BuildLogTeaser, HomeCta } from '@/components/custom/home';
+import { OperatorTools } from '@/components/custom/operator';
+import { ProofLedger } from '@/components/custom/proof';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import {
   ConnectedLoop,
@@ -18,9 +22,22 @@ import {
   WorkflowShowcase,
 } from '@/components/custom/workspace';
 import { Button } from '@/components/ui/button';
-import { CAPABILITIES_PATH } from '@/lib/business/capabilities';
+import appSnapshot from '@/lib/business/app-capabilities.snapshot.json';
+import {
+  CAPABILITIES,
+  CAPABILITIES_CHECKED,
+  CAPABILITIES_PATH,
+  RENOR_APP_HOST,
+} from '@/lib/business/capabilities';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
-import { LATEST_RELEASE, WHATS_NEW_PATH } from '@/lib/business/releases';
+import {
+  capWithProduction,
+  currentReleaseName,
+  getLiveRelease,
+  parseManifest,
+  releaseAnchor,
+} from '@/lib/business/live-release';
+import { WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
@@ -35,7 +52,24 @@ export const metadata: Metadata = pageMetadata({
   absolute: true,
 });
 
-export default function HomePage() {
+/** Re-read the live release at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 21600;
+
+const readAtFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export default async function HomePage() {
+  const live = await getLiveRelease();
+  const releaseName = currentReleaseName(live);
+  // Statuses capped at what production says now; proof from production's records, or the
+  // committed snapshot's (said as such) when production cannot be read.
+  const manifest = live.state === 'live' ? live.manifest : null;
+  const lines = capWithProduction(CAPABILITIES, manifest);
+  const proofManifest = manifest ?? parseManifest(appSnapshot);
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
@@ -54,10 +88,23 @@ export default function HomePage() {
               <span className="text-muted-foreground">by FounderLab</span>
             </p>
             <Link
-              href={`${WHATS_NEW_PATH}#${LATEST_RELEASE.id}`}
+              href={
+                releaseName ? `${WHATS_NEW_PATH}#${releaseAnchor(releaseName)}` : WHATS_NEW_PATH
+              }
+              data-release={releaseName ?? undefined}
               className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
             >
-              What’s new in {LATEST_RELEASE.title}
+              {releaseName ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-live shadow-[0_0_0_3px_color-mix(in_oklch,var(--live)_28%,transparent)]"
+                  />
+                  {releaseName} is live · What’s new
+                </>
+              ) : (
+                'What’s new in Renor'
+              )}
               <ArrowRight
                 aria-hidden="true"
                 className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -129,6 +176,40 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── The tools it acts through ────────────────────────────────── */}
+      <section
+        id="tools"
+        aria-labelledby="tools-title"
+        className="scroll-mt-20 px-5 pb-9 sm:px-8 sm:pb-24"
+      >
+        <div className="ws-reveal mx-auto max-w-screen-xl">
+          <div className="grid gap-4 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+            <div>
+              <Eyebrow>Tools and connections</Eyebrow>
+              <h2 id="tools-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
+                It does the work through real tools.
+              </h2>
+            </div>
+            <p className="type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem]">
+              Each step goes to the tool that fits it. Every tile shows its real status and what
+              proved it, from the app’s own records, so you know which ones to lean on today.
+            </p>
+          </div>
+          <div className="mt-6 sm:mt-12">
+            <OperatorTools lines={lines} proofManifest={proofManifest} />
+          </div>
+          <p className="mt-4 type-meta text-muted-foreground">
+            <Link
+              href={CAPABILITIES_PATH}
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link underline-offset-4 hover:underline"
+            >
+              Every capability, with its status and proof
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </p>
+        </div>
+      </section>
+
       {/* ── Outcomes, on real screens ────────────────────────────────── */}
       <section
         id="work"
@@ -142,8 +223,8 @@ export default function HomePage() {
               Outcomes, shown on real screens.
             </h2>
             <p className="mt-5 hidden type-lead text-pretty text-muted-foreground sm:block">
-              Each one captured from {CAPTURE.host} ({CAPTURE.release}) on {CAPTURE.label}, with its
-              status taken from the capability list.
+              Each one captured from {CAPTURE.host} on {CAPTURE.label}, with its status taken from
+              the capability list.
             </p>
           </div>
           <div className="mt-5 sm:mt-12">
@@ -192,7 +273,29 @@ export default function HomePage() {
             </h2>
           </div>
           <div className="mt-6 sm:mt-10">
-            <TodayAndDirection />
+            <TodayAndDirection
+              capabilities={lines}
+              source={
+                manifest && live.state === 'live' ? (
+                  <>
+                    Statuses read from {RENOR_APP_HOST} on{' '}
+                    <time dateTime={live.readAt}>{readAtFormat.format(new Date(live.readAt))}</time>
+                    .
+                  </>
+                ) : (
+                  <>Statuses as last checked on {CAPABILITIES_CHECKED.label}.</>
+                )
+              }
+            />
+            {proofManifest ? (
+              <ProofLedger
+                className="mt-3 sm:mt-5"
+                manifest={proofManifest}
+                source={manifest ? 'production' : 'snapshot'}
+                readAtIso={live.state === 'live' ? live.readAt : undefined}
+                checkedLabel={CAPABILITIES_CHECKED.label}
+              />
+            ) : null}
           </div>
         </div>
       </section>
