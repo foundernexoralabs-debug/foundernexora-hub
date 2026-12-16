@@ -449,9 +449,9 @@ export default async function CapabilitiesPage() {
         lede={
           <>
             Renor AI is the AI workspace by FounderLab. Here is every capability, room by room, with
-            its real status: {lines.length + also.length} in all, checked against the app. Beside each
-            status is what proved it, from the app’s own records. Nothing planned is described as
-            ready.
+            its real status: {lines.length + also.length} in all, checked against the app. Beside
+            each status is what proved it, from the app’s own records. Nothing planned is described
+            as ready.
           </>
         }
         aside={<AtAGlance counts={counts} live={live} />}
