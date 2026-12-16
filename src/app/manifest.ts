@@ -5,6 +5,10 @@ import type { MetadataRoute } from 'next';
 import { brandVisual } from '@/lib/brand';
 import { siteDescription, siteName } from '@/lib/site';
 
+// Generated once at build time (it already was: the build lists it as static). Saying so is
+// required by the static export for Cloudflare Pages (`npm run build:static`).
+export const dynamic = 'force-static';
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteName,
