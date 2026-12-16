@@ -8,7 +8,7 @@ the release that is live on app.renor.app.
 It works in two layers:
 
 1. **Live, at request time (since 15 December 2026).** The pages that name the current release or
-   show capability statuses read them from production itself, refreshed at most hourly. Nothing
+   show capability statuses read them from production itself, refreshed at most every six hours. Nothing
    has to be edited or redeployed for the site to name a new release.
 2. **Committed, at review time.** The snapshot, the registry and What's new are updated through the
    process below, and the release gate keeps a website deploy from contradicting the app.
@@ -38,7 +38,7 @@ Release 10 (`2026-12-11`, app commit `bbe05e4c`), with 57 capabilities.
 | Piece | Where | What it does |
 |---|---|---|
 | Reader | `src/lib/business/live-release.ts` | `readLiveRelease()` fetches both files with a 5 second limit, validates them, and returns `live` (name, date, notes, commit, manifest) or `unavailable` with the reason. It never throws. |
-| Caching (ISR) | the same fetch, and `export const revalidate = 3600` on the pages | The fetch goes through Next's data cache with `revalidate: 3600` and the tag `app-release`. The home page, What's new and Capabilities export the same `revalidate`, so they are rendered at build time and refreshed at most once an hour. Production is never asked once per visit. |
+| Caching (ISR) | the same fetch, and `export const revalidate = 21600` with `dynamic = 'force-static'` on the pages | The fetch goes through Next's data cache with `revalidate: 21600` (six hours) and the tag `app-release`. The home page, What's new and Capabilities export the same `revalidate`, so they are rendered at build time and refreshed at most once every six hours. Production is never asked once per visit. Six hours, not one (16 December 2026): each regeneration is a function run on the free team's Fluid CPU; at most 12 a day across the three pages instead of 72. A redeploy names a new release at once. |
 | Honest fallback | `currentReleaseName()` | Only a production read gives a release name. When production cannot be read (paused deployment, timeout, an unexpected body), the pages name **no** release. The committed snapshot is never shown as the current release. |
 | Home | `src/app/(setup)/page.tsx` | The hero pill says "Release N is live · What's new" from production, or "What's new in Renor" when production cannot be read. |
 | What's new | `src/app/(custom)/renor/whats-new/page.tsx`, `whatsNewEntries()` in `releases.ts` | Marks "Live now" only on the release production names. A release production names that `releases.ts` does not list yet is shown on top in the app's own words (its `/version.json` notes). |
@@ -137,8 +137,12 @@ Development builds never fail on the app's state, so an app outage does not bloc
   release does not have; a site line below an app capability that is `verified-production`; or a
   different release name. Each one fails the test.
 - **Warnings:** the site is more careful than the app. For example, the site says `preview` where
-  the app says `live` with only `tests-only` or `partial` evidence. This matches the site's
-  definition of live, which needs a real run, and it is reviewed on the next release.
+  the app says `live` with only `tests-only` or `partial` evidence. Reviewed on the next release.
+- **Proof** (since 16 December 2026). Live no longer means "has passed a real run": six lines the
+  site called live had only tests or a partial run behind them. Live means in the app for
+  everyone, and beside every line is its proof, read from the app's own `verification` record
+  (`src/lib/business/proof.ts`; the weakest record when a line stands for several app ids). The
+  capabilities page and the home page show a ledger of all app capabilities by proof.
 - **Notes:** an app capability the site does not mention, or a site line with no app id. These are
   informational.
 
@@ -153,7 +157,7 @@ Development builds never fail on the app's state, so an app outage does not bloc
   `CAPABILITIES_CHECKED` names Release 10. `npm run check:release-gate` reports
   "In step (every capability)".
 - Pages read the live release from production (above), so when Release 11 reaches production the
-  site names it within the hour, before anyone edits this repository. The committed layer is then
+  site names it within six hours, before anyone edits this repository. The committed layer is then
   updated by the process above, and the release gate holds website deploys until it is.
 
 ## Links never dead-end
@@ -164,9 +168,11 @@ and checks every link into `https://app.renor.app` once. Any answer other than 2
 listed with the pages that link there. Other external links are counted, not checked.
 
 - CI (`.github/workflows/ci.yml`, "Link health"): after the build, against `next start` on the
-  runner. A paused app fails this step, which is the point: the links would dead-end.
+  runner, with `--skip-app`: the site's own links and fragments only. A change to this site cannot
+  fix a paused app, so the app's state must not fail every pull request (16 December 2026).
 - Daily (`.github/workflows/link-health.yml`, 06:17 UTC, and on demand): against production
-  renor.app. Read-only, on GitHub's included Actions minutes; a failed run emails the watchers.
+  renor.app, app links included. Read-only, on GitHub's included Actions minutes; a failed run
+  emails the watchers. This is where a paused app is caught.
 - Tests: `tests/unit/link-health.test.ts`, against two local servers (a site and an app).
 
 **At the moment of the click** (`src/components/custom/app-link-guard.tsx`, mounted once in
@@ -174,9 +180,11 @@ listed with the pages that link there. Other external links are counted, not che
 before it is followed: the browser loads the app's own `/favicon.svg` with a fresh query string
 (`src/lib/business/app-reachability.ts`). Hovering or focusing a link starts the check, so the
 click usually opens the app at once. If the icon does not load within 3.5 seconds (a paused
-deployment answers 503), a designed message says "Renor is briefly unavailable; we're on it", with
+deployment answers 503), a designed message says "Renor is briefly unavailable.", with
 **Try again** and **Open anyway** (a direct link), and it looks again every 20 seconds while open,
-saying when Renor is back. The check is an image, not `fetch()`, because the site's
+saying when Renor is back. If the app answered but the browser's pop-up blocker held the new tab
+(common on phones after an asynchronous check), it says "Renor is ready." with the link; it never
+says "back" about an app that was never away. The check is an image, not `fetch()`, because the site's
 Content-Security-Policy allows images from any https origin but connections only to itself, and
 it needs no server function. New-tab and new-window clicks are left to the browser. Tests:
 `tests/unit/app-reachability.test.tsx`.

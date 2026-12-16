@@ -273,8 +273,11 @@ async function main() {
   const options = optionsFrom(process.argv.slice(2), process.env);
   print(`Link health: ${options.base}${options.checkApp ? ` and ${options.appOrigin}` : ''}.`);
   const report = await checkLinks(options);
+  const appLine = options.checkApp
+    ? `${report.appLinks.length} app links checked`
+    : `${report.appLinks.length} app links found, not checked (--skip-app)`;
   print(
-    `  ${report.pages.length} pages crawled, ${report.appLinks.length} app links checked, ${report.external.length} other external links not checked.`,
+    `  ${report.pages.length} pages crawled, ${appLine}, ${report.external.length} other external links not checked.`,
   );
   if (report.pages.length === 0) {
     print('  FAIL: no page could be read. Is the site running at the base address?');

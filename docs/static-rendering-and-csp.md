@@ -127,10 +127,11 @@ manifest), keep `force-static` and add incremental static regeneration:
 
 ```ts
 export const dynamic = 'force-static';
-export const revalidate = 3600; // regenerate at most once an hour
+export const revalidate = 21600; // regenerate at most once every six hours
 ```
 
-or fetch with `fetch(url, { next: { revalidate: 3600 } })`. The page is still served from
+or fetch with `fetch(url, { next: { revalidate: 21600 } })`. Keep the interval long: each
+regeneration is a function run (the release pages use six hours, `LIVE_RELEASE_REVALIDATE`). The page is still served from
 the CDN; Vercel regenerates it in the background at most once per interval, whatever the
 traffic. Do not use `force-dynamic`, `cookies()`, `headers()` or `searchParams` on a public
 page.

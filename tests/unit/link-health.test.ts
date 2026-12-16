@@ -187,7 +187,24 @@ describe('crawling a site', () => {
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/Every link answered/);
 
+    // With --skip-app the app's links are found but not asked, and the report must say so.
     appStatus = 503;
+    const siteOnly = await new Promise<{ code: number; out: string }>((resolve) => {
+      execFile(
+        process.execPath,
+        [script, '--base', site.origin, '--app', app.origin, '--skip-app'],
+        { encoding: 'utf8' },
+        (error, stdout) =>
+          resolve({
+            code: error ? Number((error as { code?: number }).code ?? 1) : 0,
+            out: stdout,
+          }),
+      );
+    });
+    expect(siteOnly.code).toBe(0);
+    expect(siteOnly.out).toMatch(/2 app links found, not checked \(--skip-app\)/);
+    expect(siteOnly.out).not.toMatch(/app links checked/);
+
     const broken = await run();
     expect(broken.code).toBe(1);
     expect(broken.out).toMatch(/BROKEN .*\/chat: HTTP 503/);
