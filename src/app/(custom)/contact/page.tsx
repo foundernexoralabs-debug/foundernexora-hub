@@ -12,6 +12,9 @@ import {
 } from '@/lib/business/ecosystem';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Contact FounderLab',
   description:

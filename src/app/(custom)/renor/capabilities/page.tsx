@@ -36,6 +36,9 @@ import { cn } from '@/lib/utils';
 
 const TITLE = 'Renor AI capabilities — what Renor can do today';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: SEARCH_DESCRIPTIONS.capabilities,

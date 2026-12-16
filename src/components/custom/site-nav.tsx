@@ -487,6 +487,7 @@ function FooterLinks({ items, className }: { items: readonly NavItem[]; classNam
 }
 
 export function SiteFooter() {
+  const year = new Date().getFullYear();
   const isAuthenticated = useIsAuthenticated();
   const footer = visibleItems('footer', isAuthenticated);
   if (footer.length === 0) return null;
@@ -577,7 +578,9 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 type-meta text-muted-foreground sm:px-8">
           <p className="py-2">
-            © {new Date().getFullYear()} {companyName}. Renor is in preview.
+            {/* Pages are prerendered at build, so the year is the build's year until the next
+                deploy; suppressHydrationWarning keeps a New Year visit free of a mismatch. */}
+            <span suppressHydrationWarning>© {year}</span> {companyName}. Renor is in preview.
           </p>
           <a
             href={CONTACT_MAILTO}

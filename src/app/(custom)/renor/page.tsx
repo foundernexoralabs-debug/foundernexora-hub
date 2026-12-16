@@ -27,6 +27,9 @@ import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { CAPTURE, CAPTURES, INVENTED_EXAMPLES } from '@/lib/business/workspace-story';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Renor AI — one workspace, from objective to verified result',
   description: SEARCH_DESCRIPTIONS.renor,

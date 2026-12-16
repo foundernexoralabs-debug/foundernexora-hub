@@ -27,6 +27,9 @@ import {
 } from '@/lib/business/plugins';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 // Every product page is generated from the catalogue; any other slug is a 404.
 export const dynamicParams = false;
 

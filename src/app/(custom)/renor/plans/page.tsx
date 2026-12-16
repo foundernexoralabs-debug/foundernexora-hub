@@ -59,6 +59,9 @@ import { cn } from '@/lib/utils';
 
 const PLANS_PATH = '/renor/plans';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Renor plans — Free, Lifetime and Managed AI',
   description: SEARCH_DESCRIPTIONS.plans,
