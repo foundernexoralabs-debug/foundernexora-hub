@@ -3,13 +3,14 @@
 // production (live-release.ts, refreshed at most hourly): that entry is marked "Live now", and a
 // release production names that releases.ts does not list yet is shown on top in the app's own
 // words. When production cannot be read, no release is called live.
-import { ArrowUpRight, FlaskConical } from 'lucide-react';
+import { ArrowUpRight, FlaskConical, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHero } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
+import { RENOR_APP_HOST } from '@/lib/business/capabilities';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { FOUNDER } from '@/lib/business/founder';
 import { currentReleaseName, getLiveRelease } from '@/lib/business/live-release';
@@ -38,14 +39,23 @@ const longDate = new Intl.DateTimeFormat('en-GB', {
 
 const formatDate = (iso: string) => longDate.format(new Date(`${iso}T00:00:00Z`));
 
+/** Where "Live now" comes from: production's own /version.json, as read for this page. */
+interface LiveReceipt {
+  build: string | null;
+  builtAt: string | null;
+  readAt: string;
+}
+
 function ReleaseEntry({
   release,
   featured,
   live,
+  receipt,
 }: {
   release: Release;
   featured: boolean;
   live: boolean;
+  receipt?: LiveReceipt;
 }) {
   const headingId = `${release.id}-title`;
   return (
@@ -119,6 +129,31 @@ function ReleaseEntry({
           ))}
         </div>
 
+        {live && receipt ? (
+          <p
+            data-live-receipt=""
+            className="mt-9 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-5 type-meta text-muted-foreground"
+          >
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-live" />
+            <span>
+              Live on {RENOR_APP_HOST}: read from its /version.json on{' '}
+              <time dateTime={receipt.readAt}>{formatDate(receipt.readAt.slice(0, 10))}</time>
+              {receipt.build ? (
+                <>
+                  , build <code className="type-mono text-foreground">{receipt.build}</code>
+                </>
+              ) : null}
+              {receipt.builtAt ? (
+                <>
+                  , built{' '}
+                  <time dateTime={receipt.builtAt}>{formatDate(receipt.builtAt.slice(0, 10))}</time>
+                </>
+              ) : null}
+              .
+            </span>
+          </p>
+        ) : null}
+
         {release.stillProving?.length ? (
           <section
             aria-labelledby={`${release.id}-proving`}
@@ -174,7 +209,10 @@ export default async function WhatsNewPage() {
             {liveName ? (
               <>
                 {' '}
-                <strong className="font-semibold text-foreground">{liveName} is live now.</strong>
+                <strong className="font-semibold text-foreground">
+                  {liveName} is live now
+                  {live.state === 'live' && live.date ? `, since ${formatDate(live.date)}` : ''}.
+                </strong>
               </>
             ) : null}
           </>
@@ -199,6 +237,15 @@ export default async function WhatsNewPage() {
               release={release}
               featured={liveId ? release.id === liveId : index === 0}
               live={release.id === liveId}
+              receipt={
+                live.state === 'live'
+                  ? {
+                      build: live.appVersion ? live.appVersion.slice(0, 7) : null,
+                      builtAt: live.builtAt,
+                      readAt: live.readAt,
+                    }
+                  : undefined
+              }
             />
           ))}
           <p className="mt-6 border-t border-border pt-8 type-meta text-muted-foreground">

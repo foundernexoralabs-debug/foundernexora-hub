@@ -31,7 +31,15 @@ const RECHECK_MS = 20_000;
 /** Show the "connecting" state only if the check takes longer than this. */
 const SLOW_CHECK_MS = 450;
 
-type Phase = 'checking' | 'down' | 'back';
+/**
+ * checking  the check is taking a moment;
+ * down      the app did not answer;
+ * back      it was down while this was open, and now answers;
+ * ready     it answered, but the browser's pop-up blocker stopped the new tab (common on phones,
+ *           where opening a tab after a check no longer counts as the tap): offer the link. Never
+ *           "back", because it was never away (review, 16 December 2026).
+ */
+type Phase = 'checking' | 'down' | 'back' | 'ready';
 
 interface Pending {
   href: string;
@@ -86,7 +94,7 @@ export function AppLinkGuard() {
       if (result === 'up') {
         if (follow(target)) setOpen(false);
         else {
-          setPhase('back');
+          setPhase((previous) => (previous === 'down' ? 'back' : 'ready'));
           setOpen(true);
         }
         return;
@@ -164,23 +172,22 @@ export function AppLinkGuard() {
           </span>
           <DialogHeader className="mt-5 space-y-2 text-left">
             <DialogTitle className="font-display text-[1.375rem] leading-tight font-semibold tracking-tight">
-              {phase === 'checking' ? (
-                'Connecting to Renor…'
-              ) : phase === 'down' ? (
-                <>
-                  Renor is briefly unavailable; <br className="max-sm:hidden" />
-                  we’re on it.
-                </>
-              ) : (
-                'Renor is back.'
-              )}
+              {phase === 'checking'
+                ? 'Connecting to Renor…'
+                : phase === 'down'
+                  ? 'Renor is briefly unavailable.'
+                  : phase === 'ready'
+                    ? 'Renor is ready.'
+                    : 'Renor is back.'}
             </DialogTitle>
             <DialogDescription className="type-copy text-pretty text-muted-foreground">
               {phase === 'checking'
                 ? `Checking that ${host} is answering before it opens.`
                 : phase === 'down'
                   ? `${host} did not answer just now, so we stopped here instead of sending you to an error page. Try again in a moment, or open it directly.`
-                  : `${host} is answering again. Open it to carry on where you left off.`}
+                  : phase === 'ready'
+                    ? `${host} is answering. Your browser held the new tab, so open it from here.`
+                    : `${host} is answering again. Open it to carry on where you left off.`}
             </DialogDescription>
           </DialogHeader>
           <p aria-live="polite" className="mt-4 min-h-5 type-meta text-muted-foreground">

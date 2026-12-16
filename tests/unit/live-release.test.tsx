@@ -164,7 +164,7 @@ describe('a stale snapshot is never shown as current', () => {
     expect(home).toContain('data-release="Release 99"');
     expect(home).toContain('href="/renor/whats-new#release-99"');
     const whatsNew = textOf(await render('whatsNew'));
-    expect(whatsNew).toContain('Release 99 is live now.');
+    expect(whatsNew).toContain('Release 99 is live now, since 20 December 2026.');
     expect(whatsNew).toContain('The first note of a release the site has never listed.');
     expect(whatsNew).not.toContain(`${SNAPSHOT_RELEASE} is live now`);
     const capabilities = textOf(await render('capabilities'));
@@ -276,6 +276,29 @@ describe('capabilities render from production’s data', () => {
     const manifest = parseManifest(snapshotJson);
     const ids = unlistedAppCapabilities(manifest, []).map((c) => c.id);
     for (const id of Object.keys(NOT_ANNOUNCED)) expect(ids).not.toContain(id);
+  });
+});
+
+describe('What’s new shows where “Live now” comes from', () => {
+  it('the live release carries a receipt: production’s /version.json, its build and build date', async () => {
+    stubLiveApp(productionFiles());
+    const html = await render('whatsNew');
+    const text = textOf(html);
+    expect(html).toContain('data-live-receipt');
+    const files = productionFiles();
+    const version = files['/version.json'] as { id: string };
+    expect(text).toContain(`build ${version.id.slice(0, 7)}`);
+    expect(text).toMatch(/read from its \/version\.json on \d{1,2} \w+ \d{4}/);
+    expect(text).toMatch(
+      new RegExp(`${SNAPSHOT_RELEASE} is live now, since \\d{1,2} \\w+ \\d{4}\\.`),
+    );
+  });
+
+  it('with production unreadable there is no receipt and no release called live', async () => {
+    stubAppDown();
+    const html = await render('whatsNew');
+    expect(html).not.toContain('data-live-receipt');
+    expect(textOf(html)).not.toMatch(/is live now/);
   });
 });
 

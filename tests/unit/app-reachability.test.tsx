@@ -87,7 +87,7 @@ describe('the guard on every app link', () => {
   let opened: string[];
 
   /** Puts the guard and one app link on the page, with the app answering as told. */
-  async function mount(outcome: 'load' | 'error') {
+  async function mount(outcome: 'load' | 'error', { popupBlocked = false } = {}) {
     const { createImage } = fakeImages(outcome);
     vi.stubGlobal(
       'Image',
@@ -100,6 +100,7 @@ describe('the guard on every app link', () => {
     );
     opened = [];
     vi.spyOn(window, 'open').mockImplementation((url) => {
+      if (popupBlocked) return null;
       opened.push(String(url));
       return { opener: window } as unknown as Window;
     });
@@ -154,11 +155,26 @@ describe('the guard on every app link', () => {
     expect(opened).toEqual([]);
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog?.getAttribute('data-app-status')).toBe('down');
-    expect(dialog?.textContent).toMatch(/Renor is briefly unavailable; we’re on\sit\./);
+    expect(dialog?.textContent).toMatch(/Renor is briefly unavailable\./);
+    // It says what happened, and promises nothing nobody has agreed to do.
+    expect(dialog?.textContent).not.toMatch(/we’re on it|we're on it/i);
     expect(dialog?.textContent).toContain('Try again');
     const direct = dialog?.querySelector('a[data-app-direct]');
     expect(direct?.getAttribute('href')).toBe('https://app.renor.app/');
     expect(dialog?.textContent).not.toMatch(/DEPLOYMENT_PAUSED|503|\bbot\b/i);
+  });
+
+  it('when a pop-up blocker stops the new tab, it offers the link, and never says “back”', async () => {
+    await mount('load', { popupBlocked: true });
+    await click('open');
+    const dialog = document.querySelector('[role="dialog"]');
+    // The app was answering all along: "Renor is back" would be untrue.
+    expect(dialog?.getAttribute('data-app-status')).toBe('ready');
+    expect(dialog?.textContent).toMatch(/Renor is ready\./);
+    expect(dialog?.textContent).not.toMatch(/\bback\b|again/i);
+    const direct = dialog?.querySelector('a[data-app-direct]');
+    expect(direct?.getAttribute('href')).toBe('https://app.renor.app/');
+    expect(direct?.getAttribute('target')).toBe('_blank');
   });
 
   it('leaves site links, and new-tab or new-window clicks, to the browser', async () => {

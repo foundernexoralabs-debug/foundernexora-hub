@@ -3,6 +3,7 @@
 // into the app answers 2xx or 3xx, or the check fails. Runs here against two small local servers,
 // a site and an app, so it needs no network.
 import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -191,5 +192,23 @@ describe('crawling a site', () => {
     expect(broken.code).toBe(1);
     expect(broken.out).toMatch(/BROKEN .*\/chat: HTTP 503/);
     expect(broken.out).toMatch(/FAIL: 2 broken link\(s\)/);
+  });
+});
+
+describe('where it runs', () => {
+  const workflow = (name: string) =>
+    readFileSync(path.resolve(__dirname, `../../.github/workflows/${name}`), 'utf8');
+
+  it('a pull request checks the site’s own links only, so it never fails because the app is paused', () => {
+    // The app's availability is not something a change to this site can fix: a paused app must
+    // not block every pull request. The guard (app-link-guard.tsx) covers visitors meanwhile.
+    const step = workflow('ci.yml').split('- name: Link health')[1] ?? '';
+    expect(step).toMatch(/npm run check:links -- --base http:\/\/127\.0\.0\.1:3100 --skip-app/);
+  });
+
+  it('the daily production run checks every app link too', () => {
+    const daily = workflow('link-health.yml');
+    expect(daily).toMatch(/node scripts\/check-links\.mjs --base https:\/\/renor\.app/);
+    expect(daily).not.toMatch(/--skip-app/);
   });
 });
