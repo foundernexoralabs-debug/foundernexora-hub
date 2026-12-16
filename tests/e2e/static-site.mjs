@@ -14,8 +14,8 @@
 //      exact values, and generated images are typed image/png;
 //   3. every rule in _redirects answers with its status and target, and so does Pages' own
 //      clean-URL handling (/page.html and /page/ → /page);
-//   4. language routes: <html lang> on every page, and every route with a language prefix and
-//      every hreflang alternate answers 200 in that language;
+//   4. language routes: <html lang> on every page, both in the HTML file and after hydration, and
+//      every route with a language prefix and every hreflang alternate answers 200;
 //   5. links: every same-site link on every page answers 200 (after redirects), and every link to
 //      the Renor app goes to https://app.renor.app over https;
 //   6. the Renor Guide answers a question and files a report with no server (offline mode);
@@ -228,6 +228,17 @@ async function main() {
     else if (prefix && lang.toLowerCase().split('-')[0] !== prefix.split('-')[0]) {
       fail('languages', `${route} says lang="${lang}"`);
     } else if (!prefix && lang !== 'en') fail('languages', `${route} says lang="${lang}"`);
+  }
+  // The first byte of HTML must already say the language: crawlers and screen readers read
+  // it before any script runs (the browser check above sees the page after hydration).
+  for (const route of routes) {
+    const html = await (await fetch(`${base}${route}`)).text();
+    const lang = /<html[^>]*\blang="([^"]*)"/.exec(html)?.[1] ?? '';
+    const prefix = LANGUAGE_PREFIX.exec(route)?.[1];
+    const want = prefix ?? 'en';
+    if (lang.toLowerCase().split('-')[0] !== want.split('-')[0]) {
+      fail('languages', `${route}: the HTML file says lang="${lang}"`);
+    }
   }
   stats.hreflangAlternates = alternates.size;
   for (const href of alternates) {
