@@ -40,7 +40,9 @@ describe('statuses', () => {
   it('says what each status means, and planned means you cannot use it today', () => {
     expect(CAPABILITY_STATUS.planned.description).toMatch(/not in the app yet/i);
     expect(CAPABILITY_STATUS.preview.description).toMatch(/still being proven/i);
-    expect(CAPABILITY_STATUS.live.description).toMatch(/real run/i);
+    // "Live" means usable by everyone; how far each line is proven is shown beside it and must
+    // not be promised by the word alone (tests/unit/proof.test.tsx).
+    expect(CAPABILITY_STATUS.live.description).toMatch(/in the renor app today, for everyone/i);
   });
 
   it('never describes a planned item as available', () => {

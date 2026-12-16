@@ -104,7 +104,7 @@ describe('reading production', () => {
     expect(live.manifest?.capabilities.length).toBeGreaterThan(10);
   });
 
-  it('reads through the cache, at most hourly, with a time limit (never once per visit)', async () => {
+  it('reads through the cache, at most every six hours, with a time limit (never once per visit)', async () => {
     const fetchImpl = fakeAppFetch(productionFiles());
     await readLiveRelease({ fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
@@ -112,10 +112,12 @@ describe('reading production', () => {
       string,
       RequestInit & { next?: { revalidate?: number } },
     ][]) {
-      expect(init.next?.revalidate).toBe(3600);
+      expect(init.next?.revalidate).toBe(21600);
       expect(init.signal).toBeInstanceOf(AbortSignal);
     }
-    expect(LIVE_RELEASE_REVALIDATE).toBe(3600);
+    // Six hours, not one: each regeneration is a function run on the free team's Fluid CPU
+    // (16 December 2026). Never lower it to buy freshness; redeploy the site instead.
+    expect(LIVE_RELEASE_REVALIDATE).toBe(21600);
   });
 
   it('a paused deployment (503) gives the honest fallback: no release name at all', async () => {
@@ -197,6 +199,7 @@ describe('a stale snapshot is never shown as current', () => {
       date: '2026-12-20',
       notes: ['A note.'],
       appVersion: null,
+      builtAt: null,
       manifest: null,
       readAt: new Date().toISOString(),
     } as const;
@@ -277,9 +280,13 @@ describe('capabilities render from production’s data', () => {
 });
 
 describe('pages are cached and refreshed (ISR), never rendered per visit for this', () => {
-  it.each(Object.values(PAGES))('%s exports revalidate = 3600 and is not force-dynamic', (page) => {
-    const source = readFileSync(path.resolve(__dirname, `${page}.tsx`), 'utf-8');
-    expect(source).toMatch(/export const revalidate = 3600;/);
-    expect(source).not.toMatch(/force-dynamic/);
-  });
+  it.each(Object.values(PAGES))(
+    '%s exports revalidate = 21600 and is not force-dynamic',
+    (page) => {
+      const source = readFileSync(path.resolve(__dirname, `${page}.tsx`), 'utf-8');
+      expect(source).toMatch(/export const revalidate = 21600;/);
+      expect(source).toMatch(/export const dynamic = 'force-static';/);
+      expect(source).not.toMatch(/force-dynamic/);
+    },
+  );
 });

@@ -11,6 +11,8 @@ import { BrandMark } from '@/components/custom/brand-mark';
 import { Eyebrow, HeroGrid } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { BuildLogTeaser, HomeCta } from '@/components/custom/home';
+import { OperatorTools } from '@/components/custom/operator';
+import { ProofLedger } from '@/components/custom/proof';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import {
   ConnectedLoop,
@@ -20,9 +22,21 @@ import {
   WorkflowShowcase,
 } from '@/components/custom/workspace';
 import { Button } from '@/components/ui/button';
-import { CAPABILITIES_PATH } from '@/lib/business/capabilities';
+import appSnapshot from '@/lib/business/app-capabilities.snapshot.json';
+import {
+  CAPABILITIES,
+  CAPABILITIES_CHECKED,
+  CAPABILITIES_PATH,
+  RENOR_APP_HOST,
+} from '@/lib/business/capabilities';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
-import { currentReleaseName, getLiveRelease, releaseAnchor } from '@/lib/business/live-release';
+import {
+  capWithProduction,
+  currentReleaseName,
+  getLiveRelease,
+  parseManifest,
+  releaseAnchor,
+} from '@/lib/business/live-release';
 import { WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
@@ -38,11 +52,24 @@ export const metadata: Metadata = pageMetadata({
   absolute: true,
 });
 
-/** Re-read the live release at most once an hour (ISR): LIVE_RELEASE_REVALIDATE. */
-export const revalidate = 3600;
+/** Re-read the live release at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 21600;
+
+const readAtFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
 export default async function HomePage() {
-  const releaseName = currentReleaseName(await getLiveRelease());
+  const live = await getLiveRelease();
+  const releaseName = currentReleaseName(live);
+  // Statuses capped at what production says now; proof from production's records, or the
+  // committed snapshot's (said as such) when production cannot be read.
+  const manifest = live.state === 'live' ? live.manifest : null;
+  const lines = capWithProduction(CAPABILITIES, manifest);
+  const proofManifest = manifest ?? parseManifest(appSnapshot);
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
@@ -149,6 +176,40 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ── The tools it acts through ────────────────────────────────── */}
+      <section
+        id="tools"
+        aria-labelledby="tools-title"
+        className="scroll-mt-20 px-5 pb-9 sm:px-8 sm:pb-24"
+      >
+        <div className="ws-reveal mx-auto max-w-screen-xl">
+          <div className="grid gap-4 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+            <div>
+              <Eyebrow>Tools and connections</Eyebrow>
+              <h2 id="tools-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
+                It does the work through real tools.
+              </h2>
+            </div>
+            <p className="type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem]">
+              Each step goes to the tool that fits it. Every tile shows its real status and what
+              proved it, from the app’s own records, so you know which ones to lean on today.
+            </p>
+          </div>
+          <div className="mt-6 sm:mt-12">
+            <OperatorTools lines={lines} proofManifest={proofManifest} />
+          </div>
+          <p className="mt-4 type-meta text-muted-foreground">
+            <Link
+              href={CAPABILITIES_PATH}
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link underline-offset-4 hover:underline"
+            >
+              Every capability, with its status and proof
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </p>
+        </div>
+      </section>
+
       {/* ── Outcomes, on real screens ────────────────────────────────── */}
       <section
         id="work"
@@ -212,7 +273,29 @@ export default async function HomePage() {
             </h2>
           </div>
           <div className="mt-6 sm:mt-10">
-            <TodayAndDirection />
+            <TodayAndDirection
+              capabilities={lines}
+              source={
+                manifest && live.state === 'live' ? (
+                  <>
+                    Statuses read from {RENOR_APP_HOST} on{' '}
+                    <time dateTime={live.readAt}>{readAtFormat.format(new Date(live.readAt))}</time>
+                    .
+                  </>
+                ) : (
+                  <>Statuses as last checked on {CAPABILITIES_CHECKED.label}.</>
+                )
+              }
+            />
+            {proofManifest ? (
+              <ProofLedger
+                className="mt-3 sm:mt-5"
+                manifest={proofManifest}
+                source={manifest ? 'production' : 'snapshot'}
+                readAtIso={live.state === 'live' ? live.readAt : undefined}
+                checkedLabel={CAPABILITIES_CHECKED.label}
+              />
+            ) : null}
           </div>
         </div>
       </section>

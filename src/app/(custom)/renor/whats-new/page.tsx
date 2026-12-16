@@ -145,8 +145,8 @@ function ReleaseEntry({
   );
 }
 
-/** Re-read the live release at most once an hour (ISR): LIVE_RELEASE_REVALIDATE. */
-export const revalidate = 3600;
+/** Re-read the live release at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 21600;
 
 export default async function WhatsNewPage() {
   const live = await getLiveRelease();

@@ -10,7 +10,10 @@
 // pages also cap each status at what production says now (live-release.ts), so a release that
 // lowers a status shows lowered before this file is updated.
 // Statuses:
-//   live     in the app today, and its core workflow has passed a real run;
+//   live     in the app today, for everyone. How far it has been proven (a real run in production
+//            or on a preview, a partial run, or automated tests) is read from the app's own
+//            records and shown beside it (proof.ts). Until 16 December 2026 this said "has passed
+//            a real run", which six live lines did not have (tests/unit/proof.test.tsx);
 //   preview  in the app and usable, still being proven: new in this release, proven so far only
 //            by scripted tests, or a real run that was partial;
 //   planned  not in the app yet, whether designed or built and waiting for review.
@@ -29,7 +32,7 @@ export const CAPABILITY_STATUS_ORDER: readonly CapabilityStatus[] = ['live', 'pr
 export const CAPABILITY_STATUS: Record<CapabilityStatus, { label: string; description: string }> = {
   live: {
     label: STATUS.live.label,
-    description: 'In the Renor app today, and its core workflow has passed a real run.',
+    description: 'In the Renor app today, for everyone. How far it is proven is shown beside it.',
   },
   preview: {
     label: STATUS.preview.label,

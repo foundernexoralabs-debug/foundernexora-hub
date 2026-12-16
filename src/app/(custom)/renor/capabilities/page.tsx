@@ -16,9 +16,11 @@ import { CapabilityIndex } from '@/components/custom/capability-index';
 import { PageHero, StatusBadge } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { PhoneFold, PhoneFoldPanel, PhoneFoldToggle } from '@/components/custom/phone-fold';
+import { ProofChip, ProofLedger } from '@/components/custom/proof';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
 import appSnapshot from '@/lib/business/app-capabilities.snapshot.json';
+import type { AppManifest } from '@/lib/business/app-sync';
 import {
   CAPABILITIES,
   CAPABILITIES_CHECKED,
@@ -44,6 +46,7 @@ import {
   unlistedAppCapabilities,
 } from '@/lib/business/live-release';
 import { roomStartsOpen, statusTally } from '@/lib/business/phone-fold';
+import { lineProof } from '@/lib/business/proof';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
@@ -60,8 +63,8 @@ export const metadata: Metadata = pageMetadata({
   socialTitle: 'What Renor AI can do today, with every status',
 });
 
-/** Re-read production at most once an hour (ISR): LIVE_RELEASE_REVALIDATE. */
-export const revalidate = 3600;
+/** Re-read production at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 21600;
 
 type Counts = Record<CapabilityStatus, number>;
 
@@ -237,10 +240,13 @@ function AreaSection({
   area,
   index,
   items,
+  proofManifest,
 }: {
   area: CapabilityArea;
   index: number;
   items: readonly Capability[];
+  /** Whose records the proof beside each line comes from: production's, or the snapshot's. */
+  proofManifest: AppManifest | null;
 }) {
   const Icon = AREA_ICONS[area.icon];
   const headingId = `${area.id}-title`;
@@ -277,29 +283,35 @@ function AreaSection({
             <RoomLink area={area} className="mt-3" />
           </div>
           <ul className="mt-7 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card max-sm:mt-4">
-            {items.map((capability) => (
-              <li
-                key={capability.id}
-                className={cn(
-                  'px-5 py-5 sm:px-6 max-sm:px-4 max-sm:py-4',
-                  capability.status === 'planned' && 'bg-muted/35',
-                )}
-              >
-                <div className="flex items-start justify-between gap-4 max-sm:gap-3">
-                  <h3 className="pt-0.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
-                    {capability.name}
-                  </h3>
-                  <StatusBadge
-                    status={capability.status}
-                    description={CAPABILITY_STATUS[capability.status].description}
-                    className="shrink-0"
-                  />
-                </div>
-                <p className="mt-2 max-w-3xl type-copy text-pretty text-muted-foreground max-sm:mt-1.5">
-                  {capability.text}
-                </p>
-              </li>
-            ))}
+            {items.map((capability) => {
+              const proof = lineProof(capability, proofManifest);
+              return (
+                <li
+                  key={capability.id}
+                  className={cn(
+                    'px-5 py-5 sm:px-6 max-sm:px-4 max-sm:py-4',
+                    capability.status === 'planned' && 'bg-muted/35',
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-4 max-sm:gap-3">
+                    <h3 className="pt-0.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
+                      {capability.name}
+                    </h3>
+                    <StatusBadge
+                      status={capability.status}
+                      description={CAPABILITY_STATUS[capability.status].description}
+                      className="shrink-0"
+                    />
+                  </div>
+                  <p className="mt-2 max-w-3xl type-copy text-pretty text-muted-foreground max-sm:mt-1.5">
+                    {capability.text}
+                  </p>
+                  {proof && capability.status !== 'planned' ? (
+                    <ProofChip proof={proof} className="mt-3 max-sm:mt-2.5" />
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
 
           <p className="mt-4 flex gap-2.5 type-meta text-muted-foreground">
@@ -417,7 +429,8 @@ export default async function CapabilitiesPage() {
           CAPABILITY_STATUS_ORDER.indexOf(a.status) - CAPABILITY_STATUS_ORDER.indexOf(b.status),
       );
   // Production's list when it was read; otherwise the committed snapshot, said as such.
-  const also = unlistedAppCapabilities(manifest ?? parseManifest(appSnapshot), lines);
+  const proofManifest = manifest ?? parseManifest(appSnapshot);
+  const also = unlistedAppCapabilities(proofManifest, lines);
   const releaseName = manifest ? currentReleaseName(live) : null;
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
@@ -469,7 +482,13 @@ export default async function CapabilitiesPage() {
           />
           <div className="grid gap-12 max-sm:gap-0 max-sm:border-y max-sm:border-border">
             {CAPABILITY_AREAS.map((area, index) => (
-              <AreaSection key={area.id} area={area} index={index} items={inArea(area.id)} />
+              <AreaSection
+                key={area.id}
+                area={area}
+                index={index}
+                items={inArea(area.id)}
+                proofManifest={proofManifest}
+              />
             ))}
           </div>
         </div>
@@ -494,8 +513,9 @@ export default async function CapabilitiesPage() {
           </h2>
           <p className="mt-5 max-w-2xl type-lead text-pretty text-muted-foreground">
             Each status comes from the Renor app’s own capability list and its test records. This
-            page reads that list from {RENOR_APP_HOST} at most an hour apart and never shows a
-            status higher than the app gives it; the wording was last reviewed on{' '}
+            page reads that list from {RENOR_APP_HOST} at least every six hours and never shows a
+            status higher than the app gives it. A status says whether you can use something; the
+            proof beside it says what checked it. The wording was last reviewed on{' '}
             <time dateTime={CAPABILITIES_CHECKED.iso}>{CAPABILITIES_CHECKED.label}</time>.
           </p>
           <dl className="mt-12 grid gap-4 md:grid-cols-3 max-sm:mt-8 max-sm:gap-3">
@@ -516,6 +536,15 @@ export default async function CapabilitiesPage() {
               </div>
             ))}
           </dl>
+          {proofManifest ? (
+            <ProofLedger
+              className="mt-4 sm:mt-5"
+              manifest={proofManifest}
+              source={manifest ? 'production' : 'snapshot'}
+              readAtIso={live.state === 'live' ? live.readAt : undefined}
+              checkedLabel={CAPABILITIES_CHECKED.label}
+            />
+          ) : null}
           <p className="mt-8 type-meta text-muted-foreground max-sm:mt-6">
             Found something out of date?{' '}
             <Link

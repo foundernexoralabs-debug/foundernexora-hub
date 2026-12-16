@@ -12,9 +12,13 @@
 //
 // Both are static files with `access-control-allow-origin: *` (checked 15 December 2026).
 //
-// How it is cached: the read goes through Next's data cache with `revalidate: 3600`, and the pages
-// that use it export the same `revalidate`, so a page is rendered at build time and refreshed at
-// most once an hour (ISR). The app is never asked on every visit.
+// How it is cached: the read goes through Next's data cache with `revalidate: 21600`, and the
+// pages that use it export the same `revalidate`, so a page is rendered at build time and
+// refreshed at most once every six hours (ISR). The app is never asked on every visit.
+// Why six hours, not one (16 December 2026): the free Vercel team ran out of Fluid CPU on
+// 15 December. A regeneration runs a function; at one hour the three pages could regenerate up to
+// 72 times a day, at six hours at most 12. A release ships about once a week, so the site names it
+// within six hours of going live, and a redeploy of the site names it at once.
 //
 // The honesty rule: if production cannot be read, the result is `unavailable` and the pages show
 // NO release number, never the committed snapshot's. A snapshot is what the site was checked
@@ -35,8 +39,8 @@ export type LiveManifest = Omit<AppManifest, 'capabilities'> & {
 /** The Renor app's origin (renor-links.ts, the one reviewed address). */
 export const APP_ORIGIN = RENOR_WEB_PREVIEW_URL;
 
-/** How often, in seconds, a page re-reads production. Pages export the same number. */
-export const LIVE_RELEASE_REVALIDATE = 3600;
+/** How often, in seconds, a page re-reads production (six hours). Pages export the same number. */
+export const LIVE_RELEASE_REVALIDATE = 21600;
 
 /** Give up on production after this long and render the honest fallback instead. */
 export const LIVE_RELEASE_TIMEOUT_MS = 5000;
@@ -73,6 +77,7 @@ const ManifestSchema = z.object({
 /** The parts of /version.json this site reads. */
 const VersionSchema = z.object({
   id: z.string().min(1),
+  builtAt: z.string().optional(),
   release: z.string(),
   date: z.string(),
   notes: z.array(z.string()),
@@ -89,6 +94,8 @@ export type LiveRelease =
       notes: readonly string[];
       /** The deployed app commit, from /version.json. */
       appVersion: string | null;
+      /** When that build was made (ISO), from /version.json; null when not served. */
+      builtAt: string | null;
       /** Production's capability manifest; null when only /version.json could be read. */
       manifest: LiveManifest | null;
       /** When this site read it (ISO). */
@@ -177,12 +184,16 @@ export async function readLiveRelease({
     date: date && ISO_DATE.safeParse(date).success ? date : null,
     notes: sameRelease && version ? version.notes : [],
     appVersion: sameRelease && version ? version.id : null,
+    builtAt:
+      sameRelease && version?.builtAt && !Number.isNaN(Date.parse(version.builtAt))
+        ? version.builtAt
+        : null,
     manifest,
     readAt: now().toISOString(),
   };
 }
 
-/** The live release for a server-rendered page: cached for an hour, then read again. */
+/** The live release for a server-rendered page: cached for six hours, then read again. */
 export function getLiveRelease(): Promise<LiveRelease> {
   return readLiveRelease();
 }
