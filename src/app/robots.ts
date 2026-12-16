@@ -16,6 +16,10 @@ import { siteUrl } from '@/lib/site';
 
 const indexable = process.env.SEO_INDEXABLE === 'true';
 
+// Generated once at build time (it already was: the build lists it as static). Saying so is
+// required by the static export for Cloudflare Pages (`npm run build:static`).
+export const dynamic = 'force-static';
+
 export default function robots(): MetadataRoute.Robots {
   if (!indexable) {
     return { rules: { userAgent: '*', disallow: '/' } };

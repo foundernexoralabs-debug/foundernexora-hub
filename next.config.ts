@@ -20,7 +20,7 @@ import './src/lib/env';
 
 // User-owned bits (remote image hosts + package options) live in next.user-config.ts;
 // the agent edits there, not here. Framework keys below always win.
-import { userNextConfig, userRemotePatterns } from './next.user-config';
+import { userImageOptions, userNextConfig, userRemotePatterns } from './next.user-config';
 
 // Polsia-platform image hosts (e.g. the R2 asset bucket), injected per-deploy as
 // POLSIA_IMAGE_REMOTE_HOSTS — comma-separated hostnames, Next wildcard syntax OK.
@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
 
   // Image security.
   images: {
+    // Empty except for the static export (`npm run build:static`), which needs unoptimized images.
+    ...userImageOptions,
     // Polsia-platform hosts (deploy-injected) + user hosts from next.user-config.ts;
     // modules append in the slot below.
     remotePatterns: [

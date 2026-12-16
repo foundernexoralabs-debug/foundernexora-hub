@@ -32,14 +32,10 @@ import {
   ReportPanel,
   validateDraft,
 } from '@/components/custom/receptionist/report-panel';
-import { apiFetch } from '@/lib/api-client';
 import { type OrbSignals, type PanelPhase, panelExpanded } from '@/lib/business/orb-launcher';
-import {
-  AskResponse,
-  GuideStatus,
-  ReportResponse,
-  type ReportType,
-} from '@/lib/contracts/receptionist';
+// The API on a server build; the browser (offline mode) on the static build. guide-transport.ts.
+import { guideApi } from '@/lib/business/receptionist/guide-transport';
+import type { GuideStatus, ReportResponse, ReportType } from '@/lib/contracts/receptionist';
 import { cn } from '@/lib/utils';
 
 type Tab = 'ask' | 'report';
@@ -51,7 +47,7 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-/** The error body a failed apiFetch carries in `cause`. */
+/** The error body a failed request carries in `cause`. */
 function errorBody(error: unknown): { error?: string; errors?: Record<string, string> } | null {
   const cause = error instanceof Error ? error.cause : null;
   return cause && typeof cause === 'object'
@@ -193,7 +189,8 @@ export function Receptionist({
   useEffect(() => {
     if (!open || status) return;
     let cancelled = false;
-    apiFetch('/api/receptionist', { schema: GuideStatus })
+    guideApi
+      .status()
       .then((next) => {
         if (!cancelled) setStatus(next);
       })
@@ -290,11 +287,7 @@ export function Receptionist({
     setDraft('');
     setPending(true);
     try {
-      const answer = await apiFetch('/api/receptionist', {
-        method: 'POST',
-        body: JSON.stringify({ message: text, history, page: pathname }),
-        schema: AskResponse,
-      });
+      const answer = await guideApi.ask({ message: text, history, page: pathname });
       setMessages((current) => [
         ...current,
         {
@@ -345,24 +338,20 @@ export function Receptionist({
     }
     setSubmitting(true);
     try {
-      const response = await apiFetch('/api/reports', {
-        method: 'POST',
-        body: JSON.stringify({
-          clientId: clientId.current,
-          type: checked.type,
-          description: checked.description,
-          page: checked.page,
-          contactMe: checked.contactMe,
-          email: checked.contactMe ? checked.email : '',
-          shareDescription: checked.shareDescription,
-          website: honeypot || undefined,
-          context: {
-            viewport: `${window.innerWidth}x${window.innerHeight}`,
-            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-            browser: browserSummary(),
-          },
-        }),
-        schema: ReportResponse,
+      const response = await guideApi.report({
+        clientId: clientId.current,
+        type: checked.type,
+        description: checked.description,
+        page: checked.page,
+        contactMe: checked.contactMe,
+        email: checked.contactMe ? checked.email : '',
+        shareDescription: checked.shareDescription,
+        website: honeypot || undefined,
+        context: {
+          viewport: `${window.innerWidth}x${window.innerHeight}`,
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          browser: browserSummary(),
+        },
       });
       setResult(response);
       clientId.current = newId();

@@ -1,0 +1,13 @@
+# Generated from next.user-config.ts redirects() by scripts/cloudflare-pages.mjs. Do not
+# edit: change next.user-config.ts, then run `npm run cf:generate`.
+# tests/unit/cloudflare-pages.test.ts fails if this file and the Next config drift apart.
+# Fixed paths come first (Cloudflare matches them faster), unless an earlier pattern in the
+# Next config would have caught the path first; the order is otherwise the config order.
+/store /plugins 308
+/zero-to-prove /zero-to-proof 308
+/pricing /renor/plans 307
+/changelog /renor/whats-new 307
+/features /renor/capabilities 307
+/signup https://app.renor.app 307
+/login https://app.renor.app 307
+/store/:slug /plugins/:slug 308
