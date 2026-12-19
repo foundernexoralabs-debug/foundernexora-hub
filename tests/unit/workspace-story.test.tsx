@@ -20,6 +20,7 @@ import {
   POSITIONING,
   RECEIPTS,
   registryCapabilities,
+  TEST_BUILD,
   WORKFLOWS,
   workflowIndexFromHash,
   workflowStatus,
@@ -139,6 +140,35 @@ describe('the pages', () => {
       for (const workflow of WORKFLOWS) expect(text).toContain(workflow.title);
     }
     for (const receipt of RECEIPTS) expect(home).toContain(receipt.quote);
+  });
+
+  // The audit of 19 December 2026: "Verified results" beside business names (Harbour Lane Bikes,
+  // Larkspur Cycles, Digital Bookshelf) could be read as customer cases. Every receipt now says
+  // whose work it is, on the card itself, and names its test project for what it is.
+  it('label every receipt as our own test build, and name no project without saying so', async () => {
+    const html = await render('home');
+    const home = textOf(html);
+    expect(home).not.toMatch(/Verified results/i);
+    expect(home).toContain('Receipts from our own test builds');
+    expect(home).toContain(TEST_BUILD.line);
+    expect((html.match(/data-test-build(?!s)/g) ?? []).length).toBe(RECEIPTS.length);
+    const cards = html.split('data-test-build="true"').slice(1);
+    expect(cards).toHaveLength(RECEIPTS.length);
+    for (const [index, receipt] of RECEIPTS.entries()) {
+      const card = textOf(cards[index] ?? '');
+      expect(card, receipt.quote).toContain(TEST_BUILD.label);
+      if (receipt.project) {
+        expect(card, receipt.quote).toContain(`Test project: ${receipt.project.name}`);
+        expect(receipt.project.what, receipt.project.name).toMatch(/invented|as a test/);
+        // The project is named on the capture the quote comes from.
+        expect(receipt.capture.alt, receipt.project.name).toContain(receipt.project.name);
+      } else {
+        expect(card, receipt.quote).toContain('No customer is shown');
+      }
+    }
+    expect(JSON.stringify({ RECEIPTS, TEST_BUILD })).not.toMatch(
+      /\bcustomers? (said|says|told)|case stud|testimonial|client/i,
+    );
   });
 
   it('render every planned capability under Direction, never as available', async () => {

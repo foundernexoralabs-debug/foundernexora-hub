@@ -12,6 +12,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  DOCK_LABEL,
   DOCK_QUERY,
   DOCK_SELECTOR,
   LAUNCHER_DOCK,
@@ -140,6 +141,10 @@ describe('Ask Renor on a phone', () => {
     expect(container.querySelectorAll('.ol-launcher')).toHaveLength(1);
     expect(launcher?.getAttribute('aria-label')).toBe('Ask Renor: questions and problem reports');
     expect(launcher?.getAttribute('aria-haspopup')).toBe('dialog');
+    // Docked, it is a labelled pill, not a second orb beside the header's mark (the audit of
+    // 19 December 2026 found two identical orbs side by side in the phone header).
+    expect(launcher?.querySelector('.ol-ask')?.textContent).toBe(DOCK_LABEL);
+    expect(launcher?.querySelector('.fl-orb, .ol-orb, canvas')).toBeNull();
   });
 
   it('floats bottom-right from 640px up, as before', async () => {
@@ -163,10 +168,18 @@ describe('Ask Renor on a phone', () => {
       /@media \(max-width: 639\.98px\) \{\s*\.ol-launcher\[data-placement="float"\] \{\s*display: none;/,
     );
     expect(css).toMatch(/\.ol-launcher\[data-placement="dock"\] \{[^}]*position: relative;/);
-    expect(css).toMatch(/\.ol-launcher\[data-placement="dock"\] \{[^}]*width: 44px;/);
-    // The header holds the dock's space from the first paint, on phones only.
+    // Docked, the target is at least 44 by 44px: the pill's width by the header button height.
+    expect(LAUNCHER_DOCK.width).toBeGreaterThanOrEqual(44);
+    expect(css).toMatch(
+      new RegExp(
+        `\\.ol-launcher\\[data-placement="dock"\\] \\{[^}]*width: ${LAUNCHER_DOCK.width}px;[^}]*height: ${LAUNCHER_DOCK.target}px;`,
+      ),
+    );
+    // The header holds the dock's space (w-18 is 72px, h-11 is 44px) from the first paint, on
+    // phones only, so the pill arriving moves nothing.
+    expect(LAUNCHER_DOCK.width).toBe(18 * 4);
     expect(read('src/components/custom/site-nav.tsx')).toMatch(
-      /data-orb-dock className="[^"]*size-11[^"]*sm:hidden/,
+      /data-orb-dock className="[^"]*h-11 w-18[^"]*sm:hidden/,
     );
   });
 });

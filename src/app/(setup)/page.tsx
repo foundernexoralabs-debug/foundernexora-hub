@@ -40,7 +40,7 @@ import {
 import { WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
-import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
+import { CAPTURE, POSITIONING_LEDE, TEST_BUILD } from '@/lib/business/workspace-story';
 
 // Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
 export const dynamic = 'force-static';
@@ -233,7 +233,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Verified results ─────────────────────────────────────────── */}
+      {/* ── Receipts, from our own test builds ───────────────────────── */}
       <section
         id="proof"
         aria-labelledby="proof-title"
@@ -241,7 +241,7 @@ export default async function HomePage() {
       >
         <div className="ws-reveal mx-auto grid max-w-screen-xl gap-6 sm:gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <div>
-            <Eyebrow>Verified results</Eyebrow>
+            <Eyebrow>Receipts from our own test builds</Eyebrow>
             <h2 id="proof-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
               Results you can check, not claims to trust.
             </h2>
@@ -253,6 +253,13 @@ export default async function HomePage() {
               <span className="sm:hidden">
                 What it checked, what it did and what waits on you, quoted from the screens above.
               </span>
+            </p>
+            <p
+              data-test-builds
+              className="mt-3 type-meta text-pretty text-muted-foreground sm:mt-4"
+            >
+              <span className="hidden sm:inline">{TEST_BUILD.line}</span>
+              <span className="sm:hidden">{TEST_BUILD.lineShort}</span>
             </p>
           </div>
           <ResultReceipts />

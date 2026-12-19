@@ -23,6 +23,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { companyName } from '@/lib/brand';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
+import { STORE_OPEN } from '@/lib/business/store';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 import { siteName } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -335,9 +336,10 @@ export function SiteNav() {
             ))}
           </div>
 
-          {/* Phones: the Ask Renor launcher docks here (OrbLauncher, LAUNCHER_DOCK), so it never
-              floats over the page's text. The space is held from the first paint. */}
-          <div data-orb-dock className="flex size-11 items-center justify-center sm:hidden" />
+          {/* Phones: the Ask Renor launcher docks here as an "Ask" pill (OrbLauncher,
+              LAUNCHER_DOCK), so it never floats over the page's text and the header shows one
+              orb, the mark. Its 72 by 44px space is held from the first paint. */}
+          <div data-orb-dock className="flex h-11 w-18 items-center justify-center sm:hidden" />
 
           {/* Always visible */}
           <ThemeToggle className="size-11 lg:size-9" />
@@ -544,7 +546,7 @@ export function SiteFooter() {
           ) : null}
           <div className="mt-5 sm:mt-8">
             <p id="footer-follow" className={FOOTER_HEADING}>
-              Follow and shop
+              {STORE_OPEN ? 'Follow and shop' : 'Follow'}
             </p>
             <nav aria-labelledby="footer-follow">
               <SocialLinks className="mt-3" />

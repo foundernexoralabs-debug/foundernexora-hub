@@ -7,7 +7,16 @@
 // On phones the story is compact: one capture per workflow, the shorter capture line, and
 // secondary lists (capability statuses, Direction) folded into a <Disclosure> row; from 640px
 // up everything is laid out open, as designed.
-import { ArrowRight, Check, Compass, Layers, Play, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  FlaskConical,
+  Layers,
+  Play,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
@@ -34,6 +43,7 @@ import {
   leadSentence,
   RECEIPTS,
   registryCapabilities,
+  TEST_BUILD,
   todayCounts,
   WORKFLOWS,
   type Workflow,
@@ -356,25 +366,48 @@ export function WorkflowShowcase({ deepLinks = false }: { deepLinks?: boolean })
 
 /* ── Receipts ──────────────────────────────────────────────────────────── */
 
-/** Words from the screens above, quoted exactly: what Renor said it did, and what it checked. */
+/**
+ * Words from the screens above, quoted exactly: what Renor said it did, and what it checked.
+ * Every card says whose work it is (ours: a test build) and names the test project for what it
+ * is, so a business name beside a quote is never read as a customer.
+ */
 export function ResultReceipts() {
   return (
-    <ul className="ws-receipts" aria-label="Receipts quoted from the captures">
+    <ul className="ws-receipts" aria-label="Receipts quoted from our own test builds">
       {RECEIPTS.map((receipt) => (
         <li
           key={receipt.quote}
           className="flex flex-col rounded-panel border border-border bg-card p-4 sm:p-6"
         >
-          <p className="text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            {receipt.where}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              {receipt.room}
+            </p>
+            <p className="ws-test-chip" data-test-build>
+              <FlaskConical aria-hidden="true" className="size-3.5 shrink-0" />
+              {TEST_BUILD.label}
+            </p>
+          </div>
           <blockquote className="mt-3 flex gap-3">
             <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-live" />
             <p className="type-mono text-[0.9375rem] leading-relaxed font-medium text-pretty">
               “{receipt.quote}”
             </p>
           </blockquote>
-          <p className="mt-3 type-meta text-pretty text-muted-foreground">{receipt.meaning}</p>
+          <p className="mt-3 flex-1 type-meta text-pretty text-muted-foreground">
+            {receipt.meaning}
+          </p>
+          <p className="mt-3 border-t border-border pt-3 type-meta text-pretty text-muted-foreground">
+            {receipt.project ? (
+              <>
+                Test project:{' '}
+                <span className="font-semibold text-foreground">{receipt.project.name}</span>,{' '}
+                {receipt.project.what}.
+              </>
+            ) : (
+              'From our own test account. No customer is shown.'
+            )}
+          </p>
         </li>
       ))}
     </ul>
