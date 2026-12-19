@@ -461,8 +461,9 @@ export function SiteNav() {
   );
 }
 
+// 44px targets on phones and tablets (touch); the denser 36px rows only from 1024px (pointer).
 const FOOTER_LINK =
-  'inline-flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-9';
+  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm text-[0.9375rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline lg:min-h-9';
 
 const FOOTER_HEADING = 'text-sm font-semibold tracking-[0.1em] text-foreground uppercase';
 
@@ -586,7 +587,7 @@ export function SiteFooter() {
           </p>
           <a
             href={CONTACT_MAILTO}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline lg:min-h-0"
           >
             <span className="sr-only">Email </span>
             {CONTACT_EMAIL}

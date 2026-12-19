@@ -69,11 +69,24 @@ The policy now sent on every route (`buildStaticCsp` in `src/lib/csp.ts`):
 ```
 default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
 img-src 'self' blob: data: https:; font-src 'self' data:; connect-src 'self';
+frame-src https://www.youtube-nocookie.com;
 object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
 upgrade-insecure-requests
 ```
 
 (`connect-src` also lists `NEXT_PUBLIC_API_URL` when set; development adds `'unsafe-eval'`.)
+
+**Why `frame-src` names one host (19 December 2026).** "Watch it work" (home page and
+`/zero-to-proof`) plays real films from the Zero to Proof channel. Each film's cover is a
+picture kept on this site, so a page load requests nothing from YouTube. When a visitor presses
+play, the cover is replaced by YouTube's privacy-enhanced player, served from
+`www.youtube-nocookie.com`, in a frame. Without a `frame-src` line, `default-src 'self'` blocks
+every frame, so that one host is allowed and nothing else: not `youtube.com` (the player that
+sets cookies before play), no wildcard. No script host is added: a frame runs in its own
+origin and cannot run code in the page. `tests/unit/csp.test.ts` locks the list
+(`FRAME_SOURCES` in `src/lib/csp.ts`) to exactly this host. If the line is ever lost (a
+template upgrade re-stamps `csp.ts`), the films still work through the "Watch on YouTube"
+link beside each one; only the in-page player stops.
 
 **Why `script-src` allows inline scripts.** Next.js streams each page's React Server
 Components payload as inline `<script>` tags whose content differs per page and per build.

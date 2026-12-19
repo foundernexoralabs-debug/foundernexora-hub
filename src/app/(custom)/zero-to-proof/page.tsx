@@ -119,14 +119,14 @@ export default async function ZeroToProofPage() {
         </Button>
       </PageHero>
 
-      <section aria-label="How Zero to Proof works" className="px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto grid max-w-screen-xl gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-          <div className="grid gap-14 sm:gap-16">
+      <section aria-label="How Zero to Proof works" className="px-5 py-10 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-screen-xl gap-9 sm:gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+          <div className="grid gap-9 sm:gap-16">
             <Chapter number={1} kicker="The rules" id="rules" title="Proof over promises.">
               <p className="max-w-[60ch] type-lead text-pretty text-muted-foreground">
                 Three rules decide what is published here, and what is not.
               </p>
-              <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
+              <ol className="mt-6 grid gap-5 sm:mt-10 sm:grid-cols-3 sm:gap-6">
                 {rules.map((rule, index) => (
                   <li key={rule.title} className="border-t border-border pt-5">
                     <p className="type-mono text-[0.9375rem] font-semibold text-link">
@@ -168,7 +168,7 @@ export default async function ZeroToProofPage() {
       <section
         id="log"
         aria-labelledby="log-title"
-        className="scroll-mt-20 border-y border-border bg-band px-5 py-20 sm:px-8 sm:py-28"
+        className="scroll-mt-20 border-y border-border bg-band px-5 py-10 sm:px-8 sm:py-28"
       >
         <div className="mx-auto max-w-screen-xl">
           <SectionHeading
@@ -177,7 +177,7 @@ export default async function ZeroToProofPage() {
             title="What has been built, and where it is."
             lede="Newest first. Filter by what kind of step it was."
           />
-          <div className="mt-10 max-w-4xl">
+          <div className="mt-6 max-w-4xl sm:mt-10">
             <BuildLog entries={log} notes={notes} />
           </div>
         </div>
@@ -187,7 +187,7 @@ export default async function ZeroToProofPage() {
 
       <section
         aria-labelledby="follow"
-        className="border-t border-border px-5 py-20 sm:px-8 sm:py-28"
+        className="border-t border-border px-5 py-10 sm:px-8 sm:py-28"
       >
         <div className="mx-auto max-w-screen-xl">
           <SectionHeading
@@ -195,12 +195,12 @@ export default async function ZeroToProofPage() {
             eyebrow="Follow along"
             title="Where the journey is published."
           />
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          <ul className="mt-6 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6">
             {JOURNEY_CHANNELS.map((channel, index) => (
               <li
                 key={channel.id}
                 className={cn(
-                  'flex flex-col rounded-2xl border border-border bg-card p-7',
+                  'flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-7',
                   // YouTube and TikTok lead; the remaining three share the second row.
                   index < 2 ? 'lg:col-span-3' : 'lg:col-span-2',
                   index === JOURNEY_CHANNELS.length - 1 &&
@@ -212,13 +212,15 @@ export default async function ZeroToProofPage() {
                   <ChannelIcon id={channel.id} className="text-link" />
                   {channel.name}
                 </p>
-                <p className="mt-3 flex-1 type-copy text-muted-foreground">{channel.purpose}</p>
+                <p className="mt-2 flex-1 type-copy text-muted-foreground max-sm:type-meta sm:mt-3">
+                  {channel.purpose}
+                </p>
                 {channel.url ? (
                   <a
                     href={channel.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 inline-flex min-h-11 items-center gap-2 self-start text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 self-start text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline sm:mt-6"
                   >
                     Open {channel.name} <ArrowUpRight aria-hidden="true" className="size-4" />
                     <span className="sr-only"> (opens in a new tab)</span>

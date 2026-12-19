@@ -672,9 +672,10 @@ body {
 /* ---------------------------------------------------------------------------
  * Watch it work (watch.tsx, watch-player.tsx): real films from the Zero to Proof channel.
  * Each player box keeps its video's aspect ratio from the first paint, so the cover loading and
- * the player replacing it move nothing. A phone shows the film full width and the shorts two
- * across; from 640px a short is a row (cover, then its words); from 1024px the film leads on
- * the left and the shorts stack beside it. In the components layer, so utilities still apply.
+ * the player replacing it move nothing. A short is a row at every width (its cover, then its
+ * words). A phone shows the film full width above the shorts; from 640px the film is a row too
+ * and the shorts sit two across; from 1024px the film leads on the left and the shorts stack
+ * beside it. In the components layer, so utilities still apply.
  * ------------------------------------------------------------------------- */
 @layer components {
   .watch-grid {
@@ -686,10 +687,6 @@ body {
     display: grid;
     gap: 1rem;
   }
-  .watch-shorts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
   .watch-film {
     display: flex;
     min-width: 0;
@@ -698,6 +695,23 @@ body {
   .watch-film-copy {
     min-width: 0;
     padding-top: 0.75rem;
+  }
+  .watch-film[data-kind="short"] {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .watch-film[data-kind="short"] .watch-player {
+    width: 7.25rem;
+    flex: none;
+    border-radius: var(--radius-tile, 0.875rem);
+  }
+  .watch-film[data-kind="short"] .watch-film-copy {
+    padding-top: 0.125rem;
+  }
+  .watch-film[data-kind="short"] .watch-play-disc {
+    width: 2.75rem;
+    height: 2.75rem;
   }
   .watch-player {
     position: relative;
@@ -759,21 +773,22 @@ body {
   }
   @media (min-width: 640px) {
     .watch-shorts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.25rem;
     }
-    .watch-film {
-      flex-direction: row;
-      align-items: flex-start;
+    .watch-film[data-kind="short"] {
       gap: 1.25rem;
-    }
-    .watch-film-copy {
-      padding-top: 0.25rem;
     }
     .watch-film[data-kind="short"] .watch-player {
       width: 9.5rem;
-      flex: none;
+      border-radius: var(--radius-panel, 1.25rem);
+    }
+    .watch-film[data-kind="short"] .watch-play-disc {
+      width: 3.5rem;
+      height: 3.5rem;
     }
     .watch-film[data-kind="film"] {
+      flex-direction: row;
       align-items: center;
       gap: 1.75rem;
     }

@@ -141,7 +141,10 @@ export function FeatureGrid() {
                           >
                             <Icon className="size-5" />
                           </span>
-                          <FeatureStatusBadge status={feature.status} className="max-sm:hidden" />
+                          {/* .status-badge sets its own display, so the wrapper hides it. */}
+                          <span className="max-sm:hidden">
+                            <FeatureStatusBadge status={feature.status} />
+                          </span>
                         </div>
                         <div className="min-w-0">
                           <h4 className="mt-3 text-lg font-semibold tracking-tight max-sm:mt-0 max-sm:text-[1.0625rem] max-sm:leading-snug sm:mt-5">

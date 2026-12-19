@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { Disclosure } from '@/components/custom/disclosure';
@@ -53,7 +53,20 @@ import { cn } from '@/lib/utils';
 
 /* ── Captures ──────────────────────────────────────────────────────────── */
 
-/** The light capture on the light site and the dark capture on the dark site. */
+const SCHEMES = ['light', 'dark'] as const;
+const SCHEME_CLASS = { light: 'dark:hidden', dark: 'hidden dark:block' } as const;
+
+/**
+ * The light capture on the light site and the dark capture on the dark site.
+ *
+ * Both pictures are in the page, and the theme's class hides one. They load lazily, so the hidden
+ * one is never downloaded. With `preload` (the page's largest picture, above the fold) each
+ * scheme's picture is also preloaded for visitors whose system uses that scheme, at high
+ * priority: the one they will see arrives early, and the other is not fetched at all. Before
+ * 19 December 2026 `preload` fetched both captures eagerly on every visit, so the largest paint
+ * competed with a picture nobody saw. A visitor who has switched the theme against their system
+ * setting still gets the right picture, loaded as it comes into view.
+ */
 function ThemedCapture({
   capture,
   sizes,
@@ -68,12 +81,48 @@ function ThemedCapture({
     width: capture.width,
     height: capture.height,
     sizes,
-    preload,
   } as const;
+  if (!preload)
+    return (
+      <>
+        {SCHEMES.map((scheme) => (
+          <Image
+            key={scheme}
+            {...common}
+            src={captureSrc(capture, scheme)}
+            className={SCHEME_CLASS[scheme]}
+          />
+        ))}
+      </>
+    );
+  const pictures = SCHEMES.map((scheme) => ({
+    scheme,
+    props: getImageProps({ ...common, src: captureSrc(capture, scheme), loading: 'lazy' }).props,
+  }));
   return (
     <>
-      <Image {...common} src={captureSrc(capture, 'light')} className="dark:hidden" />
-      <Image {...common} src={captureSrc(capture, 'dark')} className="hidden dark:block" />
+      {pictures.map(({ scheme, props }) => (
+        <link
+          key={scheme}
+          rel="preload"
+          as="image"
+          href={props.src}
+          imageSrcSet={props.srcSet}
+          imageSizes={props.sizes}
+          media={`(prefers-color-scheme: ${scheme})`}
+          fetchPriority="high"
+        />
+      ))}
+      {pictures.map(({ scheme, props }) => (
+        // biome-ignore lint/performance/noImgElement: the props are next/image's own (getImageProps); the element is written out so its preload can carry a colour-scheme media query.
+        <img
+          key={scheme}
+          {...props}
+          alt={capture.alt}
+          fetchPriority="high"
+          className={SCHEME_CLASS[scheme]}
+        />
+      ))}
     </>
   );
 }

@@ -13,6 +13,14 @@ It works in two layers:
 2. **Committed, at review time.** The snapshot, the registry and What's new are updated through the
    process below, and the release gate keeps a website deploy from contradicting the app.
 
+**The build log follows production too (19 December 2026).** The build log on the home page and
+`/zero-to-proof` is written by hand (`MILESTONES` in `ecosystem.ts`). When production names a
+release the log has no entry for, the pages add one on top, dated and described from production's
+own `/version.json` notes (`buildLogFor` in `src/lib/business/build-log.ts`), and every release
+entry links to that release's notes on What's new. So a new release reaches the hero, What's new
+and the build log within six hours with no edit. Only a production read adds an entry: a release
+that is merged but not live appears nowhere on the site.
+
 ## Why the live layer exists
 
 On 15 December 2026 the founder opened renor.app on a college computer and it said "Release 8"

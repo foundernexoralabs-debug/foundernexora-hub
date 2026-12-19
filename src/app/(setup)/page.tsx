@@ -96,7 +96,7 @@ export default async function HomePage() {
                 releaseName ? `${WHATS_NEW_PATH}#${releaseAnchor(releaseName)}` : WHATS_NEW_PATH
               }
               data-release={releaseName ?? undefined}
-              className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 lg:min-h-9 lg:px-3.5 dark:bg-brand-500/10"
             >
               {releaseName ? (
                 <>

@@ -75,7 +75,7 @@ export function WatchItWork({ className, band = false }: { className?: string; b
           {shorts.length > 0 ? (
             <ul className="watch-shorts" aria-label="Shorts">
               {shorts.map((video) => (
-                <Film key={video.id} video={video} sizes="(min-width: 640px) 10rem, 45vw" />
+                <Film key={video.id} video={video} sizes="(min-width: 640px) 10rem, 8rem" />
               ))}
             </ul>
           ) : null}
