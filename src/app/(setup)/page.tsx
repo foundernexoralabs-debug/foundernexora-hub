@@ -14,6 +14,7 @@ import { BuildLogTeaser, HomeCta } from '@/components/custom/home';
 import { OperatorTools } from '@/components/custom/operator';
 import { ProofLedger } from '@/components/custom/proof';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
+import { WatchItWork } from '@/components/custom/watch';
 import {
   ConnectedLoop,
   HeroStage,
@@ -23,13 +24,14 @@ import {
 } from '@/components/custom/workspace';
 import { Button } from '@/components/ui/button';
 import appSnapshot from '@/lib/business/app-capabilities.snapshot.json';
+import { buildLogFor, notesByEntry, notesReleases } from '@/lib/business/build-log';
 import {
   CAPABILITIES,
   CAPABILITIES_CHECKED,
   CAPABILITIES_PATH,
   RENOR_APP_HOST,
 } from '@/lib/business/capabilities';
-import { RENOR_APP_URL } from '@/lib/business/ecosystem';
+import { MILESTONES, RENOR_APP_URL } from '@/lib/business/ecosystem';
 import {
   capWithProduction,
   currentReleaseName,
@@ -70,6 +72,8 @@ export default async function HomePage() {
   const manifest = live.state === 'live' ? live.manifest : null;
   const lines = capWithProduction(CAPABILITIES, manifest);
   const proofManifest = manifest ?? parseManifest(appSnapshot);
+  // The build log, with production's release on top when the written log has no entry for it.
+  const buildLog = buildLogFor(live, MILESTONES);
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
@@ -307,7 +311,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <BuildLogTeaser />
+      <WatchItWork />
+      <BuildLogTeaser entries={buildLog} notes={notesByEntry(buildLog, notesReleases(live))} />
       <HomeCta />
       <ExploreBand page="home" />
     </main>

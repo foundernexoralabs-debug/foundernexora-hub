@@ -19,11 +19,12 @@ export const metadata: Metadata = pageMetadata({
   path: '/privacy',
 });
 
-const UPDATED = '31 October 2026';
+const UPDATED = '19 December 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   { id: 'this-website', title: 'This website' },
   { id: 'guide', title: 'The Renor Guide on this website' },
+  { id: 'videos', title: 'Videos' },
   { id: 'links-to-other-sites', title: 'Links to other sites' },
   { id: 'renor', title: 'Renor' },
   { id: 'the-plugin-store', title: 'The Plugin Store' },
@@ -98,6 +99,14 @@ export default function PrivacyPage() {
             not stored.
           </li>
         </ul>
+
+        <h2 id="videos">Videos</h2>
+        <p>
+          The films under “Watch it work” are hosted on YouTube. Their cover pictures are kept on
+          this website, so nothing is requested from YouTube until you press play. When you do, the
+          video loads from YouTube’s privacy-enhanced player (youtube-nocookie.com), and YouTube’s
+          own privacy policy applies to it. Each film also has a plain link to its page on YouTube.
+        </p>
 
         <h2 id="links-to-other-sites">Links to other sites</h2>
         <p>

@@ -29,6 +29,15 @@
 //
 // The posture is locked by tests/unit/csp.test.ts.
 
+/**
+ * The only origins a page may put in a frame: YouTube's privacy-enhanced player, for "Watch it
+ * work" (src/components/custom/watch-player.tsx). It is loaded only when a visitor presses play
+ * on a film; no page frames anything on load. Scripts stay limited to the site's own origin: a
+ * frame cannot run code in the page. Without this line `default-src 'self'` blocks every frame.
+ * tests/unit/csp.test.ts locks the list to exactly this one host.
+ */
+export const FRAME_SOURCES: readonly string[] = ['https://www.youtube-nocookie.com'];
+
 function policy(scriptSrc: string, apiUrl: string): string {
   return `
     default-src 'self';
@@ -37,6 +46,7 @@ function policy(scriptSrc: string, apiUrl: string): string {
     img-src 'self' blob: data: https:;
     font-src 'self' data:;
     connect-src 'self' ${apiUrl};
+    frame-src ${FRAME_SOURCES.join(' ')};
     object-src 'none';
     base-uri 'self';
     form-action 'self';

@@ -10,18 +10,32 @@ import { BuildLogTimeline } from '@/components/custom/build-log';
 import { Eyebrow } from '@/components/custom/ecosystem';
 import { NeedActionButton } from '@/components/custom/need-guide';
 import { Button } from '@/components/ui/button';
-import { MILESTONES, RENOR_APP_URL } from '@/lib/business/ecosystem';
+import type { BuildLogNotes } from '@/lib/business/build-log';
+import { MILESTONES, type Milestone, RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { NEEDS } from '@/lib/business/guide';
 import './home.css';
 
 /* ── Build-log teaser ──────────────────────────────────────────────────── */
 
-export function BuildLogTeaser({ count = 2 }: { count?: number }) {
+/**
+ * The newest entries of the build log. The page passes the log joined to production's release
+ * (buildLogFor in src/lib/business/build-log.ts) and each release entry's notes link; without
+ * them it shows the written log as it is.
+ */
+export function BuildLogTeaser({
+  count = 2,
+  entries = MILESTONES,
+  notes,
+}: {
+  count?: number;
+  entries?: readonly Milestone[];
+  notes?: BuildLogNotes;
+}) {
   return (
     <section
       id="updates"
       aria-labelledby="updates-title"
-      className="scroll-mt-20 px-5 py-9 sm:px-8 sm:py-24"
+      className="scroll-mt-20 border-t border-border px-5 py-9 sm:px-8 sm:py-24"
     >
       <div className="mx-auto max-w-4xl">
         <Eyebrow>Build log</Eyebrow>
@@ -32,15 +46,16 @@ export function BuildLogTeaser({ count = 2 }: { count?: number }) {
           Each entry says where the work lives, so nothing unfinished is presented as shipped.
         </p>
         <BuildLogTimeline
-          entries={MILESTONES.slice(0, count)}
-          newest={MILESTONES[0]}
+          entries={entries.slice(0, count)}
+          newest={entries[0]}
+          notes={notes}
           className="mt-6 sm:mt-10 max-sm:[&>li]:pb-0! max-sm:[&>li]:before:content-none! max-sm:[&>li:nth-child(n+2)]:hidden! max-sm:[&_.build-log-body>p]:line-clamp-3"
         />
         <Link
           href="/zero-to-proof#log"
           className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline sm:mt-8 md:ml-[calc(7.5rem+1.5rem+1.125rem+1.5rem)]"
         >
-          Full build log on Zero to Proof · {MILESTONES.length} entries
+          Full build log on Zero to Proof · {entries.length} entries
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>

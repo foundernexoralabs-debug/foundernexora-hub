@@ -668,3 +668,140 @@ body {
     opacity: 0.4;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Watch it work (watch.tsx, watch-player.tsx): real films from the Zero to Proof channel.
+ * Each player box keeps its video's aspect ratio from the first paint, so the cover loading and
+ * the player replacing it move nothing. A phone shows the film full width and the shorts two
+ * across; from 640px a short is a row (cover, then its words); from 1024px the film leads on
+ * the left and the shorts stack beside it. In the components layer, so utilities still apply.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .watch-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .watch-films,
+  .watch-shorts {
+    display: grid;
+    gap: 1rem;
+  }
+  .watch-shorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .watch-film {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  .watch-film-copy {
+    min-width: 0;
+    padding-top: 0.75rem;
+  }
+  .watch-player {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-panel, 1.25rem);
+    border: 1px solid var(--line);
+    background: #050814;
+  }
+  .watch-player[data-kind="short"] {
+    aspect-ratio: 9 / 16;
+  }
+  .watch-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: inherit;
+    background: linear-gradient(to top, rgb(5 8 20 / 0.5), transparent 42%);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .watch-play:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -5px;
+  }
+  .watch-play-disc {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 0.96);
+    color: #0b1a4d;
+    box-shadow:
+      0 0 0 1px rgb(5 8 20 / 0.08),
+      0 10px 30px rgb(5 8 20 / 0.45);
+  }
+  .watch-length {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    border-radius: 0.375rem;
+    background: rgb(5 8 20 / 0.82);
+    padding: 0.125rem 0.4375rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .watch-play-disc {
+      transition: transform 200ms var(--ease-out);
+    }
+    .watch-play:hover .watch-play-disc,
+    .watch-play:focus-visible .watch-play-disc {
+      transform: scale(1.07);
+    }
+  }
+  @media (min-width: 640px) {
+    .watch-shorts {
+      gap: 1.25rem;
+    }
+    .watch-film {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .watch-film-copy {
+      padding-top: 0.25rem;
+    }
+    .watch-film[data-kind="short"] .watch-player {
+      width: 9.5rem;
+      flex: none;
+    }
+    .watch-film[data-kind="film"] {
+      align-items: center;
+      gap: 1.75rem;
+    }
+    .watch-film[data-kind="film"] .watch-player {
+      flex: 1 1 58%;
+    }
+    .watch-film[data-kind="film"] .watch-film-copy {
+      flex: 1 1 42%;
+      padding-top: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .watch-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 2.5rem;
+    }
+    .watch-shorts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .watch-film[data-kind="film"] {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .watch-film[data-kind="film"] .watch-film-copy {
+      padding-top: 1rem;
+    }
+  }
+}

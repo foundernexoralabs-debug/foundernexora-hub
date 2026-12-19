@@ -14,19 +14,30 @@ import {
 } from '@/components/custom/editorial';
 import { ExploreBand } from '@/components/custom/explore';
 import { FounderByline } from '@/components/custom/founder';
+import { WatchItWork } from '@/components/custom/watch';
 import { Button } from '@/components/ui/button';
+import { buildLogFor, notesByEntry, notesReleases } from '@/lib/business/build-log';
 import {
   JOURNEY_CHANNELS,
   MILESTONES,
+  type Milestone,
   type MilestoneKind,
   RENOR_APP_URL,
 } from '@/lib/business/ecosystem';
 import { FOUNDER } from '@/lib/business/founder';
+import { getLiveRelease } from '@/lib/business/live-release';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
 
 // Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
 export const dynamic = 'force-static';
+
+/**
+ * Re-read the live release at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. The read
+ * is the one the home page already makes (same cached fetch), so the build log here and its
+ * teaser there always show the same newest entry.
+ */
+export const revalidate = 21600;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Zero to Proof — building Renor in public',
@@ -58,33 +69,38 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 });
 const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
 
-const first = MILESTONES.at(-1);
-const latest = MILESTONES.at(0);
-const entryFact = (label: string, entry: (typeof MILESTONES)[number] | undefined): Fact[] =>
+const entryFact = (label: string, entry: Milestone | undefined): Fact[] =>
   entry ? [{ label, value: `${formatDate(entry.date)} · ${entry.title}` }] : [];
-const countOf = (kind: MilestoneKind) => MILESTONES.filter((entry) => entry.kind === kind).length;
 const publishedOn = JOURNEY_CHANNELS.filter((channel) => channel.url).map(
   (channel) => channel.name,
 );
 
 /** Facts derived from the build log and the channel list: nothing typed in by hand. */
-const journeyFacts: readonly Fact[] = [
-  ...entryFact('First entry', first),
-  ...entryFact('Latest entry', latest),
-  {
-    label: 'Entries',
-    value: (
-      <span className="type-mono">
-        {MILESTONES.length} · {countOf('shipped')} shipped, {countOf('fix')} fixes,{' '}
-        {countOf('test')} {countOf('test') === 1 ? 'test' : 'tests'}
-      </span>
-    ),
-  },
-  { label: 'Published on', value: publishedOn.join(' · ') },
-  { label: 'Written by', value: FOUNDER.byline },
-];
+function journeyFacts(log: readonly Milestone[]): readonly Fact[] {
+  const countOf = (kind: MilestoneKind) => log.filter((entry) => entry.kind === kind).length;
+  return [
+    ...entryFact('First entry', log.at(-1)),
+    ...entryFact('Latest entry', log.at(0)),
+    {
+      label: 'Entries',
+      value: (
+        <span className="type-mono">
+          {log.length} · {countOf('shipped')} shipped, {countOf('fix')} fixes, {countOf('test')}{' '}
+          {countOf('test') === 1 ? 'test' : 'tests'}
+        </span>
+      ),
+    },
+    { label: 'Published on', value: publishedOn.join(' · ') },
+    { label: 'Written by', value: FOUNDER.byline },
+  ];
+}
 
-export default function ZeroToProofPage() {
+export default async function ZeroToProofPage() {
+  // The written log, with production's release on top when the log has no entry for it yet, and
+  // each release entry linked to its own notes on What's new.
+  const live = await getLiveRelease();
+  const log = buildLogFor(live, MILESTONES);
+  const notes = notesByEntry(log, notesReleases(live));
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PageHero
@@ -143,7 +159,7 @@ export default function ZeroToProofPage() {
           </div>
           <FactsRail
             title="The journey so far"
-            facts={journeyFacts}
+            facts={journeyFacts(log)}
             footnote="Counted from the build log below; it updates when an entry is added."
           />
         </div>
@@ -162,12 +178,17 @@ export default function ZeroToProofPage() {
             lede="Newest first. Filter by what kind of step it was."
           />
           <div className="mt-10 max-w-4xl">
-            <BuildLog entries={MILESTONES} />
+            <BuildLog entries={log} notes={notes} />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="follow" className="px-5 py-20 sm:px-8 sm:py-28">
+      <WatchItWork />
+
+      <section
+        aria-labelledby="follow"
+        className="border-t border-border px-5 py-20 sm:px-8 sm:py-28"
+      >
         <div className="mx-auto max-w-screen-xl">
           <SectionHeading
             id="follow"
