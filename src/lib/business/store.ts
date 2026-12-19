@@ -23,6 +23,8 @@
 // plugins.ts. tests/unit/store.test.tsx proves both states and, once the switch is on, names
 // every sentence elsewhere on the site that still says nothing can be bought.
 
+import { shopOwnerLine } from '@/lib/brand';
+
 /** THE switch. `true` only when the Plug&Pay shop can really take an order. */
 export const STORE_OPEN: boolean = false;
 
@@ -81,8 +83,7 @@ export function storeCopy(open: boolean = STORE_OPEN): StoreCopy {
         cardShort: 'Ready-to-use kits · on sale',
         buying:
           'Each product is a one-off purchase through our checkout partner, Plug&Pay. Here is how it works.',
-        purchase:
-          'You buy through our checkout partner Plug&Pay, in the Renor Labs shop. The checkout shows the delivery details before you pay.',
+        purchase: `You buy in ${shopOwnerLine}, our checkout partner. The checkout shows the delivery details before you pay.`,
       }
     : {
         status: 'Opening soon',
@@ -91,8 +92,7 @@ export function storeCopy(open: boolean = STORE_OPEN): StoreCopy {
         cardShort: 'Ready-to-use kits · opening soon',
         buying:
           'Nothing in the Plugin Store can be bought today. Here is how it will work when sales open, and what is still being confirmed.',
-        purchase:
-          'When sales open, you buy through our checkout partner Plug&Pay. Delivery details are confirmed before sales open.',
+        purchase: `When sales open, you buy in ${shopOwnerLine}, our checkout partner. Delivery details are confirmed before sales open.`,
       };
 }
 
@@ -113,4 +113,8 @@ export const CLOSED_ONLY_SENTENCES: readonly { file: string; phrase: string }[] 
   { file: 'src/app/(custom)/privacy/page.tsx', phrase: 'does not sell anything yet' },
   { file: 'src/app/(custom)/renor/page.tsx', phrase: 'sold through our Renor Labs shop' },
   { file: 'src/app/(custom)/contact/page.tsx', phrase: 'opens soon' },
+  {
+    file: 'src/lib/business/receptionist/knowledge.ts',
+    phrase: 'opening soon; nothing can be bought yet',
+  },
 ];

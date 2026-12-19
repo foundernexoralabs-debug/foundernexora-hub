@@ -14,6 +14,7 @@ import {
   PurchasePanel,
 } from '@/components/custom/plugin-store';
 import { PluginJsonLd } from '@/components/custom/structured-data';
+import { shopOwnerLine } from '@/lib/brand';
 import {
   categoryOf,
   findPlugin,
@@ -26,6 +27,7 @@ import {
   SEPARATE_FROM_PLANS,
 } from '@/lib/business/plugins';
 import { pageMetadata } from '@/lib/business/seo';
+import { STORE_OPEN } from '@/lib/business/store';
 
 // Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
 export const dynamic = 'force-static';
@@ -117,6 +119,7 @@ export default async function PluginPage({ params }: { params: Promise<{ slug: s
     { term: 'Format', value: plugin.format },
     { term: 'Price', value: `${plugin.price.label} one-off` },
     { term: 'Made by', value: plugin.publisher.name },
+    { term: 'Sold in', value: `${shopOwnerLine}${STORE_OPEN ? '' : ' (opening soon)'}` },
   ];
 
   return (

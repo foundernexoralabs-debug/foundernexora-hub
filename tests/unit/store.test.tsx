@@ -13,6 +13,7 @@ import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { PluginCard, PurchasePanel } from '../../src/components/custom/plugin-store';
+import { companyName, shopName, shopOwnerLine } from '../../src/lib/brand';
 import { socialChannels } from '../../src/lib/business/ecosystem';
 import { buildNeeds } from '../../src/lib/business/guide';
 import {
@@ -21,6 +22,7 @@ import {
   isPurchasable,
   PLUGINS,
   type Plugin,
+  PURCHASE_NOTE,
   salesPageHref,
 } from '../../src/lib/business/plugins';
 import {
@@ -151,6 +153,24 @@ describe('closed: nothing on the site leads into the shop', () => {
       expect(contact).toContain('The Renor Labs shop opens soon');
       expect(contact).not.toContain('Follow along and shop');
     }
+  });
+});
+
+// The site uses three names: Renor (the product), FounderLab (the company and the maker on every
+// product) and Renor Labs (the shop). Wherever the shop is named, the site says whose it is.
+describe('one name for each thing', () => {
+  it('introduces Renor Labs as FounderLab’s shop wherever buying is explained', () => {
+    expect(shopName).toBe('Renor Labs');
+    expect(shopOwnerLine).toBe(`Renor Labs, ${companyName}’s shop on Plug&Pay`);
+    for (const open of [true, false]) expect(storeCopy(open).purchase).toContain(shopOwnerLine);
+    expect(PURCHASE_NOTE).toContain(shopOwnerLine);
+    expect(read('src/app/(custom)/plugins/[slug]/page.tsx')).toMatch(
+      /term: 'Sold in', value: `\$\{shopOwnerLine\}/,
+    );
+  });
+
+  it('names FounderLab as the maker of every product, never the shop', () => {
+    for (const plugin of PLUGINS) expect(plugin.publisher.name, plugin.slug).toBe(companyName);
   });
 });
 

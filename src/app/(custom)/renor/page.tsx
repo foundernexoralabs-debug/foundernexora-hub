@@ -334,7 +334,7 @@ export default function RenorPage() {
               </p>
               <p className="mt-3 flex-1 type-copy text-muted-foreground">
                 Ready-to-use digital kits, sold through our Renor Labs shop on Plug&amp;Pay once
-                sales open.
+                sales open. Renor Labs is the shop’s name; FounderLab makes the kits.
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 sm:mt-5">
                 <Link
