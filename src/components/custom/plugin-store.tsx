@@ -21,6 +21,7 @@ import {
   notifyHref,
   type Plugin,
   PURCHASE_NOTE,
+  salesPageHref,
 } from '@/lib/business/plugins';
 import { cn } from '@/lib/utils';
 
@@ -253,11 +254,27 @@ export function PluginCard({
 }
 
 /**
- * The purchase panel. A purchasable product gets its verified checkout; anything else
- * gets "Opening soon", Notify me and (when published) the full sales page. Never a dead buy button.
+ * The purchase panel. A purchasable product gets its verified checkout; anything else gets
+ * "Opening soon" and Notify me. Never a dead buy button, and never a link into a closed shop:
+ * the sales page is linked only while the shop is open (`salesPage`, from store.ts by default).
  */
-export function PurchasePanel({ plugin }: { plugin: Plugin }) {
+export function PurchasePanel({
+  plugin,
+  salesPage = salesPageHref(plugin),
+}: {
+  plugin: Plugin;
+  /** The product's sales page in the shop, or null. Tests pass it to prove both shop states. */
+  salesPage?: string | null;
+}) {
   const checkout = buyHref(plugin);
+  const details = salesPage ? (
+    <Button asChild variant="outline" size="xl" className="w-full">
+      <a href={salesPage} target="_blank" rel="noopener noreferrer">
+        See full details <ArrowUpRight aria-hidden="true" className="size-4" />
+        <span className="sr-only"> on the sales page (opens in a new tab)</span>
+      </a>
+    </Button>
+  ) : null;
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,11 +282,14 @@ export function PurchasePanel({ plugin }: { plugin: Plugin }) {
         <AvailabilityBadge plugin={plugin} />
       </div>
       {checkout ? (
-        <Button asChild variant="brand" size="xl" className="w-full">
-          <a href={checkout} rel="noopener noreferrer">
-            <ShoppingBag aria-hidden="true" className="size-4" /> Buy now
-          </a>
-        </Button>
+        <div className="grid gap-2.5">
+          <Button asChild variant="brand" size="xl" className="w-full">
+            <a href={checkout} rel="noopener noreferrer">
+              <ShoppingBag aria-hidden="true" className="size-4" /> Buy now
+            </a>
+          </Button>
+          {details}
+        </div>
       ) : (
         <>
           <p className="type-copy text-muted-foreground">
@@ -278,14 +298,7 @@ export function PurchasePanel({ plugin }: { plugin: Plugin }) {
           </p>
           <div className="grid gap-2.5">
             <NotifyButton plugin={plugin} variant="brand" className="w-full" />
-            {plugin.salesPageUrl ? (
-              <Button asChild variant="outline" size="xl" className="w-full">
-                <a href={plugin.salesPageUrl} target="_blank" rel="noopener noreferrer">
-                  See full details <ArrowUpRight aria-hidden="true" className="size-4" />
-                  <span className="sr-only"> on the sales page (opens in a new tab)</span>
-                </a>
-              </Button>
-            ) : null}
+            {details}
           </div>
         </>
       )}

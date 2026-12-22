@@ -9,6 +9,7 @@
 
 import { RELEASE_9_LIVE_ON, withRelease9Milestone } from '@/lib/business/release-9';
 import { RENOR_WEB_PREVIEW_URL } from '@/lib/business/renor-links';
+import { RENOR_LABS_STORE_URL, STORE_OPEN } from '@/lib/business/store';
 
 export const STATUS = {
   live: { label: 'Live', tone: 'live', description: 'Available to use today.' },
@@ -349,10 +350,11 @@ export interface Channel {
 }
 
 /**
- * The Renor Labs shop home on Plug&Pay: the single source for every link to it.
- * Its /home page, because the bare domain returns 404 (checked 22 October 2026).
+ * The Renor Labs shop home on Plug&Pay: the shop's address (store.ts holds it, with the switch
+ * that says whether the shop is open). A visitor is only ever sent there while it is open:
+ * use `storeLink()` for a link, never this constant directly.
  */
-export const RENOR_LABS_STORE_URL = 'https://renorlabs.plugandpay.com/home';
+export { RENOR_LABS_STORE_URL };
 
 export const CHANNELS: readonly Channel[] = [
   {
@@ -408,10 +410,18 @@ export const CHANNELS: readonly Channel[] = [
 /** A channel whose URL is confirmed. */
 export type LinkedChannel = Channel & { url: string };
 
-/** The social links shown in the footer and on Contact, in display order. */
-export const SOCIAL_CHANNELS: readonly LinkedChannel[] = CHANNELS.filter(
-  (channel): channel is LinkedChannel => channel.social && channel.url !== null,
-);
+/**
+ * The links shown in the footer and on Contact, in display order. The shop joins them only while
+ * it is open (store.ts): a closed shop's pages lead to a checkout that cannot take an order.
+ */
+export function socialChannels(storeOpen: boolean = STORE_OPEN): readonly LinkedChannel[] {
+  return CHANNELS.filter(
+    (channel): channel is LinkedChannel =>
+      channel.social && channel.url !== null && (storeOpen || channel.id !== 'renor-labs'),
+  );
+}
+
+export const SOCIAL_CHANNELS: readonly LinkedChannel[] = socialChannels();
 
 /** Where the build is published: every channel except the shop. */
 export const JOURNEY_CHANNELS: readonly Channel[] = CHANNELS.filter(

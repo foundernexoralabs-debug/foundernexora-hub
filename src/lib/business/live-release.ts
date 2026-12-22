@@ -19,6 +19,8 @@
 // 15 December. A regeneration runs a function; at one hour the three pages could regenerate up to
 // 72 times a day, at six hours at most 12. A release ships about once a week, so the site names it
 // within six hours of going live, and a redeploy of the site names it at once.
+// Since 19 December 2026 /zero-to-proof reads it too (its build log adds production's release when
+// the written log lacks it), so four pages: at most 16 regenerations a day, each only when visited.
 //
 // The honesty rule: if production cannot be read, the result is `unavailable` and the pages show
 // NO release number, never the committed snapshot's. A snapshot is what the site was checked

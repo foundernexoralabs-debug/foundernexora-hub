@@ -50,6 +50,20 @@ export const INVENTED_EXAMPLES = {
   harbour: 'Harbour Lane Bikes is an invented example made for testing, not a customer.',
 } as const;
 
+/**
+ * Whose work the receipts show: ours. Every project named beside a receipt is a build we made to
+ * test Renor, so the label sits on each card, not only in the section's introduction (the audit of
+ * 19 December 2026: "Verified results" beside business names read as customer cases).
+ */
+export const TEST_BUILD = {
+  /** The chip on every receipt. */
+  label: 'Our own test build',
+  /** One sentence for the section's introduction. */
+  line: 'Every project named here is one we built ourselves to test Renor. The businesses are invented, and none is a customer.',
+  /** The same on one phone-width line. */
+  lineShort: 'All from our own test builds. None is a customer.',
+} as const;
+
 export type CaptureFrame = 'desktop' | 'phone' | 'card';
 
 export interface Capture {
@@ -330,8 +344,10 @@ export function byAvailability(items: readonly Capability[]): Capability[] {
 /* ── Receipts: quoted from the captures ────────────────────────────────────────────────────── */
 
 export interface Receipt {
-  /** Where in the app the words appear. */
-  where: string;
+  /** The room of the app the words appear in. */
+  room: string;
+  /** The test project on that screen and what it is, in our words; null when none is named. */
+  project: { name: string; what: string } | null;
   /** The words, exactly as they appear on screen. */
   quote: string;
   /** What it shows, in one line. */
@@ -341,25 +357,35 @@ export interface Receipt {
 
 export const RECEIPTS: readonly Receipt[] = [
   {
-    where: 'Website Builder · Harbour Lane Bikes',
+    room: 'Website Builder',
+    project: {
+      name: 'Harbour Lane Bikes',
+      what: 'an invented bike shop, built to test the Builder',
+    },
     quote: 'All 7 checks passed · 8/8 sections · 10/10 checks',
     meaning: 'A site is checked section by section before it is offered for publishing.',
     capture: CAPTURES.builder,
   },
   {
-    where: 'Code AI · Digital Bookshelf',
+    room: 'Code AI',
+    project: { name: 'Digital Bookshelf', what: 'a small app we asked Code AI to build as a test' },
     quote: 'index.html scrolls sideways on a 390px phone: the page is 672px wide',
     meaning: 'Checks catch real problems in the running app, and say exactly where.',
     capture: CAPTURES.code,
   },
   {
-    where: 'Notes · Larkspur Cycles',
+    room: 'Notes',
+    project: {
+      name: 'Larkspur Cycles',
+      what: 'an invented bike shop, used to test Notes and Tasks',
+    },
     quote: 'Tasks added from this note: 5.',
     meaning: 'An action says what it did, and offers Undo beside it.',
     capture: CAPTURES.notes,
   },
   {
-    where: 'Chat · Approvals',
+    room: 'Chat · Approvals',
+    project: null,
     quote: 'Anything Renor paused to ask you, on any of your devices.',
     meaning: 'A consequential step waits in one place until you approve or decline it.',
     capture: CAPTURES.approval,

@@ -14,6 +14,7 @@ import { BuildLogTeaser, HomeCta } from '@/components/custom/home';
 import { OperatorTools } from '@/components/custom/operator';
 import { ProofLedger } from '@/components/custom/proof';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
+import { WatchItWork } from '@/components/custom/watch';
 import {
   ConnectedLoop,
   HeroStage,
@@ -23,13 +24,14 @@ import {
 } from '@/components/custom/workspace';
 import { Button } from '@/components/ui/button';
 import appSnapshot from '@/lib/business/app-capabilities.snapshot.json';
+import { buildLogFor, notesByEntry, notesReleases } from '@/lib/business/build-log';
 import {
   CAPABILITIES,
   CAPABILITIES_CHECKED,
   CAPABILITIES_PATH,
   RENOR_APP_HOST,
 } from '@/lib/business/capabilities';
-import { RENOR_APP_URL } from '@/lib/business/ecosystem';
+import { MILESTONES, RENOR_APP_URL } from '@/lib/business/ecosystem';
 import {
   capWithProduction,
   currentReleaseName,
@@ -40,7 +42,7 @@ import {
 import { WHATS_NEW_PATH } from '@/lib/business/releases';
 import { SEARCH_DESCRIPTIONS } from '@/lib/business/search-identity';
 import { pageMetadata } from '@/lib/business/seo';
-import { CAPTURE, POSITIONING_LEDE } from '@/lib/business/workspace-story';
+import { CAPTURE, POSITIONING_LEDE, TEST_BUILD } from '@/lib/business/workspace-story';
 
 // Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
 export const dynamic = 'force-static';
@@ -70,6 +72,8 @@ export default async function HomePage() {
   const manifest = live.state === 'live' ? live.manifest : null;
   const lines = capWithProduction(CAPABILITIES, manifest);
   const proofManifest = manifest ?? parseManifest(appSnapshot);
+  // The build log, with production's release on top when the written log has no entry for it.
+  const buildLog = buildLogFor(live, MILESTONES);
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd />
@@ -92,7 +96,7 @@ export default async function HomePage() {
                 releaseName ? `${WHATS_NEW_PATH}#${releaseAnchor(releaseName)}` : WHATS_NEW_PATH
               }
               data-release={releaseName ?? undefined}
-              className="group inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 dark:bg-brand-500/10"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-500/35 bg-brand-50 px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:border-brand-500/60 lg:min-h-9 lg:px-3.5 dark:bg-brand-500/10"
             >
               {releaseName ? (
                 <>
@@ -233,7 +237,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Verified results ─────────────────────────────────────────── */}
+      {/* ── Receipts, from our own test builds ───────────────────────── */}
       <section
         id="proof"
         aria-labelledby="proof-title"
@@ -241,7 +245,7 @@ export default async function HomePage() {
       >
         <div className="ws-reveal mx-auto grid max-w-screen-xl gap-6 sm:gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <div>
-            <Eyebrow>Verified results</Eyebrow>
+            <Eyebrow>Receipts from our own test builds</Eyebrow>
             <h2 id="proof-title" className="mt-3 font-display type-heading text-balance sm:mt-4">
               Results you can check, not claims to trust.
             </h2>
@@ -253,6 +257,13 @@ export default async function HomePage() {
               <span className="sm:hidden">
                 What it checked, what it did and what waits on you, quoted from the screens above.
               </span>
+            </p>
+            <p
+              data-test-builds
+              className="mt-3 type-meta text-pretty text-muted-foreground sm:mt-4"
+            >
+              <span className="hidden sm:inline">{TEST_BUILD.line}</span>
+              <span className="sm:hidden">{TEST_BUILD.lineShort}</span>
             </p>
           </div>
           <ResultReceipts />
@@ -300,7 +311,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <BuildLogTeaser />
+      <WatchItWork />
+      <BuildLogTeaser entries={buildLog} notes={notesByEntry(buildLog, notesReleases(live))} />
       <HomeCta />
       <ExploreBand page="home" />
     </main>

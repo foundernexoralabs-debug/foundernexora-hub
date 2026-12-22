@@ -70,7 +70,7 @@ export function PageHero({
   byline?: ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20 lg:pt-28 lg:pb-24">
+    <section className="relative isolate overflow-hidden border-b border-border px-5 pt-10 pb-11 sm:px-8 sm:pt-24 sm:pb-20 lg:pt-28 lg:pb-24">
       <HeroGrid />
       <div
         className={cn(
@@ -80,10 +80,14 @@ export function PageHero({
       >
         <div>
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="mt-5 max-w-4xl font-display type-title text-balance">{title}</h1>
-          <div className="mt-6 max-w-2xl type-lead text-pretty text-muted-foreground">{lede}</div>
-          {byline ? <div className="mt-7">{byline}</div> : null}
-          {children ? <div className="mt-10 flex flex-wrap gap-3">{children}</div> : null}
+          <h1 className="mt-4 max-w-4xl font-display type-title text-balance max-sm:text-[2.375rem] sm:mt-5">
+            {title}
+          </h1>
+          <div className="mt-4 max-w-2xl type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem] sm:mt-6">
+            {lede}
+          </div>
+          {byline ? <div className="mt-5 sm:mt-7">{byline}</div> : null}
+          {children ? <div className="mt-7 flex flex-wrap gap-3 sm:mt-10">{children}</div> : null}
         </div>
         {aside}
       </div>
@@ -105,10 +109,15 @@ export function SectionHeading({
   return (
     <div className="max-w-3xl">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="mt-4 font-display type-heading text-balance">
+      <h2 id={id} className="mt-3 font-display type-heading text-balance sm:mt-4">
         {title}
       </h2>
-      {lede ? <p className="mt-5 type-lead text-pretty text-muted-foreground">{lede}</p> : null}
+      {/* The phone lead is the home page's: one size down, so a section's words fit a screen. */}
+      {lede ? (
+        <p className="mt-3 type-lead text-pretty text-muted-foreground max-sm:text-[1.0625rem] sm:mt-5">
+          {lede}
+        </p>
+      ) : null}
     </div>
   );
 }

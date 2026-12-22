@@ -187,3 +187,14 @@
   background: color-mix(in oklch, var(--kind) 16%, var(--card));
   color: var(--foreground);
 }
+
+/* Phones: entries sit a little closer, and a release entry's notes link (a 44px target) does not
+ * add its own height to the gap below it. */
+@media (max-width: 639.98px) {
+  .build-log-entry {
+    padding-bottom: 2rem;
+  }
+}
+.build-log-notes {
+  margin-bottom: -0.625rem;
+}

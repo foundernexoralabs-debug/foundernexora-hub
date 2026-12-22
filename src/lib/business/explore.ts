@@ -6,6 +6,7 @@
 // tests/unit/explore.test.ts checks every internal href resolves to a real page.
 import { BILLING_PATH } from '@/lib/business/billing';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
+import { STORE_COPY } from '@/lib/business/store';
 
 export type DestinationId =
   | 'renor'
@@ -124,8 +125,8 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   plugins: {
     title: 'Plugin Store',
-    text: 'Ready-to-use digital kits, starting with TradeLaunch for electricians. Opening soon.',
-    short: 'Ready-to-use kits · opening soon',
+    text: STORE_COPY.card,
+    short: STORE_COPY.cardShort,
     href: '/plugins',
     icon: 'bag',
   },
