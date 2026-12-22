@@ -66,9 +66,7 @@
           }
         ]
       },
-      "limits": [
-        "Not checked in a real run this release."
-      ],
+      "limits": ["Not checked in a real run this release."],
       "since": "Release 7"
     },
     {
@@ -210,9 +208,7 @@
           }
         ]
       },
-      "limits": [
-        "Not yet checked with a real key."
-      ],
+      "limits": ["Not yet checked with a real key."],
       "since": "Release 9"
     },
     {
@@ -278,9 +274,7 @@
           }
         ]
       },
-      "limits": [
-        "Larger apps can need another pass before they run."
-      ],
+      "limits": ["Larger apps can need another pass before they run."],
       "since": null
     },
     {
@@ -309,9 +303,7 @@
           }
         ]
       },
-      "limits": [
-        "A brief item without a check is reported as not verified, never as passed."
-      ],
+      "limits": ["A brief item without a check is reported as not verified, never as passed."],
       "since": null
     },
     {
@@ -439,9 +431,7 @@
           }
         ]
       },
-      "limits": [
-        "A built game is not yet proven to score points when played."
-      ],
+      "limits": ["A built game is not yet proven to score points when played."],
       "since": null
     },
     {
@@ -602,9 +592,7 @@
         "lastVerified": null,
         "evidence": []
       },
-      "limits": [
-        "Not available yet: export the ZIP and host it yourself."
-      ],
+      "limits": ["Not available yet: export the ZIP and host it yourself."],
       "since": null
     },
     {
@@ -758,9 +746,7 @@
           }
         ]
       },
-      "limits": [
-        "The link opens only for the account that owns the project."
-      ],
+      "limits": ["The link opens only for the account that owns the project."],
       "since": "Release 9"
     },
     {
@@ -957,9 +943,7 @@
           }
         ]
       },
-      "limits": [
-        "The answer card fix is covered by tests, not yet by a real call."
-      ],
+      "limits": ["The answer card fix is covered by tests, not yet by a real call."],
       "since": null
     },
     {
@@ -1099,9 +1083,7 @@
           }
         ]
       },
-      "limits": [
-        "Waiting on the Google Cloud setup: no real channel has been connected yet."
-      ],
+      "limits": ["Waiting on the Google Cloud setup: no real channel has been connected yet."],
       "since": "Release 9"
     },
     {
@@ -1154,9 +1136,7 @@
           }
         ]
       },
-      "limits": [
-        "A wait can take minutes when every free provider is at its limit."
-      ],
+      "limits": ["A wait can take minutes when every free provider is at its limit."],
       "since": "Release 8"
     },
     {
@@ -1209,9 +1189,7 @@
           }
         ]
       },
-      "limits": [
-        "The fix is in Release 9 and covered by tests, not yet by a real gateway."
-      ],
+      "limits": ["The fix is in Release 9 and covered by tests, not yet by a real gateway."],
       "since": null
     },
     {
@@ -1288,9 +1266,7 @@
           }
         ]
       },
-      "limits": [
-        "Backed by tests; no independent security review yet."
-      ],
+      "limits": ["Backed by tests; no independent security review yet."],
       "since": null
     },
     {
@@ -1396,9 +1372,7 @@
           }
         ]
       },
-      "limits": [
-        "Staying paired across browsers is new in Release 9 and covered by tests only."
-      ],
+      "limits": ["Staying paired across browsers is new in Release 9 and covered by tests only."],
       "since": "Release 8"
     },
     {
@@ -1530,9 +1504,7 @@
           }
         ]
       },
-      "limits": [
-        "Holding keys, tapping and dragging are new in Release 9."
-      ],
+      "limits": ["Holding keys, tapping and dragging are new in Release 9."],
       "since": null
     },
     {
@@ -1600,9 +1572,7 @@
         "lastVerified": null,
         "evidence": []
       },
-      "limits": [
-        "Not ready to install yet."
-      ],
+      "limits": ["Not ready to install yet."],
       "since": null
     },
     {
@@ -1702,9 +1672,7 @@
         "lastVerified": null,
         "evidence": []
       },
-      "limits": [
-        "Not on sale: payments are in test mode and there is no checkout."
-      ],
+      "limits": ["Not on sale: payments are in test mode and there is no checkout."],
       "since": null
     }
   ],

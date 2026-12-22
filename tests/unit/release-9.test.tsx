@@ -149,7 +149,9 @@ describe('What’s new: every release that shipped, in the app’s own words', (
     ]);
     expect(LATEST_RELEASE.date).toBe('2026-12-20');
     expect(LATEST_RELEASE.title).toBe('Release 11');
-    expect(releaseNotes(RELEASES.find((release) => release.title === 'Release 10')!)).toEqual(APP_RELEASE_10);
+    const release10 = RELEASES.find((release) => release.title === 'Release 10');
+    expect(release10).toBeDefined();
+    if (release10) expect(releaseNotes(release10)).toEqual(APP_RELEASE_10);
     const dates = RELEASES.map((release) => release.date);
     expect(dates).toEqual([...dates].sort().reverse());
   });
@@ -172,7 +174,11 @@ describe('with the switch on, Release 9 renders', () => {
     expect(text).toContain('Release 11: plans from your goals, and apps that stay working');
     expect(text).toContain('Release 10: your own free keys, and an Automations room');
     const { MILESTONES } = await import('../../src/lib/business/ecosystem');
-    expect(MILESTONES.some((m) => m.title === 'Release 9: full-screen on phones, and keys added from Chat')).toBe(true);
+    expect(
+      MILESTONES.some(
+        (m) => m.title === 'Release 9: full-screen on phones, and keys added from Chat',
+      ),
+    ).toBe(true);
     expect(MILESTONES.map((m) => m.date)).toEqual(
       [...MILESTONES.map((m) => m.date)].sort().reverse(),
     );

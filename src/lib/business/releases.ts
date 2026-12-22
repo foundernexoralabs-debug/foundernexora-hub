@@ -42,7 +42,7 @@ export const SHIPPED_RELEASES: readonly Release[] = [
     date: '2026-12-20',
     groups: notes(
       'Chat turns a broad goal into a step-by-step plan from your project, and built-in specialists bring the right expertise to each request.',
-      'Code AI keeps your app working: a change that would break it or wipe its look isn\'t kept, and an interrupted build resumes by itself on one of your devices.',
+      "Code AI keeps your app working: a change that would break it or wipe its look isn't kept, and an interrupted build resumes by itself on one of your devices.",
       'Checks tell the truth: no failed fix is shown as ready, past years and contradictions are flagged, and a false save claim from a local model on your Mac is corrected.',
       'Run now can run an automation on your Mac, and an open Automations page updates as runs finish.',
       'With Renor Bridge 1.12.1, your Mac runs your Shortcuts and works with your Safari and Chrome tabs, each only after you approve, and stays awake while it has work.',
