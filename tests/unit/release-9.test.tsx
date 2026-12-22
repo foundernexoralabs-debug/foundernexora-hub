@@ -130,12 +130,13 @@ describe('What’s new: every release that shipped, in the app’s own words', (
     'Renor installs as one app called Renor and updates itself on every device, and answers arrive sooner when an AI provider is slow.',
   ];
 
-  it('lists Releases 10 to 2, newest first by the day each went live', async () => {
+  it('lists Releases 11 to 2, newest first by the day each went live', async () => {
     vi.resetModules();
     const { RELEASES, LATEST_RELEASE, releaseNotes } = await import(
       '../../src/lib/business/releases'
     );
     expect(RELEASES.map((release) => release.title)).toEqual([
+      'Release 11',
       'Release 10',
       'Release 9',
       'Release 8',
@@ -146,8 +147,11 @@ describe('What’s new: every release that shipped, in the app’s own words', (
       'Release 3',
       'Release 2',
     ]);
-    expect(LATEST_RELEASE.date).toBe('2026-12-11');
-    expect(releaseNotes(LATEST_RELEASE)).toEqual(APP_RELEASE_10);
+    expect(LATEST_RELEASE.date).toBe('2026-12-20');
+    expect(LATEST_RELEASE.title).toBe('Release 11');
+    const release10 = RELEASES.find((release) => release.title === 'Release 10');
+    expect(release10).toBeDefined();
+    if (release10) expect(releaseNotes(release10)).toEqual(APP_RELEASE_10);
     const dates = RELEASES.map((release) => release.date);
     expect(dates).toEqual([...dates].sort().reverse());
   });
@@ -163,11 +167,18 @@ describe('What’s new: every release that shipped, in the app’s own words', (
 });
 
 describe('with the switch on, Release 9 renders', () => {
-  it('on the home page: in the build log, below the newer Release 10', async () => {
+  it('in the build log, below the newer Release 10 (the home page shows the newest two)', async () => {
     await withSwitch(LIVE_ON);
     const text = textOf(await renderPage('home'));
-    expect(text).toContain('Release 9: full-screen on phones, and keys added from Chat');
+    // Since Release 11 the home teaser's two newest entries are Releases 11 and 10; Release 9 stays in the full log.
+    expect(text).toContain('Release 11: plans from your goals, and apps that stay working');
+    expect(text).toContain('Release 10: your own free keys, and an Automations room');
     const { MILESTONES } = await import('../../src/lib/business/ecosystem');
+    expect(
+      MILESTONES.some(
+        (m) => m.title === 'Release 9: full-screen on phones, and keys added from Chat',
+      ),
+    ).toBe(true);
     expect(MILESTONES.map((m) => m.date)).toEqual(
       [...MILESTONES.map((m) => m.date)].sort().reverse(),
     );
@@ -204,7 +215,7 @@ describe('with the switch on, Release 9 renders', () => {
     expect(entry?.source.href).toBe('/renor/whats-new#release-9');
     const latest = KNOWLEDGE.find((item) => item.id === 'latest-release')?.answer ?? '';
     expect(latest).toMatch(
-      /^The newest release notes on this site are for Release 10, from 11 December 2026\./,
+      /^The newest release notes on this site are for Release 11, from 20 December 2026\./,
     );
     expect(latest).not.toMatch(/is the newest Renor release|live since/);
   });

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "release": {
-    "name": "Release 10",
-    "date": "2026-12-11"
+    "name": "Release 11",
+    "date": ""
   },
-  "generatedAt": "2026-12-11T12:46:46.265Z",
+  "generatedAt": "2026-12-21T00:29:30.361Z",
   "capabilities": [
     {
       "id": "chat.conversation",
@@ -116,9 +116,14 @@
       "name": "Reads the files you attach",
       "status": "live",
       "verification": {
-        "state": "tests-only",
-        "lastVerified": null,
+        "state": "verified-preview",
+        "lastVerified": "2026-10-21",
         "evidence": [
+          {
+            "kind": "real-run",
+            "ref": "Live preview check, 21 Oct 2026, build b71a64b: issue #20, comment 6314701421",
+            "note": "The implementer's own run on a preview: five files were asked about (an invoice photo, a chart, a PDF, a 319,000-character text read as an excerpt, and a follow-up about the PDF with no file attached). All five answers were right."
+          },
           {
             "kind": "unit-test",
             "ref": "test/attachments.test.mjs",
@@ -136,7 +141,9 @@
           }
         ]
       },
-      "limits": [],
+      "limits": [
+        "Last run live on 21 Oct 2026, on a build from before Releases 7 and 8 changed how files reach the model; it has not been run live again since. Tests cover the current path."
+      ],
       "since": null
     },
     {
@@ -988,6 +995,60 @@
       "since": null
     },
     {
+      "id": "youtube.thumbnail-studio",
+      "area": "youtube",
+      "name": "Thumbnail Studio: three YouTube thumbnail designs from one request",
+      "status": "preview",
+      "verification": {
+        "state": "tests-only",
+        "lastVerified": null,
+        "evidence": [
+          {
+            "kind": "unit-test",
+            "ref": "test/media-thumbnail.test.mjs",
+            "note": "Layout, headline contrast of at least 4.5:1, title-safe area and the YouTube file rules."
+          },
+          {
+            "kind": "unit-test",
+            "ref": "test/media-routing.test.mjs",
+            "note": "Which requests open the studio, and which go to the model instead."
+          }
+        ]
+      },
+      "limits": [
+        "Built and tested with mocked providers and local browser renders; no one has used it on a live deployment yet.",
+        "Regular 16:9 thumbnails only; Shorts (9:16) go to the model."
+      ],
+      "since": "Release 11"
+    },
+    {
+      "id": "chat.scene-3d",
+      "area": "chat",
+      "name": "Interactive 3D scenes from a request, with PNG and GLB download",
+      "status": "preview",
+      "verification": {
+        "state": "tests-only",
+        "lastVerified": null,
+        "evidence": [
+          {
+            "kind": "unit-test",
+            "ref": "test/media-scene-schema.test.mjs",
+            "note": "The scene is checked data, never code: size, depth and key limits."
+          },
+          {
+            "kind": "unit-test",
+            "ref": "test/media-routing.test.mjs",
+            "note": "Which requests open a 3D scene, and which go to the model instead."
+          }
+        ]
+      },
+      "limits": [
+        "Scenes are built from simple shapes; how good they look depends on the model.",
+        "Built and tested with mocked providers and local browser renders; not yet used on a live deployment."
+      ],
+      "since": "Release 11"
+    },
+    {
       "id": "youtube.short-clips",
       "area": "youtube",
       "name": "Short clips from a YouTube video",
@@ -1412,7 +1473,9 @@
           }
         ]
       },
-      "limits": [],
+      "limits": [
+        "A job runs while Renor is open in a tab on one of your devices. With Renor closed, a paired Mac that is on carries only this: a Chat job whose steps only read and write your notes and tasks, when the Mac has Renor Bridge 1.13.0 or later and a local model installed and running (that model decides each step; without one the job waits for Renor to be open on a device), and the Mac’s own jobs (asking a local model, checking your sites, a YouTube change you already approved). Code AI and Website Builder work, and any step that uses web search or a connected tool, need an open tab. With every tab closed and no paired Mac, nothing starts or continues work for you yet. What was interrupted is kept on record and can be continued when Renor is opened again."
+      ],
       "since": "Release 8"
     },
     {
@@ -1518,9 +1581,14 @@
       "name": "Save a Code AI project to your own GitHub repository: private, one commit per save, only what changed",
       "status": "preview",
       "verification": {
-        "state": "tests-only",
-        "lastVerified": null,
+        "state": "verified-preview",
+        "lastVerified": "2026-12-15",
         "evidence": [
+          {
+            "kind": "real-run",
+            "ref": "Sentinel live run sentinel-20261215-b15776, 15 Dec 2026: receipt on pull request #256, comment 7728759931 (docs/golden/results/sentinel/2026-12-15-sentinel-20261215-b15776.md, commit 6a12c7ca)",
+            "note": "Steps 2, 3 and 8: a pasted project in Code AI was saved after approval; the first save made a new private repository and committed the change to a renor/ branch, and a follow-up change became a second commit with the first one kept. Each commit was read back through Renor in a fresh browser session (git ls-remote cannot read a private repository)."
+          },
           {
             "kind": "unit-test",
             "ref": "test/code-github-save.test.mjs",
@@ -1542,7 +1610,7 @@
         "Text files only: at most 300 files, 1 MB a file and 10 MB a save.",
         "A change made on GitHub is kept and named, not brought into the project.",
         "Creating a repository needs a token allowed to create repositories; otherwise save to a repository you already have.",
-        "Not yet run against a real GitHub account."
+        "Proven on one test account in a preview run, not yet in production."
       ],
       "since": null
     },
@@ -1552,9 +1620,14 @@
       "name": "Ask Chat what changed in a repository, its open issues and pull requests, or whether CI passed; open an issue, a draft pull request or save a project after you approve",
       "status": "preview",
       "verification": {
-        "state": "tests-only",
-        "lastVerified": null,
+        "state": "verified-preview",
+        "lastVerified": "2026-12-15",
         "evidence": [
+          {
+            "kind": "real-run",
+            "ref": "Sentinel live run sentinel-20261215-b15776, 15 Dec 2026: receipt on pull request #256, comment 7728759931 (docs/golden/results/sentinel/2026-12-15-sentinel-20261215-b15776.md, commit 6a12c7ca)",
+            "note": "Steps 1, 4, 5 and 9 to 13: Chat said what it can do with GitHub, opened a draft pull request after approval, read its CI and what changed, resumed in a fresh session, refused a workflow file, repository settings and an unselected repository with nothing changed, said so when GitHub reads were held past their timeout, and made no second commit or pull request when the follow-up was sent again. Step 6 (the Vercel preview built from that commit) was blocked: the test repository has no Vercel project. The same 12 of 13 on four consecutive runs, on three builds."
+          },
           {
             "kind": "unit-test",
             "ref": "test/github-chat-actions.test.mjs",
@@ -1565,7 +1638,8 @@
       "limits": [
         "Recognised in English; other languages go through the model, which can call the same actions.",
         "Reads use the repository named in the message, or the one selected in Settings → Integrations.",
-        "Not yet run against a real GitHub account."
+        "Proven on one test account in a preview run, not yet in production. Previews built on Vercel from a commit could not be checked: the test token reaches no Vercel project for that repository.",
+        "Listing open issues and opening an issue were not part of the live run; tests cover them."
       ],
       "since": null
     },
@@ -1605,7 +1679,7 @@
   "source": {
     "kind": "production",
     "url": "https://app.renor.app/capabilities.json",
-    "appVersion": "bbe05e4c055191ea7703241325c261e645214906",
-    "fetchedAt": "2026-12-15T13:40:03.628Z"
+    "appVersion": "8e348e69c5dc28fbb5404da6a83e57d45ef528c8",
+    "fetchedAt": "2026-12-22T23:15:03.476Z"
   }
 }

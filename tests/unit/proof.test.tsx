@@ -148,7 +148,7 @@ describe('the pages show it', () => {
     const mod = await import('../../src/app/(custom)/renor/capabilities/page');
     const html = await renderPageModule(mod);
     expect(html).toContain('data-proof-ledger="snapshot"');
-    expect(textOf(html)).toMatch(/as last checked on 15 December 2026/i);
+    expect(textOf(html)).toMatch(/as last checked on 22 December 2026/i);
   });
 
   it('home: the honest-status band shows the same ledger, read from production', async () => {

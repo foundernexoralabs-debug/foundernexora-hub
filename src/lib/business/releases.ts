@@ -1,7 +1,8 @@
 // @polsia:user-owned — What's new: the Renor app's release notes, for /renor/whats-new.
 //
 // Shipped releases are copied word for word from the app's own What's new list
-// (src/release/whatsNew.js). Release 10 is checked against production's /version.json, which
+// (src/release/whatsNew.js). Release 11 is copied from production's /version.json notes (read on 22 December
+// 2026, app commit 8e348e69; its date is the app's own merge date, 20 December). Release 10 is checked against production's /version.json, which
 // carries the live release's notes (read on 15 December 2026, app commit bbe05e4c). Release 9's
 // notes live in release-9.ts behind its switch, which is on since 8 December 2026.
 //
@@ -35,6 +36,19 @@ const notes = (...items: string[]): readonly ReleaseNoteGroup[] => [{ title: '',
 
 /** Every release that is live or was live on app.renor.app, newest first. */
 export const SHIPPED_RELEASES: readonly Release[] = [
+  {
+    id: 'release-11',
+    title: 'Release 11',
+    date: '2026-12-20',
+    groups: notes(
+      'Chat turns a broad goal into a step-by-step plan from your project, and built-in specialists bring the right expertise to each request.',
+      "Code AI keeps your app working: a change that would break it or wipe its look isn't kept, and an interrupted build resumes by itself on one of your devices.",
+      'Checks tell the truth: no failed fix is shown as ready, past years and contradictions are flagged, and a false save claim from a local model on your Mac is corrected.',
+      'Run now can run an automation on your Mac, and an open Automations page updates as runs finish.',
+      'With Renor Bridge 1.12.1, your Mac runs your Shortcuts and works with your Safari and Chrome tabs, each only after you approve, and stays awake while it has work.',
+      'A GitHub token that never reached GitHub no longer pauses GitHub for you, and new repositories keep your files on a renor/ branch for a draft pull request.',
+    ),
+  },
   {
     id: 'release-10',
     title: 'Release 10',

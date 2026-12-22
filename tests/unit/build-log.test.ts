@@ -99,38 +99,39 @@ describe('build log and release data', () => {
   });
 
   it('adds the release production names when the log has no entry for it, in the app’s words', () => {
-    const added = liveReleaseMilestone(live('Release 11'), MILESTONES);
+    const added = liveReleaseMilestone(live('Release 12'), MILESTONES);
     expect(added).toEqual({
       date: '2026-12-20',
-      title: 'Release 11: live on app.renor.app',
+      title: 'Release 12: live on app.renor.app',
       detail: 'The first note, in the app’s words. The second note.',
       where: 'app',
       kind: 'shipped',
     } satisfies Milestone);
-    const log = buildLogFor(live('Release 11'), MILESTONES);
+    const log = buildLogFor(live('Release 12'), MILESTONES);
     expect(log).toHaveLength(MILESTONES.length + 1);
     expect(log[0]).toEqual(added);
     // Its notes link points at the anchor What's new gives the live release.
-    const notes = notesByEntry(log, notesReleases(live('Release 11')));
+    const notes = notesByEntry(log, notesReleases(live('Release 12')));
     expect(notes[milestoneKey(log[0] as Milestone)]).toEqual({
-      href: `${WHATS_NEW_PATH}#release-11`,
-      label: 'Release 11 notes',
+      href: `${WHATS_NEW_PATH}#release-12`,
+      label: 'Release 12 notes',
     });
   });
 
-  it('never names a release production did not: Release 11 is merged, not live', () => {
+  it('never names a release production did not: Release 12 is merged, not live', () => {
     // Production unreachable, or naming the release without a date or notes: nothing is added.
     expect(liveReleaseMilestone(down, MILESTONES)).toBeNull();
     expect(buildLogFor(down, MILESTONES)).toEqual([...MILESTONES]);
-    expect(liveReleaseMilestone(live('Release 11', { date: null }), MILESTONES)).toBeNull();
-    expect(liveReleaseMilestone(live('Release 11', { notes: [] }), MILESTONES)).toBeNull();
+    expect(liveReleaseMilestone(live('Release 12', { date: null }), MILESTONES)).toBeNull();
+    expect(liveReleaseMilestone(live('Release 12', { notes: [] }), MILESTONES)).toBeNull();
     // And the written log itself says nothing about a release that is not live yet.
-    expect(JSON.stringify(MILESTONES)).not.toMatch(/Release 1[1-9]\b/);
-    expect(JSON.stringify(RELEASES)).not.toMatch(/Release 1[1-9]\b/);
+    // Release 11 is live (22 December 2026); Release 12 is merged into its branch, not live.
+    expect(JSON.stringify(MILESTONES)).not.toMatch(/Release 1[2-9]\b/);
+    expect(JSON.stringify(RELEASES)).not.toMatch(/Release 1[2-9]\b/);
   });
 
   it('keeps the log newest first once an entry is added', () => {
-    const log = buildLogFor(live('Release 11'), MILESTONES);
+    const log = buildLogFor(live('Release 12'), MILESTONES);
     const dates = log.map((entry) => entry.date);
     expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
   });

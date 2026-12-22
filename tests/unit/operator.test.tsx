@@ -76,7 +76,7 @@ describe('the home page', () => {
     vi.resetModules();
     stubAppDown();
     const html = await home();
-    expect(html).toMatch(/Statuses as last checked on 15 December 2026/);
+    expect(html).toMatch(/Statuses as last checked on 22 December 2026/);
     expect(html).toContain('data-proof-ledger="snapshot"');
   });
 });

@@ -64,11 +64,11 @@ describe('statuses', () => {
     expect(status('models-paste-key')).toBe('preview');
   });
 
-  it('matches what production really ships (Release 10 on 15 December 2026), and no more', () => {
+  it('matches what production really ships (Release 11 on 22 December 2026), and no more', () => {
     const find = (id: string) => CAPABILITIES.find((c) => c.id === id);
     // The release the statuses were checked against is the committed snapshot's
     // (app-sync.test.ts holds the two together); it is never printed as "live now".
-    expect(CAPABILITIES_CHECKED.release).toBe('Release 10');
+    expect(CAPABILITIES_CHECKED.release).toBe('Release 11');
     // Mac pairing for background jobs shipped in Release 8: no longer planned, still being proven.
     const mac = find('code-computer-engine');
     expect(mac?.status).toBe('preview');
