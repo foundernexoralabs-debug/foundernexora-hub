@@ -234,6 +234,14 @@ export interface Milestone {
 
 const BASE_MILESTONES: readonly Milestone[] = [
   {
+    date: '2026-12-20',
+    title: 'Release 11: plans from your goals, and apps that stay working',
+    detail:
+      'Chat turns a broad goal into a step-by-step plan from your project, with built-in specialists for each request. Code AI keeps a working app working, and an interrupted build resumes by itself on one of your devices. Checks tell the truth about failed fixes, past years and contradictions. Your Mac runs automations, Shortcuts and browser tabs, each only after you approve.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
     date: '2026-12-11',
     title: 'Release 10: your own free keys, and an Automations room',
     detail:

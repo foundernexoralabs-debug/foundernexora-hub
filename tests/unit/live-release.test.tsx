@@ -289,8 +289,12 @@ describe('What’s new shows where “Live now” comes from', () => {
     const version = files['/version.json'] as { id: string };
     expect(text).toContain(`build ${version.id.slice(0, 7)}`);
     expect(text).toMatch(/read from its \/version\.json on \d{1,2} \w+ \d{4}/);
+    // Production names a date only when its release has one (Release 11 is served undated); never an invented one.
+    const served = (files['/version.json'] as { date?: string }).date;
     expect(text).toMatch(
-      new RegExp(`${SNAPSHOT_RELEASE} is live now, since \\d{1,2} \\w+ \\d{4}\\.`),
+      served
+        ? new RegExp(`${SNAPSHOT_RELEASE} is live now, since \\d{1,2} \\w+ \\d{4}\\.`)
+        : new RegExp(`${SNAPSHOT_RELEASE} is live now\\.`),
     );
   });
 

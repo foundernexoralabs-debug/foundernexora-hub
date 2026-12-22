@@ -51,9 +51,9 @@ export const CAPABILITY_STATUS: Record<CapabilityStatus, { label: string; descri
  * (live-release.ts). Kept as a literal so client bundles do not carry the whole snapshot.
  */
 export const CAPABILITIES_CHECKED = {
-  iso: '2026-12-15',
-  label: '15 December 2026',
-  release: 'Release 10',
+  iso: '2026-12-22',
+  label: '22 December 2026',
+  release: 'Release 11',
 } as const;
 
 export type CapabilityAreaId =
