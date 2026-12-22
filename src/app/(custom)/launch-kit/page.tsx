@@ -12,7 +12,6 @@ import {
   CONTACT_EMAIL,
   CONTACT_MAILTO,
   RENOR_APP_URL,
-  RENOR_LABS_STORE_URL,
   SOCIAL_CHANNELS,
 } from '@/lib/business/ecosystem';
 import {
@@ -26,6 +25,10 @@ import {
   tourImage,
 } from '@/lib/business/launch';
 import { pageMetadata } from '@/lib/business/seo';
+import { storeLink } from '@/lib/business/store';
+
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Renor launch kit — graphics, screenshots and press descriptions',
@@ -53,6 +56,7 @@ const SCREEN_FILES = [
 const wordCount = (text: string) => text.trim().split(/\s+/).length;
 
 export default function LaunchKitPage() {
+  const shop = storeLink();
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PageHero
@@ -303,7 +307,10 @@ export default function LaunchKitPage() {
               { href: RENOR_APP_URL, label: 'Open the Renor web preview', external: true },
               { href: '/renor/plans', label: 'Plans and prices', external: false },
               { href: '/plugins', label: 'Renor Plugin Store', external: false },
-              { href: RENOR_LABS_STORE_URL, label: 'Renor Labs shop on Plug&Pay', external: true },
+              // The Renor Labs shop is listed only while it is open (store.ts).
+              ...(shop
+                ? [{ href: shop, label: 'Renor Labs shop on Plug&Pay', external: true }]
+                : []),
             ].map((link) =>
               link.external ? (
                 <a

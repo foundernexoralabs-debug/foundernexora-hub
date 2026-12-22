@@ -13,9 +13,11 @@ import {
   RENOR_AREAS,
   SOCIAL_CHANNELS,
   STATUS,
+  socialChannels,
 } from '../../src/lib/business/ecosystem';
 import { PLANS } from '../../src/lib/business/plans';
 import { findPlugin } from '../../src/lib/business/plugins';
+import { STORE_OPEN } from '../../src/lib/business/store';
 import { navItems } from '../../src/lib/nav';
 
 const appDir = path.resolve(__dirname, '../../src/app');
@@ -97,15 +99,13 @@ describe('external links', () => {
     expect(urlOf('fiverr')).toBe('https://www.fiverr.com/abi_bim');
   });
 
-  it('lists the social links and the Renor Labs shop for the footer and Contact, all confirmed', () => {
-    expect(SOCIAL_CHANNELS.map((channel) => channel.id)).toEqual([
-      'youtube',
-      'tiktok',
-      'links',
-      'fiverr',
-      'renor-labs',
-    ]);
-    for (const channel of SOCIAL_CHANNELS) expect(channel.url.startsWith('https://')).toBe(true);
+  it('lists the social links for the footer and Contact, all confirmed, with the Renor Labs shop only while it is open', () => {
+    const social = ['youtube', 'tiktok', 'links', 'fiverr'];
+    expect(socialChannels(true).map((channel) => channel.id)).toEqual([...social, 'renor-labs']);
+    expect(socialChannels(false).map((channel) => channel.id)).toEqual(social);
+    expect(SOCIAL_CHANNELS).toEqual(socialChannels(STORE_OPEN));
+    for (const channel of socialChannels(true))
+      expect(channel.url.startsWith('https://')).toBe(true);
   });
 });
 

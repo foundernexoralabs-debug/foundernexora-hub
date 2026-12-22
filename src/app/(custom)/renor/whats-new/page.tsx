@@ -1,21 +1,30 @@
 // @polsia:user-owned — /renor/whats-new: the Renor app's release notes, newest first, in the words
-// each release shipped with. The newest release is the one live on app.renor.app (Release 8, since
-// 30 November 2026). The app's next release, Release 9, joins the top only when its switch is on
-// (src/lib/business/release-9.ts); until then nothing from it shows. Content: releases.ts.
-import { ArrowUpRight, FlaskConical } from 'lucide-react';
+// each release shipped with. Content: releases.ts. Which release is live now is read from
+// production (live-release.ts, refreshed at most hourly): that entry is marked "Live now", and a
+// release production names that releases.ts does not list yet is shown on top in the app's own
+// words. When production cannot be read, no release is called live.
+import { ArrowUpRight, FlaskConical, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { PageHero } from '@/components/custom/ecosystem';
 import { ExploreBand } from '@/components/custom/explore';
 import { RenorIdentityJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
+import { CAPABILITIES_PATH, RENOR_APP_HOST } from '@/lib/business/capabilities';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
 import { FOUNDER } from '@/lib/business/founder';
-import { LATEST_RELEASE, RELEASES, type Release, WHATS_NEW_PATH } from '@/lib/business/releases';
+import { currentReleaseName, getLiveRelease, type LiveRelease } from '@/lib/business/live-release';
+import { proofSummary } from '@/lib/business/proof';
+import { type Release, WHATS_NEW_PATH, whatsNewEntries } from '@/lib/business/releases';
 import { pageMetadata } from '@/lib/business/seo';
 import { cn } from '@/lib/utils';
 
-const DESCRIPTION = `What changed in Renor, release by release, in plain words. ${LATEST_RELEASE.title} is the release live on app.renor.app now.`;
+const DESCRIPTION =
+  'What changed in Renor, release by release, in plain words, with the release live on app.renor.app marked.';
+
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
   title: 'What’s new in Renor',
@@ -32,7 +41,24 @@ const longDate = new Intl.DateTimeFormat('en-GB', {
 
 const formatDate = (iso: string) => longDate.format(new Date(`${iso}T00:00:00Z`));
 
-function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }) {
+/** Where "Live now" comes from: production's own /version.json, as read for this page. */
+interface LiveReceipt {
+  build: string | null;
+  builtAt: string | null;
+  readAt: string;
+}
+
+function ReleaseEntry({
+  release,
+  featured,
+  live,
+  receipt,
+}: {
+  release: Release;
+  featured: boolean;
+  live: boolean;
+  receipt?: LiveReceipt;
+}) {
   const headingId = `${release.id}-title`;
   return (
     <article
@@ -45,10 +71,12 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
           {release.title}
         </h2>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 type-meta text-muted-foreground">
-          <time dateTime={release.date} className="type-mono">
-            {formatDate(release.date)}
-          </time>
-          {latest ? (
+          {release.date ? (
+            <time dateTime={release.date} className="type-mono">
+              {formatDate(release.date)}
+            </time>
+          ) : null}
+          {live ? (
             <span className="status-badge" data-tone="live">
               <span aria-hidden="true" className="status-badge-dot" />
               Live now
@@ -60,11 +88,11 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
       <div
         className={cn(
           'min-w-0',
-          latest &&
+          featured &&
             'whats-new-latest relative isolate overflow-hidden rounded-panel border border-border bg-card p-6 shadow-lg sm:p-9',
         )}
       >
-        {latest ? (
+        {featured ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-32 -right-32 -z-10 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-500)_22%,transparent),transparent_66%)]"
@@ -103,6 +131,31 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
           ))}
         </div>
 
+        {live && receipt ? (
+          <p
+            data-live-receipt=""
+            className="mt-9 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-5 type-meta text-muted-foreground"
+          >
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-live" />
+            <span>
+              Live on {RENOR_APP_HOST}: read from its /version.json on{' '}
+              <time dateTime={receipt.readAt}>{formatDate(receipt.readAt.slice(0, 10))}</time>
+              {receipt.build ? (
+                <>
+                  , build <code className="type-mono text-foreground">{receipt.build}</code>
+                </>
+              ) : null}
+              {receipt.builtAt ? (
+                <>
+                  , built{' '}
+                  <time dateTime={receipt.builtAt}>{formatDate(receipt.builtAt.slice(0, 10))}</time>
+                </>
+              ) : null}
+              .
+            </span>
+          </p>
+        ) : null}
+
         {release.stillProving?.length ? (
           <section
             aria-labelledby={`${release.id}-proving`}
@@ -129,7 +182,104 @@ function ReleaseEntry({ release, latest }: { release: Release; latest: boolean }
   );
 }
 
-export default function WhatsNewPage() {
+/**
+ * Beside the hero: what is on app.renor.app right now, read from its own files. When production
+ * cannot be read it says so and names nothing (live-release.ts, the honesty rule).
+ */
+function OnTheAppNow({ live }: { live: LiveRelease }) {
+  if (live.state !== 'live')
+    return (
+      <aside
+        aria-labelledby="on-app-title"
+        data-on-app="unavailable"
+        className="rounded-3xl border border-dashed border-line-strong bg-card/70 p-6 sm:p-7"
+      >
+        <h2 id="on-app-title" className="text-sm font-semibold tracking-[0.12em] uppercase">
+          On {RENOR_APP_HOST} now
+        </h2>
+        <p className="mt-4 type-copy text-pretty text-muted-foreground">
+          The live app could not be read just now, so no release is named here. The notes below are
+          every release that has shipped.
+        </p>
+      </aside>
+    );
+  const summary = live.manifest ? proofSummary(live.manifest) : null;
+  const facts: ({ term: string; detail: ReactNode } | null)[] = [
+    live.date ? { term: 'Live since', detail: formatDate(live.date) } : null,
+    live.appVersion
+      ? {
+          term: 'Build',
+          detail: <code className="type-mono">{live.appVersion.slice(0, 7)}</code>,
+        }
+      : null,
+    live.notes.length
+      ? {
+          term: 'In this release',
+          detail: `${live.notes.length} ${live.notes.length === 1 ? 'note' : 'notes'}`,
+        }
+      : null,
+    summary
+      ? {
+          term: 'Capabilities',
+          detail: (
+            <Link
+              href={`${CAPABILITIES_PATH}#how-we-decide`}
+              className="font-semibold text-link underline-offset-4 hover:underline"
+            >
+              {summary.total}, {summary.realRuns} through a real run
+            </Link>
+          ),
+        }
+      : null,
+  ];
+  return (
+    <aside
+      aria-labelledby="on-app-title"
+      data-on-app={live.name}
+      className="relative isolate overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-lg sm:p-7"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--live)_18%,transparent),transparent_66%)]"
+      />
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="on-app-title" className="text-sm font-semibold tracking-[0.12em] uppercase">
+          On {RENOR_APP_HOST} now
+        </h2>
+        <span className="status-badge" data-tone="live">
+          <span aria-hidden="true" className="status-badge-dot" />
+          Live
+        </span>
+      </div>
+      <p className="mt-5 font-display text-5xl leading-none font-semibold tracking-tight sm:text-6xl">
+        {live.name}
+      </p>
+      <dl className="mt-6 grid gap-3 border-t border-border pt-5">
+        {facts.map((fact) =>
+          fact ? (
+            <div key={fact.term} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
+              <dt className="type-meta text-muted-foreground">{fact.term}</dt>
+              <dd className="type-meta font-medium text-foreground">{fact.detail}</dd>
+            </div>
+          ) : null,
+        )}
+      </dl>
+      <p className="mt-5 type-meta text-pretty text-muted-foreground">
+        Read from the app’s own /version.json and /capabilities.json on{' '}
+        <time dateTime={live.readAt}>{formatDate(live.readAt.slice(0, 10))}</time>.
+      </p>
+    </aside>
+  );
+}
+
+/** Re-read the live release at most once every six hours (ISR): LIVE_RELEASE_REVALIDATE. */
+export const revalidate = 21600;
+
+export default async function WhatsNewPage() {
+  const live = await getLiveRelease();
+  const liveName = currentReleaseName(live);
+  const { entries, liveId } = whatsNewEntries(live);
+  const newest = entries[0] as Release;
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <RenorIdentityJsonLd
@@ -138,19 +288,26 @@ export default function WhatsNewPage() {
           name: 'What’s new in Renor',
           description: DESCRIPTION,
           trail: [{ name: 'Renor AI', path: '/renor' }],
-          dateModified: LATEST_RELEASE.date,
+          dateModified: entries.find((release) => release.date)?.date,
         }}
       />
       <PageHero
         eyebrow="What’s new"
         title="What changed in Renor, release by release."
+        aside={<OnTheAppNow live={live} />}
         lede={
           <>
-            Every release of the Renor app, in the words it shipped with. Only what is live is
-            listed.{' '}
-            <strong className="font-semibold text-foreground">
-              {LATEST_RELEASE.title} is live now.
-            </strong>
+            Every release of the Renor app, in the words it shipped with. Only what has shipped is
+            listed.
+            {liveName ? (
+              <>
+                {' '}
+                <strong className="font-semibold text-foreground">
+                  {liveName} is live now
+                  {live.state === 'live' && live.date ? `, since ${formatDate(live.date)}` : ''}.
+                </strong>
+              </>
+            ) : null}
           </>
         }
       >
@@ -161,14 +318,28 @@ export default function WhatsNewPage() {
           </a>
         </Button>
         <Button asChild variant="outline" size="xl">
-          <a href={`#${LATEST_RELEASE.id}`}>Read {LATEST_RELEASE.title}</a>
+          <a href={`#${liveId ?? newest.id}`}>Read {liveId ? liveName : 'the newest notes'}</a>
         </Button>
       </PageHero>
 
       <section aria-label="Releases" className="px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-screen-xl">
-          {RELEASES.map((release, index) => (
-            <ReleaseEntry key={release.id} release={release} latest={index === 0} />
+          {entries.map((release, index) => (
+            <ReleaseEntry
+              key={release.id}
+              release={release}
+              featured={liveId ? release.id === liveId : index === 0}
+              live={release.id === liveId}
+              receipt={
+                live.state === 'live'
+                  ? {
+                      build: live.appVersion ? live.appVersion.slice(0, 7) : null,
+                      builtAt: live.builtAt,
+                      readAt: live.readAt,
+                    }
+                  : undefined
+              }
+            />
           ))}
           <p className="mt-6 border-t border-border pt-8 type-meta text-muted-foreground">
             Before Release 2, Renor’s progress is in{' '}

@@ -18,6 +18,9 @@ import {
 } from '@/lib/business/launch';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Renor 60-second film storyboard',
   description:

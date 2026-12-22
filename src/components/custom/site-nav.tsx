@@ -23,6 +23,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { companyName } from '@/lib/brand';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
+import { STORE_OPEN } from '@/lib/business/store';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 import { siteName } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -335,9 +336,10 @@ export function SiteNav() {
             ))}
           </div>
 
-          {/* Phones: the Ask Renor launcher docks here (OrbLauncher, LAUNCHER_DOCK), so it never
-              floats over the page's text. The space is held from the first paint. */}
-          <div data-orb-dock className="flex size-11 items-center justify-center sm:hidden" />
+          {/* Phones: the Ask Renor launcher docks here as an "Ask" pill (OrbLauncher,
+              LAUNCHER_DOCK), so it never floats over the page's text and the header shows one
+              orb, the mark. Its 72 by 44px space is held from the first paint. */}
+          <div data-orb-dock className="flex h-11 w-18 items-center justify-center sm:hidden" />
 
           {/* Always visible */}
           <ThemeToggle className="size-11 lg:size-9" />
@@ -459,8 +461,9 @@ export function SiteNav() {
   );
 }
 
+// 44px targets on phones and tablets (touch); the denser 36px rows only from 1024px (pointer).
 const FOOTER_LINK =
-  'inline-flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-9';
+  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm text-[0.9375rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline lg:min-h-9';
 
 const FOOTER_HEADING = 'text-sm font-semibold tracking-[0.1em] text-foreground uppercase';
 
@@ -487,6 +490,7 @@ function FooterLinks({ items, className }: { items: readonly NavItem[]; classNam
 }
 
 export function SiteFooter() {
+  const year = new Date().getFullYear();
   const isAuthenticated = useIsAuthenticated();
   const footer = visibleItems('footer', isAuthenticated);
   if (footer.length === 0) return null;
@@ -543,7 +547,7 @@ export function SiteFooter() {
           ) : null}
           <div className="mt-5 sm:mt-8">
             <p id="footer-follow" className={FOOTER_HEADING}>
-              Follow and shop
+              {STORE_OPEN ? 'Follow and shop' : 'Follow'}
             </p>
             <nav aria-labelledby="footer-follow">
               <SocialLinks className="mt-3" />
@@ -577,11 +581,13 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 type-meta text-muted-foreground sm:px-8">
           <p className="py-2">
-            © {new Date().getFullYear()} {companyName}. Renor is in preview.
+            {/* Pages are prerendered at build, so the year is the build's year until the next
+                deploy; suppressHydrationWarning keeps a New Year visit free of a mismatch. */}
+            <span suppressHydrationWarning>© {year}</span> {companyName}. Renor is in preview.
           </p>
           <a
             href={CONTACT_MAILTO}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline lg:min-h-0"
           >
             <span className="sr-only">Email </span>
             {CONTACT_EMAIL}

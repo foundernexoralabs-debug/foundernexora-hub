@@ -13,12 +13,14 @@ import {
   formatTimecode,
   HOW_IT_WORKS,
   LAUNCH_GRAPHICS,
+  LAUNCH_LINKS,
   LAUNCH_SOCIAL_IMAGE,
   STORYBOARD,
   TOUR,
   tourImage,
 } from '../../src/lib/business/launch';
 import { pageMetadata } from '../../src/lib/business/seo';
+import { storeLink } from '../../src/lib/business/store';
 import { navItems } from '../../src/lib/nav';
 
 const root = path.resolve(__dirname, '../..');
@@ -198,16 +200,19 @@ describe('tester invitation', () => {
 });
 
 describe('launch pages stay connected', () => {
-  it('link the Plugin Store and the Renor Labs shop from the introduction and the launch kit', () => {
+  it('link the Plugin Store from the introduction and the launch kit, and the Renor Labs shop only through its switch', () => {
     for (const page of [
       'src/app/(custom)/renor/page.tsx',
       'src/app/(custom)/launch-kit/page.tsx',
     ]) {
       const source = read(page);
       expect(source, page).toContain('/plugins');
-      expect(source, page).toContain('RENOR_LABS_STORE_URL');
+      // The shop link comes from storeLink() (store.ts), which is null while the shop is closed.
+      expect(source, page).toContain('storeLink()');
+      expect(source, page).not.toContain('RENOR_LABS_STORE_URL');
     }
     expect(RENOR_LABS_STORE_URL).toBe('https://renorlabs.plugandpay.com/home');
+    expect(LAUNCH_LINKS.storeUrl).toBe(storeLink());
   });
 
   it('are in the navigation, so they are reachable and in the sitemap', () => {
