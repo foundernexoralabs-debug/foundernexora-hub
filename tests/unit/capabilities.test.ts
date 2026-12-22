@@ -40,7 +40,9 @@ describe('statuses', () => {
   it('says what each status means, and planned means you cannot use it today', () => {
     expect(CAPABILITY_STATUS.planned.description).toMatch(/not in the app yet/i);
     expect(CAPABILITY_STATUS.preview.description).toMatch(/still being proven/i);
-    expect(CAPABILITY_STATUS.live.description).toMatch(/real run/i);
+    // "Live" means usable by everyone; how far each line is proven is shown beside it and must
+    // not be promised by the word alone (tests/unit/proof.test.tsx).
+    expect(CAPABILITY_STATUS.live.description).toMatch(/in the renor app today, for everyone/i);
   });
 
   it('never describes a planned item as available', () => {
@@ -58,13 +60,15 @@ describe('statuses', () => {
     expect(status('builder-publish')).toBe('planned');
     expect(status('access-desktop')).toBe('planned');
     expect(status('access-extensions')).toBe('planned');
-    // In the app's next release (Release 9), not live yet: planned until its switch is on.
-    expect(status('models-paste-key')).toBe('planned');
+    // Release 9 brought "Paste any key" (the app's chat.key-card): preview, never straight to live.
+    expect(status('models-paste-key')).toBe('preview');
   });
 
-  it('matches what Release 8 (live since 30 November 2026) really shipped, and no more', () => {
+  it('matches what production really ships (Release 10 on 15 December 2026), and no more', () => {
     const find = (id: string) => CAPABILITIES.find((c) => c.id === id);
-    expect(CAPABILITIES_CHECKED.release).toBe('Release 8');
+    // The release the statuses were checked against is the committed snapshot's
+    // (app-sync.test.ts holds the two together); it is never printed as "live now".
+    expect(CAPABILITIES_CHECKED.release).toBe('Release 10');
     // Mac pairing for background jobs shipped in Release 8: no longer planned, still being proven.
     const mac = find('code-computer-engine');
     expect(mac?.status).toBe('preview');

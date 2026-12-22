@@ -8,7 +8,8 @@
 //   - the 25/50/100-word descriptions are exactly that long;
 //   - the storyboard adds up to 60 seconds and every shot names a real screen;
 //   - the tester invitation is a mailto to the one public address: there is no form backend.
-import { CONTACT_EMAIL, RENOR_LABS_STORE_URL, STATUS } from '@/lib/business/ecosystem';
+import { CONTACT_EMAIL, STATUS } from '@/lib/business/ecosystem';
+import { storeLink } from '@/lib/business/store';
 
 /* ── Feature status ────────────────────────────────────────────────────── */
 
@@ -547,7 +548,8 @@ export function betaMailto(request: BetaRequest = {}): string {
 }
 
 export const LAUNCH_LINKS = {
-  storeUrl: RENOR_LABS_STORE_URL,
+  /** The Renor Labs shop, or null while it is closed (store.ts). */
+  storeUrl: storeLink(),
   plugins: '/plugins',
   launchKit: '/launch-kit',
   storyboard: '/launch-kit/storyboard',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsp, buildStaticCsp } from '@/lib/csp';
+import { buildCsp, buildStaticCsp, FRAME_SOURCES } from '@/lib/csp';
 
 // Locks the platform CSP posture so a future edit can't silently re-tighten
 // style-src (breaks Radix/shadcn in prod) or loosen script-src (XSS regression).
@@ -89,5 +89,17 @@ describe('buildStaticCsp', () => {
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("form-action 'self'");
     expect(directive(csp, 'style-src')).toBe("style-src 'self' 'unsafe-inline'");
+  });
+
+  // "Watch it work" plays a film in YouTube's privacy-enhanced player when a visitor presses
+  // play. That one host may be framed and nothing else: no wildcard, no youtube.com (the
+  // cookie-setting player), and no script host is added for it.
+  it('allows frames from the privacy-enhanced YouTube player only', () => {
+    expect(FRAME_SOURCES).toEqual(['https://www.youtube-nocookie.com']);
+    for (const csp of [buildStaticCsp(false), buildCsp('n', false)]) {
+      expect(directive(csp, 'frame-src')).toBe('frame-src https://www.youtube-nocookie.com');
+      expect(csp).not.toMatch(/frame-src[^;]*\*/);
+      expect(directive(csp, 'script-src')).not.toMatch(/youtube|google|ytimg/);
+    }
   });
 });
