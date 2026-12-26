@@ -347,7 +347,7 @@ export const MILESTONE_WHERE = {
  * page says so instead of guessing a handle that might belong to someone else.
  */
 export interface Channel {
-  id: 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
+  id: 'linkedin' | 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
   name: string;
   /** Short label for icon-only links, e.g. "Zero to Proof on YouTube". */
   label: string;
@@ -365,6 +365,15 @@ export interface Channel {
 export { RENOR_LABS_STORE_URL };
 
 export const CHANNELS: readonly Channel[] = [
+  {
+    // The Renor company page, created by the founder on 24 December 2026 (page id 144300698).
+    id: 'linkedin',
+    name: 'LinkedIn',
+    label: 'Renor on LinkedIn',
+    purpose: 'Renor’s company page: every release, milestone and lesson, as it lands.',
+    url: 'https://www.linkedin.com/company/renor-app',
+    social: true,
+  },
   {
     id: 'youtube',
     name: 'YouTube',

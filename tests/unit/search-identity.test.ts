@@ -216,8 +216,9 @@ describe('FounderLab, the organisation', () => {
   it('links its own checked profiles, and not the founder’s personal freelance page', () => {
     const sameAs = organization.sameAs as string[];
     expect(sameAs).toEqual([...ORGANIZATION_PROFILES]);
-    for (const id of ['youtube', 'tiktok', 'links', 'renor-labs'] as const)
+    for (const id of ['linkedin', 'youtube', 'tiktok', 'links', 'renor-labs'] as const)
       expect(sameAs).toContain(CHANNELS.find((channel) => channel.id === id)?.url);
+    expect(sameAs).toContain('https://www.linkedin.com/company/renor-app');
     expect(sameAs).toContain(GITHUB_ACCOUNT_URL);
     expect(GITHUB_ACCOUNT_URL).toBe('https://github.com/foundernexoralabs-debug');
     expect(sameAs.some((url) => /fiverr/i.test(url))).toBe(false);

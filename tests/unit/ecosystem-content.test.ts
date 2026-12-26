@@ -99,8 +99,15 @@ describe('external links', () => {
     expect(urlOf('fiverr')).toBe('https://www.fiverr.com/abi_bim');
   });
 
+  it('links the Renor company page on LinkedIn the founder created on 24 December 2026', () => {
+    const linkedin = CHANNELS.find((channel) => channel.id === 'linkedin');
+    expect(linkedin?.url).toBe('https://www.linkedin.com/company/renor-app');
+    expect(linkedin?.social).toBe(true);
+    expect(linkedin?.label).toBe('Renor on LinkedIn');
+  });
+
   it('lists the social links for the footer and Contact, all confirmed, with the Renor Labs shop only while it is open', () => {
-    const social = ['youtube', 'tiktok', 'links', 'fiverr'];
+    const social = ['linkedin', 'youtube', 'tiktok', 'links', 'fiverr'];
     expect(socialChannels(true).map((channel) => channel.id)).toEqual([...social, 'renor-labs']);
     expect(socialChannels(false).map((channel) => channel.id)).toEqual(social);
     expect(SOCIAL_CHANNELS).toEqual(socialChannels(STORE_OPEN));

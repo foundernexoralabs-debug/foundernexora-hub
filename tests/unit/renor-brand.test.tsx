@@ -89,7 +89,7 @@ describe('titles and link previews', () => {
   it('append Renor to every page title and name Renor as the Open Graph site', () => {
     const meta = pageMetadata({ title: 'Projects', description: 'All projects.', path: '/x' });
     expect(meta.openGraph).toMatchObject({ siteName: 'Renor', title: 'Projects · Renor' });
-    expect(JSON.stringify(meta.openGraph)).toContain('"alt":"Renor by FounderLab"');
+    expect(JSON.stringify(meta.openGraph)).toContain('"alt":"Renor — Think it. Build it. Keep it."');
   });
 
   it('do not repeat Renor when the title already names it', () => {
