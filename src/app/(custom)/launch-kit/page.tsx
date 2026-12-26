@@ -12,7 +12,6 @@ import {
   CONTACT_EMAIL,
   CONTACT_MAILTO,
   RENOR_APP_URL,
-  RENOR_LABS_STORE_URL,
   SOCIAL_CHANNELS,
 } from '@/lib/business/ecosystem';
 import {
@@ -26,21 +25,24 @@ import {
   tourImage,
 } from '@/lib/business/launch';
 import { pageMetadata } from '@/lib/business/seo';
+import { storeLink } from '@/lib/business/store';
+
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Renor launch kit — graphics, screenshots and press descriptions',
   description:
-    'Everything to share or write about Renor by FounderLab: launch graphics, real screenshots, 25, 50 and 100-word descriptions, the 60-second film storyboard and press contact.',
+    'Everything to share or write about Renor: launch graphics, real screenshots, 25, 50 and 100-word descriptions, the 60-second film storyboard and press contact.',
   path: '/launch-kit',
   socialTitle: 'Renor launch kit',
   image: LAUNCH_SOCIAL_IMAGE,
 });
 
 const FACTS = [
-  ['Product', 'Renor'],
-  ['Made by', 'FounderLab'],
+  ['Name', 'Renor, the product and the company behind it'],
   ['What it is', 'An AI workspace for conversations, coding, websites and ongoing projects'],
-  ['Status', 'In preview, free to start, with a private beta'],
+  ['Status', 'In preview, free to start, open to everyone'],
   ['Where', 'In the browser'],
   ['Plans', 'Free today. Pro £12, Plus £29 and Max £79 a month, not on sale yet'],
 ] as const;
@@ -53,6 +55,7 @@ const SCREEN_FILES = [
 const wordCount = (text: string) => text.trim().split(/\s+/).length;
 
 export default function LaunchKitPage() {
+  const shop = storeLink();
   return (
     <main id="main" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       <PageHero
@@ -299,11 +302,14 @@ export default function LaunchKitPage() {
           </div>
           <div className="grid gap-4 self-start">
             {[
-              { href: '/renor', label: 'Renor: features, tour and private beta', external: false },
+              { href: '/renor', label: 'Renor: features, tour and testers', external: false },
               { href: RENOR_APP_URL, label: 'Open the Renor web preview', external: true },
               { href: '/renor/plans', label: 'Plans and prices', external: false },
               { href: '/plugins', label: 'Renor Plugin Store', external: false },
-              { href: RENOR_LABS_STORE_URL, label: 'Renor Labs shop on Plug&Pay', external: true },
+              // The Renor Labs shop is listed only while it is open (store.ts).
+              ...(shop
+                ? [{ href: shop, label: 'Renor Labs shop on Plug&Pay', external: true }]
+                : []),
             ].map((link) =>
               link.external ? (
                 <a

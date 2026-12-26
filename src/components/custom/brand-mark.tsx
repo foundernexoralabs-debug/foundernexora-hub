@@ -1,4 +1,4 @@
-// @polsia:user-owned — the FounderLab mark: Renor's living orb, beside the site name in the
+// @polsia:user-owned — the Renor mark: Renor's living orb, beside the site name in the
 // header and footer. It is the Renor app's own orb (founder-orb.tsx, the approved picture drawn
 // by the app's canvas engine) at the app's compact mark size, framed the way the app frames its
 // sidebar mark (RenorMark, "on"). The favicon and apple-touch icon are made from the same

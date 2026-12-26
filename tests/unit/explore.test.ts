@@ -40,7 +40,7 @@ const PAGE_ROUTE: Partial<Record<ExplorePage, string>> = {
   terms: '/terms',
 };
 
-describe('Explore FounderLab destinations', () => {
+describe('Explore Renor destinations', () => {
   it('internal destinations resolve to real pages; external ones are the verified Renor app', () => {
     for (const [id, destination] of Object.entries(DESTINATIONS)) {
       if (destination.external) {
@@ -68,6 +68,18 @@ describe('Explore FounderLab destinations', () => {
   it('pages do not all end with the same block', () => {
     const signatures = new Set(Object.values(EXPLORE).map((set) => set.destinations.join(',')));
     expect(signatures.size).toBeGreaterThan(Object.keys(EXPLORE).length / 2);
+  });
+
+  it('gives every destination a short phone line that never claims more than its text', () => {
+    for (const [id, destination] of Object.entries(DESTINATIONS)) {
+      expect(destination.short.length, id).toBeGreaterThan(8);
+      expect(destination.short.length, id).toBeLessThanOrEqual(44);
+      expect(destination.short, id).not.toBe(destination.text);
+    }
+    // Lifetime is priced, not on sale; nothing can be bought yet.
+    expect(DESTINATIONS.plans.short).toContain('not on sale');
+    expect(DESTINATIONS.billing.short).toMatch(/nothing can be bought/i);
+    expect(DESTINATIONS.plugins.short).toMatch(/opening soon/i);
   });
 
   it('every destination is suggested somewhere', () => {

@@ -20,7 +20,15 @@ describe('pageMetadata', () => {
       title: 'Plans · Renor',
       description: 'Proposed plans.',
     });
-    expect(JSON.stringify(meta.openGraph)).toContain('/opengraph-image');
+    expect(meta.openGraph?.images).toEqual([
+      {
+        url: '/og/renor-link-preview.png',
+        width: 1200,
+        height: 630,
+        alt: 'Renor — Think it. Build it. Keep it.',
+        type: 'image/png',
+      },
+    ]);
     expect(meta.twitter).toMatchObject({
       card: 'summary_large_image',
       title: 'Plans · Renor',
@@ -29,13 +37,26 @@ describe('pageMetadata', () => {
 
   it('keeps an absolute title exactly as given', () => {
     const meta = pageMetadata({
-      title: 'Renor by FounderLab',
+      title: 'Renor — your intelligent workspace for building, managing and growing',
       description: 'Home.',
       path: '/',
       absolute: true,
     });
-    expect(meta.title).toEqual({ absolute: 'Renor by FounderLab' });
-    expect(meta.openGraph?.title).toBe('Renor by FounderLab');
+    expect(meta.title).toEqual({
+      absolute: 'Renor — your intelligent workspace for building, managing and growing',
+    });
+    expect(meta.openGraph?.title).toBe(
+      'Renor — your intelligent workspace for building, managing and growing',
+    );
+  });
+});
+
+describe('the site-wide link preview image', () => {
+  it('is a real 1200 × 630 PNG in public/, the orb card from the official brand kit', () => {
+    const png = readFileSync(path.join(process.cwd(), 'public/og/renor-link-preview.png'));
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
   });
 });
 

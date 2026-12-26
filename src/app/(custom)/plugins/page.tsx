@@ -20,7 +20,7 @@ import { type CatalogueTab, PluginCatalogue } from '@/components/custom/plugin-c
 import { PluginCard, PluginCover } from '@/components/custom/plugin-store';
 import { PluginStoreJsonLd } from '@/components/custom/structured-data';
 import { Button } from '@/components/ui/button';
-import { CONTACT_MAILTO, RENOR_LABS_STORE_URL } from '@/lib/business/ecosystem';
+import { CONTACT_MAILTO } from '@/lib/business/ecosystem';
 import {
   isPurchasable,
   listedPlugins,
@@ -33,11 +33,14 @@ import {
   SEPARATE_FROM_PLANS,
 } from '@/lib/business/plugins';
 import { pageMetadata } from '@/lib/business/seo';
+import { STORE_COPY, storeLink } from '@/lib/business/store';
+
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Renor Plugin Store — digital kits from FounderLab',
-  description:
-    'Ready-to-use digital kits from FounderLab, the team behind Renor. The first two, TradeLaunch kits for electricians, are opening soon.',
+  title: 'Renor Plugin Store — ready-to-use digital kits',
+  description: `Ready-to-use digital kits made by the Renor team. The first two are TradeLaunch kits for electricians. ${STORE_COPY.kits}`,
   path: '/plugins',
 });
 
@@ -136,6 +139,8 @@ export default function PluginStorePage() {
   const onSale = plugins.filter(isPurchasable).length;
   const featured = plugins[0];
   const lowest = [...plugins].sort((a, b) => a.price.amountMinor - b.price.amountMinor)[0];
+  // The Renor Labs shop is linked only while it is open (store.ts).
+  const shop = storeLink();
 
   const tabs: CatalogueTab[] = [
     { id: 'all', label: 'All', count: plugins.length },
@@ -162,7 +167,7 @@ export default function PluginStorePage() {
 
   const facts = [
     { term: 'Products', value: String(plugins.length) },
-    { term: 'Status', value: onSale > 0 ? `${onSale} on sale` : 'Opening soon' },
+    { term: 'Status', value: onSale > 0 ? `${onSale} on sale` : STORE_COPY.status },
     { term: 'Prices from', value: lowest ? `${lowest.price.label} one-off` : '—' },
   ];
 
@@ -172,7 +177,7 @@ export default function PluginStorePage() {
       <PageHero
         eyebrow="Renor Plugin Store"
         title="Ready-made kits that do real work."
-        lede="Digital products from FounderLab, the team behind Renor. The first two are TradeLaunch kits that help electricians win and keep local work. Both are opening soon."
+        lede={`Digital products made by the Renor team. The first two are TradeLaunch kits that help electricians win and keep local work. ${STORE_COPY.kits}`}
         aside={featured ? <FeaturedPlugin plugin={featured} /> : null}
       >
         <Button asChild variant="brand" size="xl">
@@ -180,13 +185,15 @@ export default function PluginStorePage() {
             Browse the catalogue <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </Button>
-        <Button asChild variant="outline" size="xl">
-          <a href={RENOR_LABS_STORE_URL} target="_blank" rel="noopener noreferrer">
-            Shop on Renor Labs <ArrowUpRight aria-hidden="true" className="size-4" />
-            <span className="sr-only"> (opens our Plug&amp;Pay shop in a new tab)</span>
-          </a>
-        </Button>
-        <Button asChild variant="ghost" size="xl">
+        {shop ? (
+          <Button asChild variant="outline" size="xl">
+            <a href={shop} target="_blank" rel="noopener noreferrer">
+              Shop on Renor Labs <ArrowUpRight aria-hidden="true" className="size-4" />
+              <span className="sr-only"> (opens our Plug&amp;Pay shop in a new tab)</span>
+            </a>
+          </Button>
+        ) : null}
+        <Button asChild variant={shop ? 'ghost' : 'outline'} size="xl">
           <Link href="#buying">How buying works</Link>
         </Button>
       </PageHero>
@@ -234,7 +241,7 @@ export default function PluginStorePage() {
             id="buying-title"
             eyebrow="How buying works"
             title="Clear before you pay."
-            lede="Nothing in the Plugin Store can be bought today. Here is how it will work when sales open, and what is still being confirmed."
+            lede={STORE_COPY.buying}
           />
           <ol className="mt-12 grid gap-5 md:grid-cols-3">
             {BUYING_STEPS.map((step, index) => (

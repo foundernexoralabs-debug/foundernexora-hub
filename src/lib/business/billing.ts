@@ -15,7 +15,7 @@ export const BILLING_TITLE = 'Billing, cancellation and refunds';
 
 /** Who sells Renor's paid plans. No personal name, home address or phone, by design. */
 export const SELLER_IDENTITY =
-  'Renor is run by its founder as a sole trader in the United Kingdom, trading as Renor (by FounderLab). Our full business name and address are shown on every invoice.';
+  'Renor is run by its founder as a sole trader in the United Kingdom, trading as Renor. Our full business name and address are shown on every invoice.';
 
 /** The rules people ask about most, in one breath. Every line is stated in full on the page. */
 export const BILLING_SUMMARY =

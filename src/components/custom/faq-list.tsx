@@ -13,7 +13,7 @@ export function FaqList({ items }: { items: readonly FaqItem[] }) {
     <div className="divide-y divide-border rounded-2xl border border-border bg-card">
       {items.map((item) => (
         <details key={item.q} className="group px-5 sm:px-7">
-          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold tracking-tight max-sm:min-h-14 max-sm:py-3 max-sm:text-base [&::-webkit-details-marker]:hidden">
             {item.q}
             <Plus
               aria-hidden="true"

@@ -142,10 +142,10 @@ describe('schema.org shape', () => {
 });
 
 describe('Renor, the web application', () => {
-  it('is named Renor, also known as Renor AI and Renor by FounderLab', () => {
+  it('is named Renor, also known as Renor AI, and never by an earlier company name', () => {
     expect(app.name).toBe('Renor');
-    expect(app.alternateName).toEqual(['Renor AI', 'Renor by FounderLab']);
-    expect([...RENOR_ALTERNATE_NAMES]).toEqual(['Renor AI', 'Renor by FounderLab']);
+    expect(app.alternateName).toEqual(['Renor AI']);
+    expect([...RENOR_ALTERNATE_NAMES]).toEqual(['Renor AI']);
     expect(app['@id']).toBe(SCHEMA_IDS.app);
   });
 
@@ -183,15 +183,33 @@ describe('Renor, the web application', () => {
     for (const name of features)
       expect(CAPABILITIES.find((c) => c.name === name)?.status).not.toBe('planned');
   });
+
+  it('follows the registry checked against the live release, exactly', () => {
+    const features = app.featureList as string[];
+    expect(features).toEqual(CAPABILITIES.filter((c) => c.status !== 'planned').map((c) => c.name));
+    // Release 8 brought these; Release 9 (live since 8 December 2026) brought "Paste any key".
+    for (const name of [
+      'Renor Computer on your Mac',
+      'Approvals on any device',
+      'Notes that act',
+      'Paste any key',
+    ])
+      expect(features).toContain(name);
+    expect(features).not.toContain('One-click publishing');
+  });
 });
 
-describe('FounderLab, the organisation', () => {
-  it('is FounderLab, makes the Renor brand, and is not itself named Renor', () => {
-    expect(organization.name).toBe('FounderLab');
+describe('Renor, the organisation', () => {
+  it('is named Renor (one name since 24 December 2026), makes the Renor brand, and keeps its own id', () => {
+    expect(organization.name).toBe('Renor');
+    expect(organization['@id']).toBe(SCHEMA_IDS.organization);
+    expect(organization['@id']).not.toBe(SCHEMA_IDS.app);
+    expect(organization['@id']).not.toBe(SCHEMA_IDS.brand);
+    expect(organization.description).toMatch(/^Renor is an AI workspace/);
     expect(organization.brand).toEqual({ '@id': SCHEMA_IDS.brand });
     expect(byType('Brand')).toMatchObject({
       name: 'Renor',
-      alternateName: ['Renor AI', 'Renor by FounderLab'],
+      alternateName: ['Renor AI'],
     });
     expect(byType('WebSite')).toMatchObject({
       name: 'Renor',
@@ -202,8 +220,9 @@ describe('FounderLab, the organisation', () => {
   it('links its own checked profiles, and not the founder’s personal freelance page', () => {
     const sameAs = organization.sameAs as string[];
     expect(sameAs).toEqual([...ORGANIZATION_PROFILES]);
-    for (const id of ['youtube', 'tiktok', 'links', 'renor-labs'] as const)
+    for (const id of ['linkedin', 'youtube', 'tiktok', 'links', 'renor-labs'] as const)
       expect(sameAs).toContain(CHANNELS.find((channel) => channel.id === id)?.url);
+    expect(sameAs).toContain('https://www.linkedin.com/company/renor-app');
     expect(sameAs).toContain(GITHUB_ACCOUNT_URL);
     expect(GITHUB_ACCOUNT_URL).toBe('https://github.com/foundernexoralabs-debug');
     expect(sameAs.some((url) => /fiverr/i.test(url))).toBe(false);

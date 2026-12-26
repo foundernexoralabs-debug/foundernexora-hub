@@ -14,6 +14,6 @@ describe('Terms: no copying of Renor', () => {
     expect(page).toMatch(/build your own, original products/);
   });
   it('makes clear the public source licence grants no brand rights', () => {
-    expect(page).toMatch(/gives no right\s+to use the Renor or FounderLab names, logos, product design/);
+    expect(page).toMatch(/gives no right\s+to use the Renor name, logo, product design/);
   });
 });

@@ -1,17 +1,17 @@
 # Get renor.app into Google and Bing
 
-**Goal:** a search for **Renor**, **Renor AI** or **Renor by FounderLab** finds renor.app first,
+**Goal:** a search for **Renor** or **Renor AI** finds renor.app first,
 above products with similar names.
 
 **What the website already does (no action needed):**
 - It allows search engines in, and it publishes a sitemap at https://renor.app/sitemap.xml.
   Indexing was switched on for production on 31 October 2026.
 - Every Renor page tells search engines who Renor is, in structured data (schema.org JSON-LD):
-  - **Renor** (also "Renor AI" and "Renor by FounderLab") is a web application, an AI workspace,
-    at the app's address;
-  - **FounderLab** makes and publishes it;
-  - FounderLab's official profiles are YouTube, TikTok, the links page, the Renor Labs shop and
-    GitHub.
+  - **Renor** (also "Renor AI") is a web application, an AI workspace, at the app's address;
+  - **Renor** is also the organisation that makes and publishes it (one name since
+    24 December 2026);
+  - Renor's official profiles are LinkedIn, YouTube, TikTok, the links page, the Renor Labs shop
+    and GitHub.
 
   The structured data is built in `src/lib/business/search-identity.ts`.
 - Titles, descriptions and headings on `/`, `/renor` and `/renor/capabilities` name Renor AI and
@@ -138,7 +138,7 @@ The site already lists these profiles. Make each one link back to `https://renor
   `https://renor.app`.
 - **Renor Labs shop:** add `https://renor.app` to the shop footer or "About" text.
 
-Use the name the same way everywhere: **Renor** or **Renor AI**, "by FounderLab".
+Use the name the same way everywhere: **Renor** or **Renor AI**, on its own (not "by FounderLab": since 24 December 2026 the product and the company are both Renor).
 
 ## What to expect
 

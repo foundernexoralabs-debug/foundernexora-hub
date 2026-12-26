@@ -7,7 +7,9 @@
 //   - an external link is https and verified by a person before it is added;
 //   - a social channel without a confirmed URL stays null and is never guessed.
 
+import { RELEASE_9_LIVE_ON, withRelease9Milestone } from '@/lib/business/release-9';
 import { RENOR_WEB_PREVIEW_URL } from '@/lib/business/renor-links';
+import { RENOR_LABS_STORE_URL, STORE_OPEN } from '@/lib/business/store';
 
 export const STATUS = {
   live: { label: 'Live', tone: 'live', description: 'Available to use today.' },
@@ -135,6 +137,7 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       'Reads images, PDFs and long files, and remembers them for follow-up questions',
       'Voice: dictate with pause and resume, hear answers read aloud, or say “Hey Renor”',
       'Hands work to Code AI or the Website Builder when you ask it to build',
+      'Opens rooms and projects, checks a site’s status and makes share links when you ask',
     ],
     limits:
       'Answers depend on the provider you connect. The free models available by default handle files and tools well, but are not yet at the level of the strongest assistants on hard reasoning.',
@@ -157,6 +160,7 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       'Runs Python in your browser: sandboxed, no network, 10-second limit',
       'Checks multi-file builds against your brief before marking them ready',
       'Pauses a build when a provider limit runs out, and resumes it later',
+      'Puts back a change that breaks a working app',
     ],
     limits:
       'Proven on small and medium apps, not yet on large multi-feature projects. Python runs the standard library only. Publishing goes to GitHub Pages only.',
@@ -179,7 +183,7 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       'Editable files, an isolated live preview and section-by-section edits',
     ],
     limits:
-      'Sites have no photography or imagery yet. Export is a ZIP download; publishing to a public address is not set up. Check every detail before you publish: small invented phrases can still slip in.',
+      'Photos are the ones you add: there is no stock library. Export is a ZIP download; publishing to a public address is not set up. Check every detail before you publish: small invented phrases can still slip in.',
     screenshot: {
       src: '/assets/renor/builder-desktop.webp',
       alt: 'Renor Website Builder: the heading “Describe what you want to build”, page-type choices such as Landing page and Pricing page, and three starting directions.',
@@ -197,8 +201,12 @@ export const RENOR_AREAS: readonly RenorArea[] = [
       '“Remind me to call Sam tomorrow at 5” becomes a task with a real deadline',
       'Projects that keep their builds and verification together',
       'Renor remembers facts you ask it to keep, and forgets them when you ask',
+      'Notes can summarise, tidy up, continue your writing and make tasks, each with Undo',
+      'Export your whole workspace and import it again, with a preview first',
+      'A paired Mac works on long jobs in the background, with approvals on any device',
     ],
-    limits: 'Deadlines and memory are new in this release and still being proven in daily use.',
+    limits:
+      'Deadlines and memory are still being proven in daily use, and so are the Notes and Tasks actions added on 30 November. Background jobs need a paired Mac that is switched on.',
   },
 ];
 
@@ -224,7 +232,47 @@ export interface Milestone {
   kind: MilestoneKind;
 }
 
-export const MILESTONES: readonly Milestone[] = [
+const BASE_MILESTONES: readonly Milestone[] = [
+  {
+    date: '2026-12-20',
+    title: 'Release 11: plans from your goals, and apps that stay working',
+    detail:
+      'Chat turns a broad goal into a step-by-step plan from your project, with built-in specialists for each request. Code AI keeps a working app working, and an interrupted build resumes by itself on one of your devices. Checks tell the truth about failed fixes, past years and contradictions. Your Mac runs automations, Shortcuts and browser tabs, each only after you approve.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-12-11',
+    title: 'Release 10: your own free keys, and an Automations room',
+    detail:
+      'Your own free AI keys, with a link to each provider’s key page, kept on your account across reinstalls and devices. Chat answers from the project itself when you ask how it is going. A new Automations room runs work on a schedule, and your Mac can run it for you. Renor installs as one app and updates itself on every device.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-11-30',
+    title: 'Release 8: your things follow you, and work keeps going',
+    detail:
+      'Keys and work saved to your account, with a full export and import. A paired Mac works on long jobs in the background, and steps that need your yes wait for approval on any device. A model picker in each room, several agents at once, and Notes and Tasks that act on what you write. Chat, live calls, your own keys and local models are free.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-11-13',
+    title: 'Release 7: quicker, and one continuous Chat',
+    detail:
+      'Rooms open faster, Chat is one continuous conversation that remembers what matters to you, and what you say on your phone shows on your computer within seconds. Settings gained Delete all my data, with Undo.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-11-12',
+    title: 'Releases 2 to 6, in six days',
+    detail:
+      'From 7 to 12 November: Renor in 12 languages, every room on your own computer with Ollama, photos in Builder sites, safer GitHub changes, and a plan shown before anything starts. Each release’s notes are on What’s new.',
+    where: 'app',
+    kind: 'shipped',
+  },
   {
     date: '2026-10-21',
     title: 'Renor’s first full release, frozen and tested',
@@ -282,6 +330,12 @@ export const MILESTONES: readonly Milestone[] = [
   },
 ];
 
+/** The build log, newest first by date. Release 9's entry joins only once its switch is on. */
+export const MILESTONES: readonly Milestone[] = withRelease9Milestone(
+  BASE_MILESTONES,
+  RELEASE_9_LIVE_ON,
+).sort((a, b) => b.date.localeCompare(a.date));
+
 export const MILESTONE_WHERE = {
   app: 'In the Renor app',
   website: 'On this website',
@@ -293,7 +347,7 @@ export const MILESTONE_WHERE = {
  * page says so instead of guessing a handle that might belong to someone else.
  */
 export interface Channel {
-  id: 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
+  id: 'linkedin' | 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
   name: string;
   /** Short label for icon-only links, e.g. "Zero to Proof on YouTube". */
   label: string;
@@ -304,12 +358,22 @@ export interface Channel {
 }
 
 /**
- * The Renor Labs shop home on Plug&Pay: the single source for every link to it.
- * Its /home page, because the bare domain returns 404 (checked 22 October 2026).
+ * The Renor Labs shop home on Plug&Pay: the shop's address (store.ts holds it, with the switch
+ * that says whether the shop is open). A visitor is only ever sent there while it is open:
+ * use `storeLink()` for a link, never this constant directly.
  */
-export const RENOR_LABS_STORE_URL = 'https://renorlabs.plugandpay.com/home';
+export { RENOR_LABS_STORE_URL };
 
 export const CHANNELS: readonly Channel[] = [
+  {
+    // The Renor company page, created by the founder on 24 December 2026 (page id 144300698).
+    id: 'linkedin',
+    name: 'LinkedIn',
+    label: 'Renor on LinkedIn',
+    purpose: 'Renor’s company page: every release, milestone and lesson, as it lands.',
+    url: 'https://www.linkedin.com/company/renor-app',
+    social: true,
+  },
   {
     id: 'youtube',
     name: 'YouTube',
@@ -353,7 +417,7 @@ export const CHANNELS: readonly Channel[] = [
   {
     id: 'github',
     name: 'GitHub',
-    label: 'FounderLab website code on GitHub',
+    label: 'Renor website code on GitHub',
     purpose: 'The public code for this website and its reviewed changes.',
     url: 'https://github.com/foundernexoralabs-debug/foundernexora-hub',
     social: false,
@@ -363,10 +427,18 @@ export const CHANNELS: readonly Channel[] = [
 /** A channel whose URL is confirmed. */
 export type LinkedChannel = Channel & { url: string };
 
-/** The social links shown in the footer and on Contact, in display order. */
-export const SOCIAL_CHANNELS: readonly LinkedChannel[] = CHANNELS.filter(
-  (channel): channel is LinkedChannel => channel.social && channel.url !== null,
-);
+/**
+ * The links shown in the footer and on Contact, in display order. The shop joins them only while
+ * it is open (store.ts): a closed shop's pages lead to a checkout that cannot take an order.
+ */
+export function socialChannels(storeOpen: boolean = STORE_OPEN): readonly LinkedChannel[] {
+  return CHANNELS.filter(
+    (channel): channel is LinkedChannel =>
+      channel.social && channel.url !== null && (storeOpen || channel.id !== 'renor-labs'),
+  );
+}
+
+export const SOCIAL_CHANNELS: readonly LinkedChannel[] = socialChannels();
 
 /** Where the build is published: every channel except the shop. */
 export const JOURNEY_CHANNELS: readonly Channel[] = CHANNELS.filter(

@@ -13,12 +13,14 @@ import {
   formatTimecode,
   HOW_IT_WORKS,
   LAUNCH_GRAPHICS,
+  LAUNCH_LINKS,
   LAUNCH_SOCIAL_IMAGE,
   STORYBOARD,
   TOUR,
   tourImage,
 } from '../../src/lib/business/launch';
 import { pageMetadata } from '../../src/lib/business/seo';
+import { storeLink } from '../../src/lib/business/store';
 import { navItems } from '../../src/lib/nav';
 
 const root = path.resolve(__dirname, '../..');
@@ -33,7 +35,7 @@ function pngSize(file: string) {
 }
 
 describe('feature status', () => {
-  it('uses only Available, Beta and Planned, with every group present', () => {
+  it('uses only Available, Preview and Planned, with every group present', () => {
     for (const feature of FEATURES) expect(Object.keys(FEATURE_STATUS)).toContain(feature.status);
     for (const status of Object.keys(FEATURE_STATUS)) {
       expect(
@@ -94,9 +96,10 @@ describe('press descriptions', () => {
     expect(words(DESCRIPTIONS[100])).toBe(100);
   });
 
-  it('name Renor and FounderLab and never claim a launch that has not happened', () => {
+  it('open with Renor as the one name and never claim a launch that has not happened', () => {
     for (const text of Object.values(DESCRIPTIONS)) {
-      expect(text).toMatch(/Renor by FounderLab/);
+      expect(text).toMatch(/^Renor is an AI workspace/);
+      expect(text).not.toMatch(/FounderLab|\bby Renor\b/);
       expect(text).not.toMatch(/\b(?:millions?|thousands of|trusted by|award)/i);
     }
   });
@@ -171,7 +174,7 @@ describe('launch graphics', () => {
   });
 });
 
-describe('private beta invitation', () => {
+describe('tester invitation', () => {
   it('is a mailto to the one public address with the subject and answers filled in', () => {
     const href = betaMailto({ name: 'Ada', role: 'Developer', building: 'A shift planner' });
     const url = new URL(href);
@@ -190,7 +193,7 @@ describe('private beta invitation', () => {
     expect(body.length).toBeLessThan(900);
   });
 
-  it('has no hidden form backend: the beta form posts nowhere', () => {
+  it('has no hidden form backend: the tester form posts nowhere', () => {
     const form = read('src/components/custom/beta-invite.tsx');
     expect(form).not.toMatch(/fetch\(|apiFetch|action=/);
     expect(form).toContain('window.location.href = href');
@@ -198,16 +201,19 @@ describe('private beta invitation', () => {
 });
 
 describe('launch pages stay connected', () => {
-  it('link the Plugin Store and the Renor Labs shop from the introduction and the launch kit', () => {
+  it('link the Plugin Store from the introduction and the launch kit, and the Renor Labs shop only through its switch', () => {
     for (const page of [
       'src/app/(custom)/renor/page.tsx',
       'src/app/(custom)/launch-kit/page.tsx',
     ]) {
       const source = read(page);
       expect(source, page).toContain('/plugins');
-      expect(source, page).toContain('RENOR_LABS_STORE_URL');
+      // The shop link comes from storeLink() (store.ts), which is null while the shop is closed.
+      expect(source, page).toContain('storeLink()');
+      expect(source, page).not.toContain('RENOR_LABS_STORE_URL');
     }
     expect(RENOR_LABS_STORE_URL).toBe('https://renorlabs.plugandpay.com/home');
+    expect(LAUNCH_LINKS.storeUrl).toBe(storeLink());
   });
 
   it('are in the navigation, so they are reachable and in the sitemap', () => {

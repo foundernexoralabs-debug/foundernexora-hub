@@ -5,6 +5,7 @@ import {
   FolderKanban,
   Globe,
   KeyRound,
+  Laptop,
   type LucideIcon,
   MessageSquare,
   Mic,
@@ -20,5 +21,6 @@ export const AREA_ICONS: Record<CapabilityIcon, LucideIcon> = {
   mic: Mic,
   video: Youtube,
   cpu: Cpu,
+  laptop: Laptop,
   key: KeyRound,
 };

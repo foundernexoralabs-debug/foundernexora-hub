@@ -38,6 +38,15 @@
   outline-offset: 4px;
 }
 
+/* Phones (below 640px, LAUNCHER_DOCK): a floating orb would cover the ends of text lines, so
+   the launcher docks in the sticky header (data-placement="dock", moved there by OrbLauncher).
+   The floating one is hidden here from the first paint, so it never flashes over the text. */
+@media (max-width: 639.98px) {
+  .ol-launcher[data-placement="float"] {
+    display: none;
+  }
+}
+
 /* Hover / keyboard focus: a touch larger, a little more light, and the tooltip. (`scale`
    composes with the corona's own breathing transform.) */
 .ol-launcher[data-state="hover"],
@@ -104,6 +113,62 @@
 }
 .ol-launcher[aria-expanded="true"] .ol-tip {
   opacity: 0;
+}
+
+/* Docked in the header on a phone: a labelled "Ask" pill, 34px tall in a 72 by 44px target
+   (LAUNCHER_DOCK). A pill, not a second orb: the header's mark is already the orb. */
+.ol-launcher[data-placement="dock"] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 72px;
+  height: 44px;
+  padding: 5px 0;
+}
+.ol-ask {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in oklch, var(--brand-500) 38%, var(--line-strong));
+  background: color-mix(in oklch, var(--brand-500) 9%, var(--bg-1));
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.ol-launcher[data-state="hover"] .ol-ask,
+.ol-launcher:focus-visible .ol-ask,
+.ol-launcher[aria-expanded="true"] .ol-ask {
+  border-color: color-mix(in oklch, var(--brand-500) 70%, var(--line-strong));
+  background: color-mix(in oklch, var(--brand-500) 16%, var(--bg-1));
+}
+/* The pill does not grow on hover or focus: it sits between two header buttons. */
+.ol-launcher[data-placement="dock"][data-state="hover"],
+.ol-launcher[data-placement="dock"]:focus-visible {
+  transform: none;
+}
+.ol-launcher[data-placement="dock"] .ol-ripple,
+.ol-launcher[data-placement="dock"] .ol-tint {
+  inset: 5px 0;
+}
+.ol-launcher[data-placement="dock"] .ol-tint {
+  background: color-mix(in oklch, var(--danger) 45%, transparent);
+}
+.ol-launcher[data-placement="dock"]:focus-visible {
+  outline-offset: 0;
+}
+/* Docked, the tooltip drops below the header button instead of reaching left over the page. */
+.ol-launcher[data-placement="dock"] .ol-tip {
+  top: calc(100% + 0.5rem);
+  right: 50%;
+  translate: 50% 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -209,10 +274,13 @@
   .ol-panel[data-phase="closing"] {
     animation-name: ol-sheet-down;
   }
-  /* Keep the last links on a page clear of the launcher. */
-  body > footer,
-  footer:last-of-type {
-    padding-bottom: 5rem;
+}
+/* 481–639px: the launcher is in the header, so the panel needs no room for a floating orb
+   below it and grows from the top right, towards the docked orb. */
+@media (min-width: 481px) and (max-width: 639.98px) {
+  .ol-panel {
+    bottom: 1rem;
+    transform-origin: calc(100% - 5rem) -3rem;
   }
 }
 @keyframes ol-sheet-up {
