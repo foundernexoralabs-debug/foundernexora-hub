@@ -58,9 +58,9 @@ describe('status wording', () => {
   });
 
   it('says "In preview" in the /renor eyebrow, as the home page and the footer do', () => {
-    expect(read('src/app/(custom)/renor/page.tsx')).toContain('Renor by FounderLab · In preview');
+    expect(read('src/app/(custom)/renor/page.tsx')).toContain('Renor · In preview');
     expect(read('src/app/(setup)/page.tsx')).toContain('Renor is in preview');
-    expect(read('src/components/custom/site-nav.tsx')).toContain('Renor is in preview.');
+    expect(read('src/components/custom/site-nav.tsx')).toContain('{companyName}. In preview.');
   });
 
   it('names the tester programme the same way in every place that links to it', () => {
@@ -77,7 +77,7 @@ describe('status wording', () => {
     expect(LAUNCH_SOCIAL_IMAGE.alt).toMatch(/Free to start, in preview\.$/);
     for (const graphic of LAUNCH_GRAPHICS) expect(graphic.alt).toContain('In preview');
     expect(read('docs/launch-kit/source/graphic.html')).toContain('Free to start · In preview');
-    expect(STORYBOARD.at(-1)?.onScreen).toBe('Renor by FounderLab. Free to start, in preview.');
+    expect(STORYBOARD.at(-1)?.onScreen).toBe('Renor. Free to start, in preview.');
   });
 });
 

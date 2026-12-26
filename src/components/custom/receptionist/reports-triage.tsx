@@ -181,8 +181,8 @@ export function ReportsTriage() {
           <ShieldCheck aria-hidden="true" className="size-6 text-link" />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">Report triage</h1>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
-            Private to the FounderLab team. Enter the team access key. It is kept only in this
-            browser tab.
+            Private to the Renor team. Enter the team access key. It is kept only in this browser
+            tab.
           </p>
           {error ? (
             <p

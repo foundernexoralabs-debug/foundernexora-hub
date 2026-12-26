@@ -17,9 +17,9 @@ import { STORE_OPEN } from '@/lib/business/store';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Contact FounderLab',
+  title: 'Contact Renor',
   description:
-    'How to reach FounderLab: email, feedback on the website and Renor, bug reports and questions.',
+    'How to reach Renor: email, feedback on the website and Renor, bug reports and questions.',
   path: '/contact',
 });
 

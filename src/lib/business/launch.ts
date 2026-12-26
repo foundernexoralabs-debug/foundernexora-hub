@@ -333,9 +333,9 @@ export function tourImage(shot: Pick<TourShot, 'file'>, scheme: 'light' | 'dark'
 /* ── Press: short descriptions ─────────────────────────────────────────── */
 
 export const DESCRIPTIONS = {
-  25: 'Renor by FounderLab is an AI workspace for conversations, coding, websites and ongoing projects. It builds apps and sites, checking them before calling them done.',
-  50: 'Renor by FounderLab is an AI workspace where conversations, code, websites and projects live together. Ask a question and get an answer with sources, describe an app and watch it run, or turn your own facts into a website. Every build is checked against your brief, then kept in Projects.',
-  100: 'Renor by FounderLab is an AI workspace for people who make things. Chat handles files and research with sources, and can read answers aloud or hold a live call. Code AI builds multi-file apps, runs them in a live preview and checks each build against the brief before it is called done. The Website Builder writes a site from your real prices, hours and services. Projects keeps every site and app in one place, alongside Notes and Tasks. You choose the model, from Gemini and Groq to a local engine or your own key. Renor is free while in preview.',
+  25: 'Renor is an AI workspace for conversations, coding, websites and ongoing projects. It builds real apps and sites, then checks them before calling them done.',
+  50: 'Renor is an AI workspace where conversations, code, websites and projects all live together. Ask a question and get an answer with sources, describe an app and watch it run, or turn your own facts into a website. Every build is checked against your brief, then kept in your Projects.',
+  100: 'Renor is an AI workspace for people who make things. Chat handles files and research with sources, and can read answers aloud or hold a live call. Code AI builds multi-file apps, runs them in a live preview and checks each build against the brief before it is called done. The Website Builder writes a site from your real prices, hours and services. Projects keeps every site and app in one place, alongside Notes and Tasks. You choose the model, from Gemini and Groq to a local engine or your own key. Renor is free while it is in preview.',
 } as const;
 
 /* ── The 60-second film ────────────────────────────────────────────────── */
@@ -431,8 +431,8 @@ export const STORYBOARD: readonly StoryboardShot[] = [
     still: 'orb',
     action:
       'The orb settles above the wordmark. The website address and “Free to start, in preview” fade up.',
-    onScreen: 'Renor by FounderLab. Free to start, in preview.',
-    voiceOver: 'Renor, by FounderLab. Free to start, in preview.',
+    onScreen: 'Renor. Free to start, in preview.',
+    voiceOver: 'Renor. Free to start, in preview.',
   },
 ];
 
@@ -497,7 +497,7 @@ export const LAUNCH_SOCIAL_IMAGE = {
   url: '/launch-kit/renor-launch-og-1200x630.png',
   width: 1200,
   height: 630,
-  alt: 'Renor by FounderLab: one AI workspace for conversations, code, websites and projects. Free to start, in preview.',
+  alt: 'Renor: one AI workspace for conversations, code, websites and projects. Free to start, in preview.',
   type: 'image/png',
 } as const;
 

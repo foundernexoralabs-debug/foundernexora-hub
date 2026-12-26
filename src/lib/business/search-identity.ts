@@ -2,10 +2,11 @@
 //
 // Other products have names close to Renor's. Search engines tell them apart by the entities a
 // site declares, so every Renor page states the same four facts as one linked graph:
-//   - Renor (also "Renor AI" and "Renor by FounderLab") is a web application, an AI workspace;
-//   - FounderLab is the organisation that makes and publishes it;
-//   - renor.app is Renor's website, published by FounderLab;
-//   - the profiles in `sameAs` are FounderLab's own, each opened and checked by a person.
+//   - Renor (also "Renor AI") is a web application, an AI workspace;
+//   - Renor is also the organisation that makes and publishes it (one name since 24 December
+//     2026), declared once with its own id so the app, brand and organisation stay distinct;
+//   - renor.app is Renor's website, published by Renor;
+//   - the profiles in `sameAs` are Renor's own, each opened and checked by a person.
 // Only true things go in: no ratings, reviews or user counts (Renor has none to show yet), and
 // an offer only for a plan people can actually start today. tests/unit/search-identity.test.ts
 // checks the shape against schema.org and those rules.
@@ -18,16 +19,16 @@ import { PLANS } from '@/lib/business/plans';
 import { siteUrl } from '@/lib/site';
 
 /** The names people search for, in order of how often they are used. */
-export const RENOR_ALTERNATE_NAMES = ['Renor AI', `${siteName} by ${companyName}`] as const;
+export const RENOR_ALTERNATE_NAMES = ['Renor AI'] as const;
 
 /**
  * Meta descriptions for the pages people land on from a search for Renor. Each names Renor AI
  * and what it is, in under 160 characters so search results show it whole.
  */
 export const SEARCH_DESCRIPTIONS = {
-  home: 'Renor AI by FounderLab: your intelligent workspace for building, managing and growing. Apps and websites checked before done, notes and tasks kept together.',
+  home: 'Renor AI: your intelligent workspace for building, managing and growing. Apps and websites checked before done, notes and tasks kept together.',
   renor:
-    'Renor AI by FounderLab is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
+    'Renor AI is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
   capabilities:
     'Everything Renor AI can do today, each with its honest status: live, preview or planned. Chat, Code AI, the Website Builder, voice, notes, tasks and plans.',
   integrations:
@@ -48,7 +49,7 @@ export const SCHEMA_IDS = {
 const PRICE_CURRENCY = 'GBP';
 
 /**
- * FounderLab's own public profiles. Opened and checked on 31 October 2026: the Zero to Proof
+ * Renor's own public profiles. Opened and checked on 31 October 2026: the Zero to Proof
  * YouTube channel and TikTok account, the official links page ("Renor — Official Links") and the
  * Renor Labs shop. The founder's personal freelance profile is left out: it is a person, not the
  * company.

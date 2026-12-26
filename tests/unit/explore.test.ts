@@ -40,7 +40,7 @@ const PAGE_ROUTE: Partial<Record<ExplorePage, string>> = {
   terms: '/terms',
 };
 
-describe('Explore FounderLab destinations', () => {
+describe('Explore Renor destinations', () => {
   it('internal destinations resolve to real pages; external ones are the verified Renor app', () => {
     for (const [id, destination] of Object.entries(DESTINATIONS)) {
       if (destination.external) {

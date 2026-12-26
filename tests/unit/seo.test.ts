@@ -37,13 +37,17 @@ describe('pageMetadata', () => {
 
   it('keeps an absolute title exactly as given', () => {
     const meta = pageMetadata({
-      title: 'Renor by FounderLab',
+      title: 'Renor — your intelligent workspace for building, managing and growing',
       description: 'Home.',
       path: '/',
       absolute: true,
     });
-    expect(meta.title).toEqual({ absolute: 'Renor by FounderLab' });
-    expect(meta.openGraph?.title).toBe('Renor by FounderLab');
+    expect(meta.title).toEqual({
+      absolute: 'Renor — your intelligent workspace for building, managing and growing',
+    });
+    expect(meta.openGraph?.title).toBe(
+      'Renor — your intelligent workspace for building, managing and growing',
+    );
   });
 });
 

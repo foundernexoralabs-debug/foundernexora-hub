@@ -1,4 +1,4 @@
-// @polsia:user-owned — FounderLab's front door, led by Renor: one connected workspace that
+// @polsia:user-owned — Renor's front door: one connected workspace that
 // understands the objective, coordinates its parts, acts with your approval, verifies the outcome
 // and keeps continuity. Every status comes from the capability registry (capabilities.ts) and
 // every picture is a real, dated capture of app.renor.app (workspace-story.ts). The release named in
@@ -48,7 +48,7 @@ import { CAPTURE, POSITIONING_LEDE, TEST_BUILD } from '@/lib/business/workspace-
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Renor by FounderLab — your intelligent workspace for building, managing and growing',
+  title: 'Renor — your intelligent workspace for building, managing and growing',
   description: SEARCH_DESCRIPTIONS.home,
   path: '/',
   absolute: true,
@@ -89,7 +89,6 @@ export default async function HomePage() {
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold tracking-[0.1em] uppercase shadow-xs">
               <BrandMark className="size-4" animate={false} />
               Renor
-              <span className="text-muted-foreground">by FounderLab</span>
             </p>
             <Link
               href={

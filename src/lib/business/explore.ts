@@ -1,4 +1,4 @@
-// @polsia:user-owned — the "Explore FounderLab" next-steps system.
+// @polsia:user-owned — the "Explore Renor" next-steps system.
 //
 // One registry of every place a visitor can go, and, for each page, the few
 // destinations that are most useful from there. Pages render <ExploreBand page="…" />,
@@ -139,7 +139,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   projects: {
     title: 'Projects',
-    text: 'Everything FounderLab is building, from live to researched, with honest status.',
+    text: 'Everything Renor is building, from live to researched, with honest status.',
     short: 'Everything we build, with its status',
     href: '/projects',
     icon: 'folder',
@@ -152,7 +152,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
     icon: 'route',
   },
   company: {
-    title: 'About FounderLab',
+    title: 'About Renor',
     text: 'Who we are, what we make, and the rules behind everything we ship.',
     short: 'Who we are and how we ship',
     href: '/company',
@@ -217,7 +217,7 @@ export interface ExploreSet {
 /** The next steps that matter most from each page — never the page itself. */
 export const EXPLORE: Record<ExplorePage, ExploreSet> = {
   home: {
-    title: 'Everything FounderLab makes, one step away.',
+    title: 'Everything Renor makes, one step away.',
     destinations: ['renor-app', 'plans', 'plugins', 'company'],
   },
   renor: {
@@ -253,7 +253,7 @@ export const EXPLORE: Record<ExplorePage, ExploreSet> = {
     destinations: ['plans', 'terms', 'privacy', 'contact'],
   },
   plugins: {
-    title: 'More from FounderLab.',
+    title: 'More from Renor.',
     destinations: ['plans', 'renor', 'projects', 'contact'],
   },
   product: {

@@ -1,4 +1,4 @@
-// @polsia:user-owned — shared building blocks for the FounderLab pages.
+// @polsia:user-owned — shared building blocks for the Renor pages.
 // One status vocabulary, one page header, one screenshot frame: every page
 // composes these so the site reads as one connected system.
 import Image from 'next/image';

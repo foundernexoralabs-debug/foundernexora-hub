@@ -30,7 +30,7 @@ export const INJECTION_REFUSAL =
   'I can’t share or change how I’m set up. I can help with questions about Renor, plans, the Plugin Store, getting started, privacy or contacting the team.';
 
 /**
- * Affirmative claims the Guide must never make (RULES: FounderLab is not a registered company,
+ * Affirmative claims the Guide must never make (RULES: Renor is not a registered company,
  * has no VAT number, legal address or certifications to state). Checked against model output.
  */
 const FORBIDDEN_CLAIMS: readonly RegExp[] = [

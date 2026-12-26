@@ -1,4 +1,4 @@
-// @polsia:user-owned — every FounderLab project, grouped by how real it is today.
+// @polsia:user-owned — every Renor project, grouped by how real it is today.
 import { ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -11,9 +11,9 @@ import { pageMetadata } from '@/lib/business/seo';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Projects — what FounderLab is building',
+  title: 'Projects — what Renor is building',
   description:
-    'FounderLab’s projects, separated into what you can use today, what is being tested and what is planned.',
+    'Renor’s projects, separated into what you can use today, what is being tested and what is planned.',
   path: '/projects',
 });
 
