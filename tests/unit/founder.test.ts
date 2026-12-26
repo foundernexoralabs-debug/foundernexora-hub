@@ -40,7 +40,7 @@ describe('founder', () => {
 
   it('uses the approved name, alt text and line', () => {
     expect(FOUNDER.name).toBe('Ahmad');
-    expect(FOUNDER.alt).toBe('Ahmad, founder of FounderLab, in front of the Renor blue orb glow');
+    expect(FOUNDER.alt).toBe('Ahmad, Renor’s founder, in front of the Renor blue orb glow');
     expect(FOUNDER.byline).toBe('Ahmad · Founder');
     expect(FOUNDER.line).toBe('Building the next generation of intelligent systems.');
     expect(FOUNDER.intro).toContain('turn intelligence into useful action');

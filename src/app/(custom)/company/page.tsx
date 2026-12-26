@@ -1,4 +1,4 @@
-// @polsia:user-owned — About FounderLab. Only facts that can be checked; no invented history.
+// @polsia:user-owned — About Renor. Only facts that can be checked; no invented history.
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -26,9 +26,9 @@ import { pageMetadata } from '@/lib/business/seo';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About FounderLab',
+  title: 'About Renor',
   description:
-    'FounderLab is a technology company building Renor and practical AI-native tools, with honest status for everything it makes.',
+    'Renor is a technology company building an AI workspace and practical AI-native tools, with honest status for everything it makes.',
   path: '/company',
 });
 
@@ -109,9 +109,9 @@ export default function CompanyPage() {
               title="A small technology company that would rather prove than promise."
             >
               <p className="max-w-[60ch] type-lead text-pretty text-muted-foreground">
-                FounderLab builds Renor, an AI workspace for people who make things, and a small
-                family of related projects. Everything we publish says plainly what works today and
-                what does not yet.
+                Renor builds an AI workspace for people who make things, and a small family of
+                related projects. Everything we publish says plainly what works today and what does
+                not yet.
               </p>
             </Chapter>
             <Chapter
@@ -122,9 +122,10 @@ export default function CompanyPage() {
             >
               <div className="grid max-w-[60ch] gap-6 type-lead text-pretty text-muted-foreground">
                 <p>
-                  Renor is the flagship: chat, coding, website building and project memory in one
-                  workspace, with results you can check. Around it sit the Plugin Store for the
-                  digital kits we make, and Zero to Proof, where the building happens in public.
+                  The Renor workspace is the flagship: chat, coding, website building and project
+                  memory in one place, with results you can check. Around it sit the Plugin Store
+                  for the digital kits we make, and Zero to Proof, where the building happens in
+                  public.
                 </p>
                 <p>
                   We are early. Renor is in preview, the Plugin Store’s first products are not on
@@ -150,7 +151,7 @@ export default function CompanyPage() {
                 </a>
               </div>
             </Chapter>
-            <PullQuote cite="From About FounderLab">
+            <PullQuote cite="From About Renor">
               Everything we publish says plainly what works today and what does not yet.
             </PullQuote>
             <Chapter
@@ -180,7 +181,7 @@ export default function CompanyPage() {
             </Chapter>
           </div>
           <FactsRail
-            title="FounderLab at a glance"
+            title="Renor at a glance"
             facts={companyFacts}
             footnote="Statuses come from the projects page and change only when the work does."
           />

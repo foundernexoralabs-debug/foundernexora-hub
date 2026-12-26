@@ -506,7 +506,7 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-band">
       <div className="mx-auto grid max-w-screen-xl gap-7 px-5 py-9 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.35fr_2fr] lg:gap-16">
         <div className="max-w-sm">
-          {/* The brand, then the company that makes it: "Renor · by FounderLab". */}
+          {/* One name: the product and the company are both Renor (founder, 24 December 2026). */}
           <div className="flex flex-wrap items-center gap-x-2 text-base">
             <Link
               href="/"
@@ -516,17 +516,12 @@ export function SiteFooter() {
               <BrandMark />
               <span>{siteName}</span>
             </Link>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ·
-            </span>
-            <span className="text-muted-foreground">by {companyName}</span>
           </div>
           <p className="mt-3 type-copy text-muted-foreground max-sm:text-[0.9375rem] max-sm:leading-relaxed sm:mt-4">
-            {companyName} builds <span className="font-medium text-foreground">Renor</span>, the AI
-            workspace for chat, code, websites and projects
+            <span className="font-medium text-foreground">{siteName}</span> is the AI workspace for
+            chat, code, websites and projects
             <span className="hidden sm:inline">
-              , alongside the{' '}
-              <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
+              , with the <span className="font-medium text-foreground">Renor Plugin Store</span> and{' '}
               <span className="font-medium text-foreground">Zero to Proof</span>, our build in
               public
             </span>
@@ -583,7 +578,7 @@ export function SiteFooter() {
           <p className="py-2">
             {/* Pages are prerendered at build, so the year is the build's year until the next
                 deploy; suppressHydrationWarning keeps a New Year visit free of a mismatch. */}
-            <span suppressHydrationWarning>© {year}</span> {companyName}. Renor is in preview.
+            <span suppressHydrationWarning>© {year}</span> {companyName}. In preview.
           </p>
           <a
             href={CONTACT_MAILTO}

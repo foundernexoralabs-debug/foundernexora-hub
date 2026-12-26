@@ -39,8 +39,8 @@ import { STORE_COPY, storeLink } from '@/lib/business/store';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Renor Plugin Store — digital kits from FounderLab',
-  description: `Ready-to-use digital kits from FounderLab, the team behind Renor. The first two are TradeLaunch kits for electricians. ${STORE_COPY.kits}`,
+  title: 'Renor Plugin Store — ready-to-use digital kits',
+  description: `Ready-to-use digital kits made by the Renor team. The first two are TradeLaunch kits for electricians. ${STORE_COPY.kits}`,
   path: '/plugins',
 });
 
@@ -177,7 +177,7 @@ export default function PluginStorePage() {
       <PageHero
         eyebrow="Renor Plugin Store"
         title="Ready-made kits that do real work."
-        lede={`Digital products from FounderLab, the team behind Renor. The first two are TradeLaunch kits that help electricians win and keep local work. ${STORE_COPY.kits}`}
+        lede={`Digital products made by the Renor team. The first two are TradeLaunch kits that help electricians win and keep local work. ${STORE_COPY.kits}`}
         aside={featured ? <FeaturedPlugin plugin={featured} /> : null}
       >
         <Button asChild variant="brand" size="xl">

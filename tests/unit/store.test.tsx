@@ -156,12 +156,14 @@ describe('closed: nothing on the site leads into the shop', () => {
   });
 });
 
-// The site uses three names: Renor (the product), FounderLab (the company and the maker on every
-// product) and Renor Labs (the shop). Wherever the shop is named, the site says whose it is.
+// The site uses two names: Renor (the product, the company and the maker on every product, one
+// name since 24 December 2026) and Renor Labs (the shop). Wherever the shop is named, the site
+// says whose it is.
 describe('one name for each thing', () => {
-  it('introduces Renor Labs as FounderLab’s shop wherever buying is explained', () => {
+  it('introduces Renor Labs as Renor’s shop wherever buying is explained', () => {
     expect(shopName).toBe('Renor Labs');
-    expect(shopOwnerLine).toBe(`Renor Labs, ${companyName}’s shop on Plug&Pay`);
+    expect(shopOwnerLine).toBe('Renor Labs, Renor’s shop on Plug&Pay');
+    expect(companyName).toBe('Renor');
     for (const open of [true, false]) expect(storeCopy(open).purchase).toContain(shopOwnerLine);
     expect(PURCHASE_NOTE).toContain(shopOwnerLine);
     expect(read('src/app/(custom)/plugins/[slug]/page.tsx')).toMatch(
@@ -169,8 +171,11 @@ describe('one name for each thing', () => {
     );
   });
 
-  it('names FounderLab as the maker of every product, never the shop', () => {
-    for (const plugin of PLUGINS) expect(plugin.publisher.name, plugin.slug).toBe(companyName);
+  it('names Renor as the maker of every product, never the shop', () => {
+    for (const plugin of PLUGINS) {
+      expect(plugin.publisher.name, plugin.slug).toBe(companyName);
+      expect(plugin.publisher.name, plugin.slug).not.toBe(shopName);
+    }
   });
 });
 

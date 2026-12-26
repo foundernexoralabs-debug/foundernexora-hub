@@ -15,11 +15,11 @@ export const dynamic = 'force-static';
 export const metadata: Metadata = pageMetadata({
   title: 'Terms',
   description:
-    'Terms for using the FounderLab website, who sells Renor’s paid plans, and where billing, refund and Plugin Store terms live.',
+    'Terms for using the Renor website, who sells Renor’s paid plans, and where billing, refund and Plugin Store terms live.',
   path: '/terms',
 });
 
-const UPDATED = '31 October 2026';
+const UPDATED = '26 December 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   { id: 'what-this-website-is', title: 'What this website is' },
@@ -37,7 +37,7 @@ export default function TermsPage() {
       <LegalDocument sections={SECTIONS} dateLabel="Last updated" date={UPDATED}>
         <h2 id="what-this-website-is">What this website is</h2>
         <p>
-          This website describes FounderLab and its projects. We work to keep it accurate, and every
+          This website describes Renor and its projects. We work to keep it accurate, and every
           product and feature shows its status (live, preview, experimental or planned). Features
           described as planned are intentions, not promises, and may change.
         </p>
@@ -52,8 +52,7 @@ export default function TermsPage() {
         <h2 id="content-and-code">Content and code</h2>
         <p>
           The source code of this website is public on GitHub under its stated licence. Product
-          names, the Renor and FounderLab brands and the screenshots on this site belong to
-          FounderLab.
+          names, the Renor brand and the screenshots on this site belong to Renor.
         </p>
 
         <h2 id="product-terms">Product and Plugin Store terms</h2>

@@ -33,15 +33,14 @@ export const dynamic = 'force-static';
 export const metadata: Metadata = pageMetadata({
   title: 'Renor launch kit — graphics, screenshots and press descriptions',
   description:
-    'Everything to share or write about Renor by FounderLab: launch graphics, real screenshots, 25, 50 and 100-word descriptions, the 60-second film storyboard and press contact.',
+    'Everything to share or write about Renor: launch graphics, real screenshots, 25, 50 and 100-word descriptions, the 60-second film storyboard and press contact.',
   path: '/launch-kit',
   socialTitle: 'Renor launch kit',
   image: LAUNCH_SOCIAL_IMAGE,
 });
 
 const FACTS = [
-  ['Product', 'Renor'],
-  ['Made by', 'FounderLab'],
+  ['Name', 'Renor, the product and the company behind it'],
   ['What it is', 'An AI workspace for conversations, coding, websites and ongoing projects'],
   ['Status', 'In preview, free to start, open to everyone'],
   ['Where', 'In the browser'],

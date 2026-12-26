@@ -50,7 +50,7 @@ export const metadata: Metadata = pageMetadata({
   path: BILLING_PATH,
 });
 
-const UPDATED = '5 December 2026';
+const UPDATED = '26 December 2026';
 
 /** The day the founder set the monthly plans' billing rules (rules 1–12 below). */
 const MONTHLY_POLICY_OF = '31 October 2026';

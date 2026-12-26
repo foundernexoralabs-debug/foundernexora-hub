@@ -73,9 +73,6 @@ export default async function PluginImage({ params }: { params: Promise<{ slug: 
             </div>
           </>
         ) : null}
-        <div style={{ display: 'flex', marginLeft: 'auto', fontSize: 28, opacity: 0.7 }}>
-          by FounderLab
-        </div>
       </div>
     </div>,
     size,

@@ -142,10 +142,10 @@ describe('schema.org shape', () => {
 });
 
 describe('Renor, the web application', () => {
-  it('is named Renor, also known as Renor AI and Renor by FounderLab', () => {
+  it('is named Renor, also known as Renor AI, and never by an earlier company name', () => {
     expect(app.name).toBe('Renor');
-    expect(app.alternateName).toEqual(['Renor AI', 'Renor by FounderLab']);
-    expect([...RENOR_ALTERNATE_NAMES]).toEqual(['Renor AI', 'Renor by FounderLab']);
+    expect(app.alternateName).toEqual(['Renor AI']);
+    expect([...RENOR_ALTERNATE_NAMES]).toEqual(['Renor AI']);
     expect(app['@id']).toBe(SCHEMA_IDS.app);
   });
 
@@ -199,13 +199,17 @@ describe('Renor, the web application', () => {
   });
 });
 
-describe('FounderLab, the organisation', () => {
-  it('is FounderLab, makes the Renor brand, and is not itself named Renor', () => {
-    expect(organization.name).toBe('FounderLab');
+describe('Renor, the organisation', () => {
+  it('is named Renor (one name since 24 December 2026), makes the Renor brand, and keeps its own id', () => {
+    expect(organization.name).toBe('Renor');
+    expect(organization['@id']).toBe(SCHEMA_IDS.organization);
+    expect(organization['@id']).not.toBe(SCHEMA_IDS.app);
+    expect(organization['@id']).not.toBe(SCHEMA_IDS.brand);
+    expect(organization.description).toMatch(/^Renor is an AI workspace/);
     expect(organization.brand).toEqual({ '@id': SCHEMA_IDS.brand });
     expect(byType('Brand')).toMatchObject({
       name: 'Renor',
-      alternateName: ['Renor AI', 'Renor by FounderLab'],
+      alternateName: ['Renor AI'],
     });
     expect(byType('WebSite')).toMatchObject({
       name: 'Renor',

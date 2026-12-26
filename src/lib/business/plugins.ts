@@ -19,6 +19,7 @@
 // all, not even a sales page (`salesPageHref`): on 19 December 2026 the Kit's sales page had
 // three buy buttons that each led to a 404.
 
+import { companyName } from '@/lib/brand';
 import { CONTACT_MAILTO } from '@/lib/business/ecosystem';
 import { STORE_COPY, STORE_OPEN, saleState, storePageLink } from '@/lib/business/store';
 
@@ -69,7 +70,7 @@ export type PluginReviewStatus = 'approved' | 'in-review' | 'changes-requested' 
 
 export interface PluginPublisher {
   name: string;
-  /** 'first-party' is made by FounderLab; 'developer' is a reviewed outside submission. */
+  /** 'first-party' is made by Renor; 'developer' is a reviewed outside submission. */
   kind: 'first-party' | 'developer';
 }
 
@@ -122,7 +123,7 @@ export interface Plugin {
  */
 export const VERIFIED_CHECKOUT_HOSTS: readonly string[] = ['renorlabs.plugandpay.com'];
 
-const FOUNDERLAB: PluginPublisher = { name: 'FounderLab', kind: 'first-party' };
+const RENOR: PluginPublisher = { name: companyName, kind: 'first-party' };
 
 /**
  * Read from the Plug&Pay API on 22 October 2026 and again on 19 December 2026: both checkouts are
@@ -159,7 +160,7 @@ export const PLUGINS: readonly Plugin[] = [
     checkoutUrl: 'https://renorlabs.plugandpay.com/checkout/tradelaunch-electrician-business-kit',
     salesPageUrl: 'https://renorlabs.plugandpay.com/electrician-business-kit-uk',
     reviewStatus: 'approved',
-    publisher: FOUNDERLAB,
+    publisher: RENOR,
     verifiedOn: '2026-12-19',
   },
   {
@@ -189,7 +190,7 @@ export const PLUGINS: readonly Plugin[] = [
     // The sales page is still a draft in Plug&Pay, so there is nothing public to link to.
     salesPageUrl: null,
     reviewStatus: 'approved',
-    publisher: FOUNDERLAB,
+    publisher: RENOR,
     verifiedOn: '2026-12-19',
   },
 ];

@@ -168,7 +168,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'What is Renor?',
     keywords: ['renor', 'renor ai', 'product', 'workspace', 'overview', 'what do you do'],
     answer:
-      'Renor is FounderLab’s AI workspace. It brings Chat AI, Code AI, a Website Builder and a Project Office (notes, tasks and projects) together, and shows evidence of what it actually did. It is in preview: useful today, with every limit stated on the Renor page.',
+      'Renor is an AI workspace. It brings Chat AI, Code AI, a Website Builder and a Project Office (notes, tasks and projects) together, and shows evidence of what it actually did. It is in preview: useful today, with every limit stated on the Renor page.',
     source: { label: 'Renor', href: '/renor' },
   },
   areaEntry('chat', ['chat', 'ask', 'research', 'voice', 'files', 'pdf', 'own key', 'provider']),
@@ -311,7 +311,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'What does this website collect? Privacy and cookies.',
     keywords: ['privacy', 'data', 'cookies', 'tracking', 'personal', 'gdpr', 'collect', 'ip'],
     answer:
-      'The website saves your light or dark theme choice in your own browser, and the hosting provider receives standard request information such as your IP address. If anonymous visitor counting is switched on, it uses a random visitor ID with no name or account. FounderLab does not sell personal information and uses no advertising or cross-site tracking cookies.',
+      'The website saves your light or dark theme choice in your own browser, and the hosting provider receives standard request information such as your IP address. If anonymous visitor counting is switched on, it uses a random visitor ID with no name or account. Renor does not sell personal information and uses no advertising or cross-site tracking cookies.',
     source: { label: 'Privacy', href: '/privacy' },
   },
   {
@@ -319,7 +319,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'What happens to what I type into this assistant or a report?',
     keywords: ['assistant', 'guide', 'messages', 'report', 'stored', 'log', 'chat history'],
     answer:
-      'Your question is used to answer you and is not saved as a conversation on our servers. Server logs keep only a shortened copy of questions I could not answer, with emails, phone numbers and similar details removed. If AI answers are switched on, the question is also sent, with those details removed, to the AI provider that powers them. A report is stored privately for the FounderLab team, never posted publicly. By default only the type of problem and the page are kept; your description only if you tick “The Renor team may read my description”, with personal details removed first. Your email is kept only if you tick “Email me about this”. Reports are deleted automatically after 90 days.',
+      'Your question is used to answer you and is not saved as a conversation on our servers. Server logs keep only a shortened copy of questions I could not answer, with emails, phone numbers and similar details removed. If AI answers are switched on, the question is also sent, with those details removed, to the AI provider that powers them. A report is stored privately for the Renor team, never posted publicly. By default only the type of problem and the page are kept; your description only if you tick “The Renor team may read my description”, with personal details removed first. Your email is kept only if you tick “Email me about this”. Reports are deleted automatically after 90 days.',
     source: { label: 'Privacy · This assistant', href: '/privacy#guide' },
   },
   {
@@ -339,7 +339,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   },
   {
     id: 'contact',
-    title: 'How do I contact the FounderLab team?',
+    title: 'How do I contact the Renor team?',
     keywords: [
       'contact',
       'email',
@@ -364,16 +364,18 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     source: { label: 'Contact', href: '/contact' },
   },
   {
-    id: 'about-founderlab',
-    title: 'Who is FounderLab?',
-    keywords: ['founderlab', 'company', 'about', 'who', 'founder', 'team', 'behind'],
+    id: 'about-company',
+    title: 'Who makes Renor? The company behind it.',
+    // 'founderlab' stays a search keyword (never shown) so a visitor who still types the earlier
+    // company name is answered with who makes Renor today.
+    keywords: ['founderlab', 'company', 'about', 'who', 'founder', 'team', 'behind', 'makes'],
     answer:
-      'FounderLab is a small technology company that builds Renor, an AI workspace for people who make things, and a small family of related projects. It is early: Renor is in preview and the Plugin Store’s first products are not on sale yet.',
+      'Renor is the name of both the AI workspace and the small technology company that builds it, along with a small family of related projects. It is early: Renor is in preview and the Plugin Store’s first products are not on sale yet.',
     source: { label: 'About', href: '/company' },
   },
   {
     id: 'company-legal',
-    title: 'Is FounderLab a registered company? VAT, address or certifications?',
+    title: 'Is Renor a registered company? VAT, address or certifications?',
     keywords: [
       'registered',
       'registration',
@@ -394,7 +396,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   },
   {
     id: 'projects',
-    title: 'What projects does FounderLab have?',
+    title: 'What projects does Renor have?',
     keywords: ['projects', 'products', 'roadmap', 'status', 'company os', 'commerce lab'],
     answer: `${projectList}. Each project page shows its real status: live, preview, experimental, planned or research.`,
     source: { label: 'Projects', href: '/projects' },
@@ -421,7 +423,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'zero-to-proof',
     title: 'What is Zero to Proof?',
     keywords: ['zero to proof', 'build in public', 'journey', 'videos', 'youtube', 'tiktok'],
-    answer: `Zero to Proof follows the founder of FounderLab building Renor in public: what was built, what broke, and what was actually proven. It is published on YouTube and TikTok, with every link on one page.`,
+    answer: `Zero to Proof follows Renor’s founder building Renor in public: what was built, what broke, and what was actually proven. It is published on YouTube and TikTok, with every link on one page.`,
     source: { label: 'Zero to Proof', href: '/zero-to-proof' },
   },
   {
@@ -446,7 +448,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   },
   {
     id: 'social',
-    title: 'Where can I follow FounderLab and Renor? Social links.',
+    title: 'Where can I follow Renor? Social links.',
     keywords: ['follow', 'social', 'youtube', 'tiktok', 'links', 'channel', 'instagram', 'x'],
     answer: [
       youtube?.url ? `YouTube: ${youtube.url}` : null,
@@ -493,7 +495,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'Who am I talking to? Are you a person?',
     keywords: ['who are you', 'are you human', 'are you real', 'assistant', 'guide', 'ai'],
     answer:
-      'I’m the Renor Guide, an AI assistant on the FounderLab website. I answer only from this website’s pages and link the page each answer comes from. When I don’t know, I pass your question to the team.',
+      'I’m the Renor Guide, an AI assistant on the Renor website. I answer only from this website’s pages and link the page each answer comes from. When I don’t know, I pass your question to the team.',
     source: { label: 'Contact', href: '/contact' },
   },
 ];

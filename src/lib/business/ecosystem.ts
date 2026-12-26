@@ -417,7 +417,7 @@ export const CHANNELS: readonly Channel[] = [
   {
     id: 'github',
     name: 'GitHub',
-    label: 'FounderLab website code on GitHub',
+    label: 'Renor website code on GitHub',
     purpose: 'The public code for this website and its reviewed changes.',
     url: 'https://github.com/foundernexoralabs-debug/foundernexora-hub',
     social: false,

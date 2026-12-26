@@ -96,9 +96,10 @@ describe('press descriptions', () => {
     expect(words(DESCRIPTIONS[100])).toBe(100);
   });
 
-  it('name Renor and FounderLab and never claim a launch that has not happened', () => {
+  it('open with Renor as the one name and never claim a launch that has not happened', () => {
     for (const text of Object.values(DESCRIPTIONS)) {
-      expect(text).toMatch(/Renor by FounderLab/);
+      expect(text).toMatch(/^Renor is an AI workspace/);
+      expect(text).not.toMatch(/FounderLab|\bby Renor\b/);
       expect(text).not.toMatch(/\b(?:millions?|thousands of|trusted by|award)/i);
     }
   });

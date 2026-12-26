@@ -15,11 +15,11 @@ export const dynamic = 'force-static';
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
   description:
-    'What the FounderLab website collects, what it does not, and how Renor handles your work.',
+    'What the Renor website collects, what it does not, and how Renor handles your work.',
   path: '/privacy',
 });
 
-const UPDATED = '19 December 2026';
+const UPDATED = '26 December 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   { id: 'this-website', title: 'This website' },
@@ -42,9 +42,9 @@ export default function PrivacyPage() {
       <LegalDocument sections={SECTIONS} dateLabel="Last updated" date={UPDATED}>
         <h2 id="this-website">This website</h2>
         <p>
-          The FounderLab website is for reading. It has no accounts, no sign-up forms and no
-          advertising. The only things you can send us from it are questions and reports through the
-          Renor Guide, described below.
+          The Renor website is for reading. It has no accounts, no sign-up forms and no advertising.
+          The only things you can send us from it are questions and reports through the Renor Guide,
+          described below.
         </p>
         <ul>
           <li>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-foreground">Reports.</strong> A report is stored privately for
-            the FounderLab team and is never posted publicly. By default we keep only the type of
+            the Renor team and is never posted publicly. By default we keep only the type of
             problem, the page it happened on, an automatic guess at its area and severity, and the
             time. Your description is kept only if you tick “The Renor team may read my
             description”, and even then emails, phone numbers, card numbers, postcodes, passwords

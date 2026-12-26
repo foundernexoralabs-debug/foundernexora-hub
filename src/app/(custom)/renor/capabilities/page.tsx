@@ -122,11 +122,10 @@ const STATUS_DOT: Record<CapabilityStatus, string> = {
   planned: 'size-2 shrink-0 rounded-full border-[1.5px] border-ink-3',
 };
 
-/** The one-glance fact sheet: what Renor is, who makes it, where to open it. */
+/** The one-glance fact sheet: what Renor is and where to open it. */
 function AtAGlance({ counts, live }: { counts: Counts; live: LiveRelease }) {
   const facts = [
     { term: 'Name', detail: 'Renor, also called Renor AI' },
-    { term: 'Made by', detail: 'FounderLab' },
     { term: 'What it is', detail: 'An AI workspace that runs in your browser' },
     {
       term: 'Open it',
@@ -448,10 +447,10 @@ export default async function CapabilitiesPage() {
         title="What Renor AI can do today."
         lede={
           <>
-            Renor AI is the AI workspace by FounderLab. Here is every capability, room by room, with
-            its real status: {lines.length + also.length} in all, checked against the app. Beside
-            each status is what proved it, from the app’s own records. Nothing planned is described
-            as ready.
+            Renor AI is an AI workspace that runs in your browser. Here is every capability, room by
+            room, with its real status: {lines.length + also.length} in all, checked against the
+            app. Beside each status is what proved it, from the app’s own records. Nothing planned
+            is described as ready.
           </>
         }
         aside={<AtAGlance counts={counts} live={live} />}

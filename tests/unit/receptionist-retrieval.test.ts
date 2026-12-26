@@ -36,7 +36,10 @@ describe('retrieval grounding', () => {
     ['electrician kit price', 'plugin-tradelaunch-electrician-business-kit'],
     ['is there a desktop app', 'desktop'],
     ['Do you have an iPhone app?', 'desktop'],
-    ['who is founderlab', 'about-founderlab'],
+    // The earlier company name still finds who makes Renor today.
+    ['who is founderlab', 'about-company'],
+    ['who makes renor', 'about-company'],
+    ['what company is behind renor', 'about-company'],
     ['are you VAT registered', 'company-legal'],
     ['company registration number', 'company-legal'],
     ['can I hire the founder', 'hire-founder'],
