@@ -12,3 +12,6 @@ dist
 # `npm run typecheck` works before a build (as in CI); listing it here keeps Biome, which reads
 # this file, from failing on Next's formatting.
 next-env.d.ts
+# Static export for Cloudflare Pages (`npm run build:static`): the result and its staging copy.
+/.static-out
+/.static-build

@@ -12,7 +12,6 @@
 // Each report gets a reference number the visitor sees immediately. With no private store
 // configured, the visitor sends the same report from their own email app and is told so.
 
-import { randomBytes } from 'node:crypto';
 import { CONTACT_EMAIL } from '@/lib/business/ecosystem';
 import { redactPII } from '@/lib/business/receptionist/guard';
 import { tokenize } from '@/lib/business/receptionist/retrieval';
@@ -24,8 +23,13 @@ import type { ParsedReport, ReportType } from '@/lib/contracts/receptionist';
 /** Crockford base32: no I, L, O or U, so a reference read aloud or typed is unambiguous. */
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-/** e.g. "RNR-7K3QF9W2". 40 random bits: collisions are not a practical concern. */
-export function createReference(bytes: Uint8Array = randomBytes(5)): string {
+/**
+ * e.g. "RNR-7K3QF9W2". 40 random bits: collisions are not a practical concern. Web Crypto, so the
+ * same code runs on the server and, on the static site, in the browser (static-guide.ts).
+ */
+export function createReference(
+  bytes: Uint8Array = globalThis.crypto.getRandomValues(new Uint8Array(5)),
+): string {
   let bits = 0n;
   for (const byte of bytes.slice(0, 5)) bits = (bits << 8n) | BigInt(byte);
   let out = '';

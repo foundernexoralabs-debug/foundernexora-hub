@@ -44,8 +44,44 @@ export const userRedirects: Redirects = [
   ...commonPathRedirects(),
 ];
 
+/**
+ * Static export: plain files for a host that runs no server code (Cloudflare Pages). Only
+ * `npm run build:static` (scripts/build-static.mjs) sets NEXT_PUBLIC_RENOR_STATIC_EXPORT=1, and it
+ * builds a staged copy without the server-only routes. Vercel never sets it, so what Vercel
+ * builds and serves is unchanged. headers() and redirects() still run in this mode: Next writes
+ * them to its routes manifest, and the static build turns them into Cloudflare's _headers and
+ * _redirects files (scripts/cloudflare-pages.mjs). docs/CLOUDFLARE-READINESS.md has the plan.
+ */
+export const staticExport = process.env.NEXT_PUBLIC_RENOR_STATIC_EXPORT === '1';
+
+/** Image options merged into next.config.ts `images`: a static host has no image optimizer. */
+export const userImageOptions: NonNullable<NextConfig['images']> = staticExport
+  ? { unoptimized: true }
+  : {};
+
+/**
+ * Server code the static build swaps for a browser version (same exports, no API behind it).
+ * Keys are import specifiers exactly as written in the source.
+ */
+export const staticExportAliases: Record<string, string> = {
+  '@/lib/business/receptionist/guide-transport':
+    './src/lib/business/receptionist/guide-transport.static.ts',
+};
+
+const staticExportOptions: NextConfig = staticExport
+  ? {
+      output: 'export',
+      turbopack: {
+        resolveAlias: staticExportAliases,
+        // The staged copy lives inside the repo and uses the repo's node_modules.
+        ...(process.env.RENOR_STATIC_ROOT ? { root: process.env.RENOR_STATIC_ROOT } : {}),
+      },
+    }
+  : {};
+
 /** Package-level Next options (transpilePackages, experimental.optimizePackageImports, …). */
 export const userNextConfig: NextConfig = {
+  ...staticExportOptions,
   async redirects() {
     return userRedirects;
   },

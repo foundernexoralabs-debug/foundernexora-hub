@@ -8,6 +8,10 @@ export const alt = siteName;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+// Generated once at build time (it already was: the build lists it as static). Saying so is
+// required by the static export for Cloudflare Pages (`npm run build:static`).
+export const dynamic = 'force-static';
+
 export default function OpengraphImage() {
   const { background, foreground, tagline } = brandVisual.og;
   return new ImageResponse(
