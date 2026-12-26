@@ -53,7 +53,13 @@ const PRICE_CURRENCY = 'GBP';
  * Renor Labs shop. The founder's personal freelance profile is left out: it is a person, not the
  * company.
  */
-const PROFILE_CHANNELS: readonly Channel['id'][] = ['youtube', 'tiktok', 'links', 'renor-labs'];
+const PROFILE_CHANNELS: readonly Channel['id'][] = [
+  'linkedin',
+  'youtube',
+  'tiktok',
+  'links',
+  'renor-labs',
+];
 
 /** The GitHub account that publishes this website's code (public; display name founderlab-AI). */
 export const GITHUB_ACCOUNT_URL = `https://github.com/${new URL(PUBLIC_REPO_URL).pathname.split('/')[1]}`;
