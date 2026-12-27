@@ -70,6 +70,8 @@ const SYNONYMS: Record<string, readonly string[]> = {
   vat: ['vat', 'registered'],
   company: ['founderlab'],
   founder: ['founderlab'],
+  // The earlier company name: a visitor who types it is asking who makes Renor.
+  founderlab: ['company', 'behind'],
   freelance: ['hire'],
   youtube: ['zero', 'proof', 'follow'],
   // The series name was once misspelt with "prove"; visitors who still type it find it.

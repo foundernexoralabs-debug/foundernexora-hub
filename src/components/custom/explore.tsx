@@ -1,4 +1,4 @@
-// @polsia:user-owned — "Explore FounderLab": the next-steps band at the end of every page.
+// @polsia:user-owned — "Explore Renor": the next-steps band at the end of every page.
 // Server component; destinations and per-page choices live in src/lib/business/explore.ts.
 // From 640px up each destination is a card with its full description; on a phone the cards
 // become one grouped list of compact rows (icon, title, the destination's `short` line).
@@ -108,7 +108,7 @@ export function ExploreBand({ page }: { page: ExplorePage }) {
       className="border-t border-border bg-band px-5 py-9 sm:px-8 sm:py-20"
     >
       <div className="mx-auto max-w-screen-xl">
-        <Eyebrow>Explore FounderLab</Eyebrow>
+        <Eyebrow>Explore Renor</Eyebrow>
         <h2
           id="explore-title"
           className="mt-3 max-w-2xl font-display type-heading text-balance sm:mt-4"

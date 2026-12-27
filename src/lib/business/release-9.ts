@@ -1,7 +1,7 @@
-// @polsia:user-owned — the Renor app's NEXT release (Release 9), prepared ahead and held behind ONE
-// switch. Release 8 is the release live on app.renor.app (since 30 November 2026); everything it
-// brought is already part of the site's ordinary content (releases.ts, capabilities.ts, launch.ts,
-// ecosystem.ts). Nothing in this file is shown while the switch is off.
+// @polsia:user-owned — Release 9, prepared ahead behind ONE switch and live since 8 December 2026
+// (the app's src/release/whatsNew.js dates it 2026-12-08, main de61f70c; production has since moved
+// on to Release 10). The switch is on, so everything below is part of the site. Which release is
+// live NOW is never read from this file: pages ask production (live-release.ts).
 //
 // ─── THE SWITCH ───────────────────────────────────────────────────────────────────────────────
 // `RELEASE_9_LIVE_ON` is `null` while Release 9 is not live on app.renor.app. The day it is, set it
@@ -18,12 +18,12 @@
 //   3. update src/lib/business/app-capabilities.snapshot.json and CAPABILITIES_CHECKED in the same
 //      change (docs/release-sync.md); the sync test fails until they agree.
 //
-// Source: the app repository, branch release/9 at 72790530 (draft PR 252, not merged), read on
-// 4 December 2026. The notes are the app's own words for Release 9, unchanged.
+// Source: the app repository, branch release/9 at 72790530 (draft PR 252), read on 4 December 2026,
+// and re-checked word for word against the app's main What's new list on 15 December 2026.
 import type { Capability, CapabilityStatus } from '@/lib/business/capabilities';
 import type { Milestone } from '@/lib/business/ecosystem';
 
-export const RELEASE_9_LIVE_ON: string | null = null;
+export const RELEASE_9_LIVE_ON: string | null = '2026-12-08';
 
 /** True once Release 9 is live. Read the switch above; never set this directly. */
 export const RELEASE_9_LIVE: boolean = RELEASE_9_LIVE_ON !== null;

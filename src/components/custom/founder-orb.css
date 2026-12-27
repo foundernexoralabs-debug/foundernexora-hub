@@ -158,7 +158,7 @@ html:not(.dark) .fl-orb-state-mark {
   }
 }
 
-/* ── The FounderLab mark (brand-mark.tsx): the orb at ~30px beside the name. ──────────────
+/* ── The Renor mark (brand-mark.tsx): the orb at ~30px beside the name. ───────────────────
    Ported from the app's RenorMark (renorMark.css, "on" state): a soft light behind the orb
    that breathes, and on the light theme a soft shadow for edge with a tight corona, so the
    sphere stays the thing you see on a white page. */

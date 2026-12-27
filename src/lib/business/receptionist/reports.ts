@@ -372,7 +372,7 @@ export type DeliveryResult =
 export function deliveryMessage(result: DeliveryResult): string {
   switch (result.status) {
     case 'stored':
-      return 'Sent. Your report is stored privately for the FounderLab team. Keep your reference number if you want to follow up.';
+      return 'Sent. Your report is stored privately for the Renor team. Keep your reference number if you want to follow up.';
     case 'duplicate':
       return 'Sent. Someone has reported this too, so we linked your report to theirs: it shows the team how many people it affects.';
     case 'email':

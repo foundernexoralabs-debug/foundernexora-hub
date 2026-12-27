@@ -96,7 +96,7 @@ This is the one lane all data and mutations drive in:
 
 - Product pages are client components (`'use client'`) that render with React state/hooks and fetch through the typed helper `@/lib/api-client` (`apiFetch`). They do NOT fetch data in a Server Component body.
 - Every read and write is an App Router route handler at `src/app/api/<resource>/route.ts` exporting `GET`/`POST`/etc. Handlers `import 'server-only'`, use the Prisma singleton from `@/lib/db` (the reference route ships this as a commented seam — uncomment it once your model exists), validate input with zod, and return `NextResponse.json` with correct status codes (200/201, 400 validation, 409 conflict, 500 unexpected — a 409 body round-trips through `applyServerErrors` exactly like a 400). Copy `src/app/api/example/route.ts`.
-- NO Server Actions (`'use server'` is banned). NO RSC server-side data-fetch — the layout/page RSC layer is the HTML shell only (`src/app/layout.tsx` stays an async Server Component for the CSP nonce + SEO; that is the only sanctioned server render).
+- NO Server Actions (`'use server'` is banned). NO RSC server-side data-fetch — the layout/page RSC layer is the HTML shell only (`src/app/layout.tsx` is the SEO shell and reads nothing from the request: no `headers()`, `cookies()` or `searchParams`, so every public page is prerendered — see `docs/static-rendering-and-csp.md`; `tests/unit/static-rendering.test.ts` enforces it).
 - Ownership of `/api` route handlers follows who shipped them: module-installed handlers are framework_owned (each module's manifest adds its own globs at install; the install integrity registry pins the files). The template's reference handler (`src/app/api/example/**`) is a concrete example you OWN — copy its shape for real resources, edit it, or delete it when building the real feature — exactly like the route handlers YOU author for app resources (app-owned). Create yours at `src/app/api/<resource>/route.ts` and modify them freely in later turns. Build product *pages* in user-owned zones; data access lands behind `/api`.
 - **Typed end to end via a shared zod contract.** Define one contract per resource at `src/lib/contracts/<resource>.ts` (copy `example.ts`): the item schema, a list wrapper `z.object({ items: z.array(Item) })`, and the inferred types. The route handler AND the client page import the SAME contract, so a shape change is a `tsc` error / runtime `ZodError`, not silent drift. The client calls `apiFetch('/api/<resource>', { schema })` — `apiFetch` runs `schema.parse`, so the result is a PROVEN type, never an unchecked `as T` cast. Do NOT add SWR/react-query/axios for app data.
 - **Form errors round-trip.** A handler returns validation failures as `{ errors: { <field>: <message> } }` with status 400; the client maps them onto the form with `applyServerErrors` from `@/lib/forms`. The end-to-end worked example is `src/app/(custom)/example/page.tsx`. Transient action feedback (the mutation succeeded, or failed with no field-level mapping) goes to a toast — see **Toasts** below — not an ad-hoc inline message; field-level validation stays inline on the form.
@@ -108,10 +108,12 @@ Never touch `framework_owned` files. Never write outside slot markers in `shared
 The shadcn primitive set ships POPULATED in `src/components/ui/` (layout, forms,
 overlays incl. poppers, navigation, feedback — see `.polsia/ownership.json` for
 the full list) — it is YOURS to restyle and extend. Every primitive works in
-production: `proxy.ts` keeps `script-src` strict (nonce + `strict-dynamic`) but
-allows inline styles (`style-src 'unsafe-inline'`), so Radix runtime positioning
-and animation (poppers, slider, progress) are not blocked. Do NOT re-add a nonce
-to `style-src`. Change look-and-feel via the theme tokens (`bg-background`,
+production: the CSP (one fixed header from `next.config.ts`, built by
+`buildStaticCsp` in `src/lib/csp.ts`) allows inline styles (`style-src
+'unsafe-inline'`), so Radix runtime positioning and animation (poppers, slider,
+progress) are not blocked. Do NOT add a nonce to `style-src`, and do NOT bring
+back a per-request nonce for pages: it makes every page render per request on
+Vercel's metered CPU (`docs/static-rendering-and-csp.md`). Change look-and-feel via the theme tokens (`bg-background`,
 `text-foreground`, `bg-card`, `border-border`, `bg-primary`,
 `text-muted-foreground`, …) in the `brand_tokens` slot + cva variants on the
 primitives — never ad-hoc per-element colors. Need a primitive not in the base
@@ -191,7 +193,7 @@ The deploy pipeline's healthcheck hits `/health`. Do not break that route.
 
 `npm run lint` enforces the biome client/server *import* boundary (`noRestrictedImports`: client pages may not import `@/lib/db`/`@prisma/client`/`server-only`/`next/headers`; route handlers, `layout.tsx`, and `src/lib/**` are exempted via `overrides`). The separate `'use server'` ban is enforced by the deploy build gate, which scans `src/` for the directive and fails the build if it finds one — Biome cannot catch it (it sees imports, not a string directive), and Next 16 has no config flag to disable Server Actions. It is NOT a cataloged `day_1_floor` validator.
 
-Because Server Actions cannot be disabled by config and the deploy build gate rejects the directive, do not add an `experimental.serverActions` block to `next.config.ts` to try. An EXTERNAL `/api` origin (token-ready mode) is wired only by setting the `NEXT_PUBLIC_API_URL` env var (it feeds `@/lib/api-client`'s base and `proxy.ts`'s `connect-src`); never hand-edit `proxy.ts` or `next.config.ts` for it. Same-origin `/api` needs no config — `connect-src 'self'` covers it and the `proxy.ts` matcher already excludes `/api`.
+Because Server Actions cannot be disabled by config and the deploy build gate rejects the directive, do not add an `experimental.serverActions` block to `next.config.ts` to try. An EXTERNAL `/api` origin (token-ready mode) is wired only by setting the `NEXT_PUBLIC_API_URL` env var (it feeds `@/lib/api-client`'s base and the CSP's `connect-src` in `next.config.ts`); never hand-edit `proxy.ts` or `next.config.ts` for it. Same-origin `/api` needs no config — `connect-src 'self'` covers it.
 
 ## Deploy manifest — `polsia.toml`
 
@@ -226,7 +228,7 @@ Escalate to the operator via `complete_task` with a clarifying note. The cost of
 
 - **`<html lang>` / `dir`** — `src/lib/locale.ts` (e.g. `lang: 'fr'`, `dir: 'rtl'`).
 - **Viewport / browser theme-color** — `src/lib/viewport-config.ts` (defaults to your brand seed).
-- **Extra `<head>` (verification meta, `preconnect`, third-party scripts)** — `src/components/custom/head-content.tsx` (use `next/script` for scripts; the CSP `nonce` is passed in).
+- **Extra `<head>` (verification meta, `preconnect`, third-party scripts)** — `src/components/custom/head-content.tsx` (scripts must be same-origin: the CSP allows `'self'` and inline scripts, no third-party hosts; never read request data there).
 - **App-wide React providers** — `src/components/providers.tsx`. **Global mounts/widgets** — `src/components/custom/global-mounts.tsx`. **Nav** — `src/lib/nav.ts`. **Brand name/colors** — `src/lib/brand.ts`.
 - **Fonts + global CSS** — set font-family in the `brand_tokens` slot of `globals.css`; add `@font-face`/`@import` in `src/app/custom-style.css`. For a `next/font`-optimized font, create `src/lib/fonts.ts` importing from `next/font`, expose its `.variable`, and reference it in `brand_tokens` — no eject needed.
 - **Error UI** — `src/app/error.tsx` / `src/app/global-error.tsx` (restyle or delete).

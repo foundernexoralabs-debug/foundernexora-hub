@@ -9,6 +9,7 @@
 
 import { RELEASE_9_LIVE_ON, withRelease9Milestone } from '@/lib/business/release-9';
 import { RENOR_WEB_PREVIEW_URL } from '@/lib/business/renor-links';
+import { RENOR_LABS_STORE_URL, STORE_OPEN } from '@/lib/business/store';
 
 export const STATUS = {
   live: { label: 'Live', tone: 'live', description: 'Available to use today.' },
@@ -233,6 +234,22 @@ export interface Milestone {
 
 const BASE_MILESTONES: readonly Milestone[] = [
   {
+    date: '2026-12-20',
+    title: 'Release 11: plans from your goals, and apps that stay working',
+    detail:
+      'Chat turns a broad goal into a step-by-step plan from your project, with built-in specialists for each request. Code AI keeps a working app working, and an interrupted build resumes by itself on one of your devices. Checks tell the truth about failed fixes, past years and contradictions. Your Mac runs automations, Shortcuts and browser tabs, each only after you approve.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
+    date: '2026-12-11',
+    title: 'Release 10: your own free keys, and an Automations room',
+    detail:
+      'Your own free AI keys, with a link to each provider’s key page, kept on your account across reinstalls and devices. Chat answers from the project itself when you ask how it is going. A new Automations room runs work on a schedule, and your Mac can run it for you. Renor installs as one app and updates itself on every device.',
+    where: 'app',
+    kind: 'shipped',
+  },
+  {
     date: '2026-11-30',
     title: 'Release 8: your things follow you, and work keeps going',
     detail:
@@ -313,11 +330,11 @@ const BASE_MILESTONES: readonly Milestone[] = [
   },
 ];
 
-/** The build log, newest first. Release 9's entry joins the top only once it is live. */
+/** The build log, newest first by date. Release 9's entry joins only once its switch is on. */
 export const MILESTONES: readonly Milestone[] = withRelease9Milestone(
   BASE_MILESTONES,
   RELEASE_9_LIVE_ON,
-);
+).sort((a, b) => b.date.localeCompare(a.date));
 
 export const MILESTONE_WHERE = {
   app: 'In the Renor app',
@@ -330,7 +347,7 @@ export const MILESTONE_WHERE = {
  * page says so instead of guessing a handle that might belong to someone else.
  */
 export interface Channel {
-  id: 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
+  id: 'linkedin' | 'youtube' | 'tiktok' | 'links' | 'fiverr' | 'renor-labs' | 'github';
   name: string;
   /** Short label for icon-only links, e.g. "Zero to Proof on YouTube". */
   label: string;
@@ -341,12 +358,22 @@ export interface Channel {
 }
 
 /**
- * The Renor Labs shop home on Plug&Pay: the single source for every link to it.
- * Its /home page, because the bare domain returns 404 (checked 22 October 2026).
+ * The Renor Labs shop home on Plug&Pay: the shop's address (store.ts holds it, with the switch
+ * that says whether the shop is open). A visitor is only ever sent there while it is open:
+ * use `storeLink()` for a link, never this constant directly.
  */
-export const RENOR_LABS_STORE_URL = 'https://renorlabs.plugandpay.com/home';
+export { RENOR_LABS_STORE_URL };
 
 export const CHANNELS: readonly Channel[] = [
+  {
+    // The Renor company page, created by the founder on 24 December 2026 (page id 144300698).
+    id: 'linkedin',
+    name: 'LinkedIn',
+    label: 'Renor on LinkedIn',
+    purpose: 'Renor’s company page: every release, milestone and lesson, as it lands.',
+    url: 'https://www.linkedin.com/company/renor-app',
+    social: true,
+  },
   {
     id: 'youtube',
     name: 'YouTube',
@@ -390,7 +417,7 @@ export const CHANNELS: readonly Channel[] = [
   {
     id: 'github',
     name: 'GitHub',
-    label: 'FounderLab website code on GitHub',
+    label: 'Renor website code on GitHub',
     purpose: 'The public code for this website and its reviewed changes.',
     url: 'https://github.com/foundernexoralabs-debug/foundernexora-hub',
     social: false,
@@ -400,10 +427,18 @@ export const CHANNELS: readonly Channel[] = [
 /** A channel whose URL is confirmed. */
 export type LinkedChannel = Channel & { url: string };
 
-/** The social links shown in the footer and on Contact, in display order. */
-export const SOCIAL_CHANNELS: readonly LinkedChannel[] = CHANNELS.filter(
-  (channel): channel is LinkedChannel => channel.social && channel.url !== null,
-);
+/**
+ * The links shown in the footer and on Contact, in display order. The shop joins them only while
+ * it is open (store.ts): a closed shop's pages lead to a checkout that cannot take an order.
+ */
+export function socialChannels(storeOpen: boolean = STORE_OPEN): readonly LinkedChannel[] {
+  return CHANNELS.filter(
+    (channel): channel is LinkedChannel =>
+      channel.social && channel.url !== null && (storeOpen || channel.id !== 'renor-labs'),
+  );
+}
+
+export const SOCIAL_CHANNELS: readonly LinkedChannel[] = socialChannels();
 
 /** Where the build is published: every channel except the shop. */
 export const JOURNEY_CHANNELS: readonly Channel[] = CHANNELS.filter(

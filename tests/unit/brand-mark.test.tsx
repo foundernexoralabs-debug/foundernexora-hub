@@ -79,9 +79,7 @@ describe('favicon and apple-touch icon', () => {
     expect(apple.readUInt32BE(16)).toBe(180);
     expect(apple[25], 'opaque: iOS needs a filled square').toBe(2);
     const svg = read('src/app/icon.svg');
-    expect(svg).toMatch(
-      /^<svg [^>]*aria-label="FounderLab"><image [^>]*href="data:image\/png;base64,/,
-    );
+    expect(svg).toMatch(/^<svg [^>]*aria-label="Renor"><image [^>]*href="data:image\/png;base64,/);
     expect(svg).not.toContain(F_GLYPH);
     expect(svg).not.toMatch(/<script|<path|href="http/);
   });

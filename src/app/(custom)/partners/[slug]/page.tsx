@@ -7,7 +7,8 @@ import { notFound } from 'next/navigation';
 import { PartnerPage } from '@/components/custom/partner';
 import { findPartner, listedPartners, partnerMetadata } from '@/lib/business/partners';
 
-// Only partners in the registry have a page; any other slug is a 404.
+// Built once at deploy time; only partners in the registry have a page, any other slug is a 404.
+export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams() {

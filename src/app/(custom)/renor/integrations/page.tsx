@@ -70,6 +70,9 @@ import { cn } from '@/lib/utils';
 
 const TITLE = 'Renor AI integrations — what Renor connects to';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: SEARCH_DESCRIPTIONS.integrations,

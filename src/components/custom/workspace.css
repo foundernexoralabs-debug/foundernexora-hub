@@ -336,6 +336,20 @@
   .ws-receipts > li {
     scroll-snap-align: start;
   }
+  /* "Our own test build": on every receipt, so a project name is never read as a customer. */
+  .ws-test-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: var(--r-pill);
+    border: 1px dashed var(--line-strong);
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
   @media (min-width: 640px) {
     .ws-receipts {
       grid-auto-flow: row;

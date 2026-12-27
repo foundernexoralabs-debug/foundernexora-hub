@@ -18,7 +18,7 @@ The shot list for Renor's 60-second launch film. The same storyboard is publishe
 | 0:26–0:38 | Build a website | Website Builder: live preview filling in, then the saved site | “Your facts. Your website.” | “Give it your real prices and hours, and the Website Builder writes the site in front of you.” |
 | 0:38–0:46 | Keep it | Projects room with both projects | “Everything you make, in one place.” | “Everything you make lands in Projects, ready to pick up where you left off.” |
 | 0:46–0:53 | Talk to it | Chat live call, then Plan & usage | “Talk, listen, and see your usage.” | “Talk to it out loud, choose your model, and always see where you stand.” |
-| 0:53–1:00 | End card | Brand end card (graphic, not an app screen) | “Renor by FounderLab. Free to start, in preview.” | “Renor, by FounderLab. Free to start, in preview.” |
+| 0:53–1:00 | End card | Brand end card (graphic, not an app screen) | “Renor. Free to start, in preview.” | “Renor. Free to start, in preview.” |
 
 ## Shot by shot
 
@@ -68,11 +68,11 @@ The shot list for Renor's 60-second launch film. The same storyboard is publishe
 
 - **Screen:** Brand end card (graphic, not an app screen) — reference: `public/assets/renor/orb.webp`
 - **Action:** The orb settles above the wordmark. The website address and “Free to start, in preview” fade up.
-- **On screen:** “Renor by FounderLab. Free to start, in preview.”
-- **Voice-over:** “Renor, by FounderLab. Free to start, in preview.”
+- **On screen:** “Renor. Free to start, in preview.”
+- **Voice-over:** “Renor. Free to start, in preview.”
 
 ## Short descriptions
 
-- **25 words:** Renor by FounderLab is an AI workspace for conversations, coding, websites and ongoing projects. It builds apps and sites, checking them before calling them done.
-- **50 words:** Renor by FounderLab is an AI workspace where conversations, code, websites and projects live together. Ask a question and get an answer with sources, describe an app and watch it run, or turn your own facts into a website. Every build is checked against your brief, then kept in Projects.
-- **100 words:** Renor by FounderLab is an AI workspace for people who make things. Chat handles files and research with sources, and can read answers aloud or hold a live call. Code AI builds multi-file apps, runs them in a live preview and checks each build against the brief before it is called done. The Website Builder writes a site from your real prices, hours and services. Projects keeps every site and app in one place, alongside Notes and Tasks. You choose the model, from Gemini and Groq to a local engine or your own key. Renor is free while in preview.
+- **25 words:** Renor is an AI workspace for conversations, coding, websites and ongoing projects. It builds real apps and sites, then checks them before calling them done.
+- **50 words:** Renor is an AI workspace where conversations, code, websites and projects all live together. Ask a question and get an answer with sources, describe an app and watch it run, or turn your own facts into a website. Every build is checked against your brief, then kept in your Projects.
+- **100 words:** Renor is an AI workspace for people who make things. Chat handles files and research with sources, and can read answers aloud or hold a live call. Code AI builds multi-file apps, runs them in a live preview and checks each build against the brief before it is called done. The Website Builder writes a site from your real prices, hours and services. Projects keeps every site and app in one place, alongside Notes and Tasks. You choose the model, from Gemini and Groq to a local engine or your own key. Renor is free while it is in preview.

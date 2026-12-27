@@ -1,4 +1,4 @@
-// @polsia:user-owned — the "Explore FounderLab" next-steps system.
+// @polsia:user-owned — the "Explore Renor" next-steps system.
 //
 // One registry of every place a visitor can go, and, for each page, the few
 // destinations that are most useful from there. Pages render <ExploreBand page="…" />,
@@ -6,6 +6,7 @@
 // tests/unit/explore.test.ts checks every internal href resolves to a real page.
 import { BILLING_PATH } from '@/lib/business/billing';
 import { RENOR_APP_URL } from '@/lib/business/ecosystem';
+import { STORE_COPY } from '@/lib/business/store';
 
 export type DestinationId =
   | 'renor'
@@ -124,8 +125,8 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   plugins: {
     title: 'Plugin Store',
-    text: 'Ready-to-use digital kits, starting with TradeLaunch for electricians. Opening soon.',
-    short: 'Ready-to-use kits · opening soon',
+    text: STORE_COPY.card,
+    short: STORE_COPY.cardShort,
     href: '/plugins',
     icon: 'bag',
   },
@@ -138,7 +139,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
   },
   projects: {
     title: 'Projects',
-    text: 'Everything FounderLab is building, from live to researched, with honest status.',
+    text: 'Everything Renor is building, from live to researched, with honest status.',
     short: 'Everything we build, with its status',
     href: '/projects',
     icon: 'folder',
@@ -151,7 +152,7 @@ export const DESTINATIONS: Record<DestinationId, Destination> = {
     icon: 'route',
   },
   company: {
-    title: 'About FounderLab',
+    title: 'About Renor',
     text: 'Who we are, what we make, and the rules behind everything we ship.',
     short: 'Who we are and how we ship',
     href: '/company',
@@ -216,7 +217,7 @@ export interface ExploreSet {
 /** The next steps that matter most from each page — never the page itself. */
 export const EXPLORE: Record<ExplorePage, ExploreSet> = {
   home: {
-    title: 'Everything FounderLab makes, one step away.',
+    title: 'Everything Renor makes, one step away.',
     destinations: ['renor-app', 'plans', 'plugins', 'company'],
   },
   renor: {
@@ -252,7 +253,7 @@ export const EXPLORE: Record<ExplorePage, ExploreSet> = {
     destinations: ['plans', 'terms', 'privacy', 'contact'],
   },
   plugins: {
-    title: 'More from FounderLab.',
+    title: 'More from Renor.',
     destinations: ['plans', 'renor', 'projects', 'contact'],
   },
   product: {

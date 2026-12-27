@@ -88,11 +88,18 @@ export const SHEET_BREAKPOINT = 480;
 /**
  * Below 640px (Tailwind's `sm`) a floating orb would sit over the ends of text lines, because a
  * phone's text column runs almost edge to edge. There the launcher docks in the sticky header
- * instead, beside the theme and menu buttons: the same button and states, a 44px target around
- * a 34px orb, never over the page's text. DOCK_QUERY matches the media query in
- * orb-launcher.css that hides the floating launcher on phones.
+ * instead, beside the theme and menu buttons: the same button and states, never over the page's
+ * text. DOCK_QUERY matches the media query in orb-launcher.css that hides the floating launcher
+ * on phones.
+ *
+ * Docked, it is a labelled "Ask" pill, not a second orb (19 December 2026): the header already
+ * carries the orb as the Renor mark, and two identical orbs a thumb apart read as a duplicate,
+ * with nothing saying which one opens the Guide. The pill is 34px tall inside a 44px-tall target
+ * `width` px wide; the header reserves that width from the first paint (site-nav.tsx).
  */
-export const LAUNCHER_DOCK = { below: 640, target: 44, orb: 34 } as const;
+export const LAUNCHER_DOCK = { below: 640, target: 44, pill: 34, width: 72 } as const;
+/** The docked launcher's visible label. Its accessible name stays the full "Ask Renor: …". */
+export const DOCK_LABEL = 'Ask';
 export const DOCK_QUERY = `(max-width: ${LAUNCHER_DOCK.below - 0.02}px)`;
 /** The header element the launcher moves into on phones (rendered by SiteNav). */
 export const DOCK_SELECTOR = '[data-orb-dock]';

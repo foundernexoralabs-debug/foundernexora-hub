@@ -60,8 +60,11 @@ describe('the committed snapshot', () => {
     }
   });
 
-  it('is the release live on app.renor.app while the Release 9 switch is off', () => {
-    if (!RELEASE_9_LIVE) expect(snapshot.release.name).toBe('Release 8');
+  it('is production’s own manifest now that the app serves one', () => {
+    // Since Release 9 the app serves /capabilities.json, so the snapshot is never filtered by hand
+    // again: the release gate rejects anything but `kind: 'production'` (check-app-sync.mjs).
+    expect(snapshot.source.kind).toBe('production');
+    expect(RELEASE_9_LIVE).toBe(true);
   });
 });
 

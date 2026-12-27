@@ -1,4 +1,4 @@
-// @polsia:user-owned — FounderLab / Renor design tokens, as data.
+// @polsia:user-owned — Renor design tokens, as data.
 //
 // The CSS custom properties in src/app/custom-style.css are the source the site renders from.
 // This module mirrors the same values for the few places that cannot read CSS variables:

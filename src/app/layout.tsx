@@ -3,7 +3,6 @@
 // AGENTS.md "Customizing the shell" (lang/head/viewport/providers/nav/brand).
 // Code installed by polsia/template-next@0.3.6.
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
 import { GlobalMounts } from '@/components/custom/global-mounts';
 import { HeadContent } from '@/components/custom/head-content';
 import { SiteFooter, SiteNav } from '@/components/custom/site-nav';
@@ -50,19 +49,15 @@ export const metadata: Metadata = {
 // Per-app viewport + browser theme-color — edit src/lib/viewport-config.ts.
 export const viewport: Viewport = { ...viewportConfig };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Next.js 16: headers() is async. Reading it opts the route into dynamic
-  // rendering (per-request) — required for the per-request CSP nonce.
-  // POLSIA_STATIC_CHECK is a BUILD-ONLY escape hatch for Polsia's in-sandbox
-  // render gate: when set, skip the nonce read so routes stay statically
-  // prerenderable and `next build` render-checks every route (catching SSR
-  // throws a normal dynamic build never surfaces). It is NEVER set on the real
-  // deploy build, so production keeps the per-request nonce + dynamic rendering
-  // unchanged (SEO/CSP identical).
-  const nonce = process.env.POLSIA_STATIC_CHECK
-    ? undefined
-    : ((await headers()).get('x-nonce') ?? undefined);
-  // Visitor beacon: deploy-injected app slug + per-env platform base.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // No request-time API here (request headers, cookies, search params): anything read
+  // here makes EVERY page render per request. The layout used to read a per-request CSP
+  // nonce from the request headers; since 15 December 2026 the CSP is a fixed header from
+  // next.config.ts, so every public page is prerendered at build time and served from
+  // the CDN (Vercel free-plan CPU). Trade-off: docs/static-rendering-and-csp.md.
+  // tests/unit/static-rendering.test.ts keeps it that way.
+
+  // Visitor beacon (env read at build time, like every value on a prerendered page): deploy-injected app slug + per-env platform base.
   const analyticsSlug = process.env.POLSIA_ANALYTICS_SLUG;
   const analyticsBase = process.env.POLSIA_API_BASE_URL;
 
@@ -70,12 +65,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale.lang} dir={locale.dir} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-body text-foreground antialiased">
         {/* Extra <head> (verification/preconnect/scripts) — edit head-content.tsx. */}
-        <HeadContent nonce={nonce} />
+        <HeadContent />
         {/* Framework provider composition. App-wide React providers go in the
             user-owned src/components/providers.tsx (AppProviders, below), which wraps
-            the whole app — add providers there, not here. The `nonce` is available to
-            CSP-aware providers via the `x-nonce` header in proxy.ts. */}
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem nonce={nonce}>
+            the whole app — add providers there, not here. */}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {/* App-wide context providers (auth, cart, …) — edit providers.tsx, not this file. */}
           <AppProviders>
             {/* Global, data-driven nav rendered from src/lib/nav.ts — every page is

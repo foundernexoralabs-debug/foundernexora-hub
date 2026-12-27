@@ -13,8 +13,15 @@
 // shop; keeping it there is harmless while every product is 'opening-soon', because
 // gate 1 already fails. tests/unit/plugins.test.ts fails the build for any product
 // that would show a buy button without passing both gates.
+//
+// Gate 1 is set in ONE place: the STORE_OPEN switch in store.ts. Both products open with the
+// shop (`...saleState()`), and while it is closed nothing on the site links into the shop at
+// all, not even a sales page (`salesPageHref`): on 19 December 2026 the Kit's sales page had
+// three buy buttons that each led to a 404.
 
+import { companyName } from '@/lib/brand';
 import { CONTACT_MAILTO } from '@/lib/business/ecosystem';
+import { STORE_COPY, STORE_OPEN, saleState, storePageLink } from '@/lib/business/store';
 
 /** The shelves visitors filter by. A shelf with no approved product shows an honest empty state. */
 export const PLUGIN_CATEGORIES = [
@@ -63,7 +70,7 @@ export type PluginReviewStatus = 'approved' | 'in-review' | 'changes-requested' 
 
 export interface PluginPublisher {
   name: string;
-  /** 'first-party' is made by FounderLab; 'developer' is a reviewed outside submission. */
+  /** 'first-party' is made by Renor; 'developer' is a reviewed outside submission. */
   kind: 'first-party' | 'developer';
 }
 
@@ -116,9 +123,13 @@ export interface Plugin {
  */
 export const VERIFIED_CHECKOUT_HOSTS: readonly string[] = ['renorlabs.plugandpay.com'];
 
-const FOUNDERLAB: PluginPublisher = { name: 'FounderLab', kind: 'first-party' };
+const RENOR: PluginPublisher = { name: companyName, kind: 'first-party' };
 
-/** Read from the Plug&Pay API on 22 October 2026. Both checkouts are inactive. */
+/**
+ * Read from the Plug&Pay API on 22 October 2026 and again on 19 December 2026: both checkouts are
+ * inactive, so both products are 'opening-soon'. They go on sale together when STORE_OPEN is set
+ * (store.ts); to hold one back, give it `...saleState(false)`.
+ */
 export const PLUGINS: readonly Plugin[] = [
   {
     slug: 'tradelaunch-electrician-business-kit',
@@ -145,13 +156,12 @@ export const PLUGINS: readonly Plugin[] = [
       'Solo electricians who want to look professional, respond faster and win more enquiries without hiring an agency.',
     audience: 'Solo electricians',
     format: 'Digital download',
-    availability: 'opening-soon',
+    ...saleState(),
     checkoutUrl: 'https://renorlabs.plugandpay.com/checkout/tradelaunch-electrician-business-kit',
-    checkoutActive: false,
     salesPageUrl: 'https://renorlabs.plugandpay.com/electrician-business-kit-uk',
     reviewStatus: 'approved',
-    publisher: FOUNDERLAB,
-    verifiedOn: '2026-10-22',
+    publisher: RENOR,
+    verifiedOn: '2026-12-19',
   },
   {
     slug: 'tradelaunch-90-day-local-growth-pack',
@@ -175,14 +185,13 @@ export const PLUGINS: readonly Plugin[] = [
     forWho: 'Electricians who want consistent local promotion to be easier to keep up.',
     audience: 'Electricians',
     format: 'Digital download',
-    availability: 'opening-soon',
+    ...saleState(),
     checkoutUrl: 'https://renorlabs.plugandpay.com/checkout/tradelaunch-90-day-local-growth-pack',
-    checkoutActive: false,
     // The sales page is still a draft in Plug&Pay, so there is nothing public to link to.
     salesPageUrl: null,
     reviewStatus: 'approved',
-    publisher: FOUNDERLAB,
-    verifiedOn: '2026-10-22',
+    publisher: RENOR,
+    verifiedOn: '2026-12-19',
   },
 ];
 
@@ -251,6 +260,14 @@ export function buyHref(plugin: Plugin): string | null {
   return isPurchasable(plugin) ? plugin.checkoutUrl : null;
 }
 
+/**
+ * The product's public sales page in the shop, only while the shop is open. Closed, its buy
+ * buttons lead to a checkout that cannot take an order, so the site does not send anyone there.
+ */
+export function salesPageHref(plugin: Plugin, storeOpen: boolean = STORE_OPEN): string | null {
+  return storePageLink(plugin.salesPageUrl, storeOpen);
+}
+
 /** A mailto that asks to hear when a product opens, with the subject filled in. */
 export function notifyHref(plugin: Plugin): string {
   return `${CONTACT_MAILTO}?subject=${encodeURIComponent(`Notify me when ${plugin.title} opens`)}`;
@@ -263,8 +280,7 @@ export function availabilityLabel(plugin: Plugin): string {
 }
 
 /** How buying works, said once and reused. Delivery is not confirmed yet, so it is not described. */
-export const PURCHASE_NOTE =
-  'When sales open, you buy through our checkout partner Plug&Pay. Delivery details are confirmed before sales open.';
+export const PURCHASE_NOTE = STORE_COPY.purchase;
 
 /** Plugin Store purchases are not Renor subscriptions. */
 export const SEPARATE_FROM_PLANS =

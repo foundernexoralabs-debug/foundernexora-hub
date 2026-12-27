@@ -5,7 +5,9 @@
 // Rules this file keeps (tests/unit/workspace-story.test.tsx holds it to them):
 //   - every status comes from the capability registry (capabilities.ts) by id, never from here;
 //     an id the registry does not list (yet) is simply not shown;
-//   - every picture is a real capture of app.renor.app (Release 8), with its date on the page;
+//   - every picture is a real capture of app.renor.app, with its date on the page. The captions
+//     name the capture date, not a release: a release name beside a picture read as "the release
+//     live now" once the app moved on (founder, 15 December 2026);
 //   - every receipt is quoted word for word from one of those captures;
 //   - anything not in the app is labelled direction, never available.
 import {
@@ -20,16 +22,25 @@ import {
 /** The founder-approved line, shared by the site and the app. */
 export const POSITIONING = 'Your intelligent workspace for building, managing and growing.';
 
+/**
+ * The operator story in one sentence (16 December 2026): Renor is a general-purpose AI operator.
+ * It plans, acts through tools, asks first, verifies and shows its receipts. Every tool it names
+ * is shown below the hero with its real status and proof (operator.ts), so the sentence never
+ * claims more than the app does.
+ */
 export const POSITIONING_LEDE =
-  'Tell Renor what you want done. It plans the work, asks before anything consequential, checks the result, and keeps it ready on your computer and your phone.';
+  'Tell Renor the outcome you want. It plans the steps, does them with the tools it has, asks before anything consequential, checks the result and shows you the receipts.';
 
 /* ── The captures ──────────────────────────────────────────────────────────────────────────── */
 
-/** When the product captures on this page were taken, and from which release of the app. */
+/**
+ * When the product captures on this page were taken. They are Release 8 screens (hence the
+ * /assets/renor/r8/ folder); the release is deliberately not printed beside them, so a caption can
+ * never be read as a claim about which release is live now.
+ */
 export const CAPTURE = {
   iso: '2026-12-04',
   label: '4 December 2026',
-  release: 'Release 8',
   host: 'app.renor.app',
 } as const;
 
@@ -37,6 +48,20 @@ export const CAPTURE = {
 export const INVENTED_EXAMPLES = {
   larkspur: 'Larkspur Cycles is an invented example, not a customer.',
   harbour: 'Harbour Lane Bikes is an invented example made for testing, not a customer.',
+} as const;
+
+/**
+ * Whose work the receipts show: ours. Every project named beside a receipt is a build we made to
+ * test Renor, so the label sits on each card, not only in the section's introduction (the audit of
+ * 19 December 2026: "Verified results" beside business names read as customer cases).
+ */
+export const TEST_BUILD = {
+  /** The chip on every receipt. */
+  label: 'Our own test build',
+  /** One sentence for the section's introduction. */
+  line: 'Every project named here is one we built ourselves to test Renor. The businesses are invented, and none is a customer.',
+  /** The same on one phone-width line. */
+  lineShort: 'All from our own test builds. None is a customer.',
 } as const;
 
 export type CaptureFrame = 'desktop' | 'phone' | 'card';
@@ -58,11 +83,11 @@ export function captureSrc(capture: Pick<Capture, 'file'>, scheme: 'light' | 'da
   return `/assets/renor/r8/${capture.file}-${scheme}.webp`;
 }
 
-/** "Real screen · app.renor.app · Release 8 · captured 4 December 2026". */
-export const CAPTURE_LINE = `Real screen · ${CAPTURE.host} · ${CAPTURE.release} · captured ${CAPTURE.label}`;
+/** "Real screen · app.renor.app · captured 4 December 2026". */
+export const CAPTURE_LINE = `Real screen · ${CAPTURE.host} · captured ${CAPTURE.label}`;
 
-/** The same line on one phone-width row: "Real screen · Release 8 · 4 December 2026". */
-export const CAPTURE_LINE_SHORT = `Real screen · ${CAPTURE.release} · ${CAPTURE.label}`;
+/** The same line on one phone-width row: "Real screen · 4 December 2026". */
+export const CAPTURE_LINE_SHORT = `Real screen · ${CAPTURE.label}`;
 
 export const CAPTURES = {
   dashboard: {
@@ -150,28 +175,28 @@ export interface LoopStage {
 export const LOOP: readonly LoopStage[] = [
   {
     id: 'understand',
-    title: 'Understands the objective',
-    text: 'You say what you want in your own words. Renor works out whether it is a question, a plan, a build or a change.',
+    title: 'Plans the work',
+    text: 'You say the outcome in your own words. Renor works out what it is (a question, a plan, a build or a change) and the steps it needs.',
   },
   {
     id: 'coordinate',
-    title: 'Coordinates the work',
-    text: 'Chat, Code AI, the Website Builder, Notes and Tasks are parts of one workspace, so the right one takes the next step.',
+    title: 'Picks the right tool',
+    text: 'Chat, Code AI, the Website Builder, Notes, Tasks, web research and your connections are one workspace, so each step goes to the tool that fits it.',
   },
   {
     id: 'execute',
-    title: 'Acts with your authority',
-    text: 'It does the work you asked for. Steps that need your yes wait for your approval first.',
+    title: 'Acts, with your yes',
+    text: 'It does the steps itself. Anything that changes your work, here or in an account you connected, waits for your approval, on any device.',
   },
   {
     id: 'verify',
     title: 'Verifies the outcome',
-    text: 'Builds are checked before they are called done, and a failed check is named, with the fix one click away.',
+    text: 'Builds are checked against what you asked before they are called done, and a failed check is named, with the fix one click away.',
   },
   {
     id: 'continue',
-    title: 'Keeps continuity',
-    text: 'Projects, notes and tasks stay with your account, so you pick the work up where it stopped, on any device.',
+    title: 'Shows the receipts',
+    text: 'It says what it checked, what it did and what still waits on you. The work stays with your account, ready on every device.',
   },
 ];
 
@@ -319,8 +344,10 @@ export function byAvailability(items: readonly Capability[]): Capability[] {
 /* ── Receipts: quoted from the captures ────────────────────────────────────────────────────── */
 
 export interface Receipt {
-  /** Where in the app the words appear. */
-  where: string;
+  /** The room of the app the words appear in. */
+  room: string;
+  /** The test project on that screen and what it is, in our words; null when none is named. */
+  project: { name: string; what: string } | null;
   /** The words, exactly as they appear on screen. */
   quote: string;
   /** What it shows, in one line. */
@@ -330,25 +357,35 @@ export interface Receipt {
 
 export const RECEIPTS: readonly Receipt[] = [
   {
-    where: 'Website Builder · Harbour Lane Bikes',
+    room: 'Website Builder',
+    project: {
+      name: 'Harbour Lane Bikes',
+      what: 'an invented bike shop, built to test the Builder',
+    },
     quote: 'All 7 checks passed · 8/8 sections · 10/10 checks',
     meaning: 'A site is checked section by section before it is offered for publishing.',
     capture: CAPTURES.builder,
   },
   {
-    where: 'Code AI · Digital Bookshelf',
+    room: 'Code AI',
+    project: { name: 'Digital Bookshelf', what: 'a small app we asked Code AI to build as a test' },
     quote: 'index.html scrolls sideways on a 390px phone: the page is 672px wide',
     meaning: 'Checks catch real problems in the running app, and say exactly where.',
     capture: CAPTURES.code,
   },
   {
-    where: 'Notes · Larkspur Cycles',
+    room: 'Notes',
+    project: {
+      name: 'Larkspur Cycles',
+      what: 'an invented bike shop, used to test Notes and Tasks',
+    },
     quote: 'Tasks added from this note: 5.',
     meaning: 'An action says what it did, and offers Undo beside it.',
     capture: CAPTURES.notes,
   },
   {
-    where: 'Chat · Approvals',
+    room: 'Chat · Approvals',
+    project: null,
     quote: 'Anything Renor paused to ask you, on any of your devices.',
     meaning: 'A consequential step waits in one place until you approve or decline it.',
     capture: CAPTURES.approval,
@@ -358,13 +395,17 @@ export const RECEIPTS: readonly Receipt[] = [
 /* ── Today, and direction ──────────────────────────────────────────────────────────────────── */
 
 /** What the registry says is in the app today: live and preview, by count. */
-export function todayCounts(): { live: number; preview: number; planned: number } {
+export function todayCounts(capabilities: readonly Capability[] = CAPABILITIES): {
+  live: number;
+  preview: number;
+  planned: number;
+} {
   const counts = { live: 0, preview: 0, planned: 0 };
-  for (const capability of CAPABILITIES) counts[capability.status] += 1;
+  for (const capability of capabilities) counts[capability.status] += 1;
   return counts;
 }
 
 /** Direction: everything the registry lists as planned. Never shown as available. */
-export function direction(): Capability[] {
-  return CAPABILITIES.filter((capability) => capability.status === 'planned');
+export function direction(capabilities: readonly Capability[] = CAPABILITIES): Capability[] {
+  return capabilities.filter((capability) => capability.status === 'planned');
 }

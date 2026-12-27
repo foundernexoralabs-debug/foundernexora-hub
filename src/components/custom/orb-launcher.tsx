@@ -1,6 +1,8 @@
 // @polsia:user-owned — the Ask Renor launcher: Renor's living orb, bottom-right on every page
 // from 640px up. On a phone it docks in the sticky header instead (LAUNCHER_DOCK), so it never
-// sits over the ends of text lines as the page scrolls.
+// sits over the ends of text lines as the page scrolls. Docked, it is a labelled "Ask" pill
+// rather than a second orb beside the Renor mark; it keeps every state (hover, typing, answering,
+// error) through the same data-state styles.
 //
 // The orb is the Renor app's own living orb (FounderOrb: the approved picture drawn by the app's
 // canvas engine, so it turns, crackles and sparkles, sharp at every pixel density); the header
@@ -13,11 +15,13 @@
 // components can dispatch `new CustomEvent('renor-guide:open', { detail: { tab: 'report' } })`.
 'use client';
 
+import { MessageCircle } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FounderOrb } from '@/components/custom/founder-orb';
 import {
+  DOCK_LABEL,
   DOCK_QUERY,
   DOCK_SELECTOR,
   guideTabFromHash,
@@ -164,7 +168,14 @@ export function OrbLauncher() {
       onBlur={() => setHovered(false)}
       className="ol-launcher"
     >
-      <FounderOrb state={LAUNCHER_ORB_STATE[state]} detail="status" className="ol-orb" />
+      {dock ? (
+        <span className="ol-ask" aria-hidden="true">
+          <MessageCircle className="size-4" strokeWidth={2} />
+          {DOCK_LABEL}
+        </span>
+      ) : (
+        <FounderOrb state={LAUNCHER_ORB_STATE[state]} detail="status" className="ol-orb" />
+      )}
       <span className="ol-ripple" aria-hidden="true" />
       <span className="ol-tint" aria-hidden="true" />
       <span className="ol-tip" aria-hidden="true">

@@ -49,7 +49,7 @@ describe('offline mode (no model configured)', () => {
   });
 
   it('declines to confirm company registration', async () => {
-    const { response } = await answerQuestion(ask('Is FounderLab VAT registered?'), {
+    const { response } = await answerQuestion(ask('Is Renor VAT registered?'), {
       config: null,
     });
     expect(response.reply).toMatch(/can’t confirm/);
@@ -191,7 +191,7 @@ describe('live mode (mocked model)', () => {
 
   it.each([
     ['an uncited answer', 'Pro is £12 a month.'],
-    ['a forbidden claim', 'FounderLab is a registered company and Pro is £12 [1].'],
+    ['a forbidden claim', 'Renor is a registered company and Pro is £12 [1].'],
     ['a leaked key', `My key is ${CONFIG.apiKey} [1]`],
   ])('replaces %s with the curated answer', async (_label, text) => {
     const { response, trace } = await answerQuestion(ask('How much does Pro cost?'), {

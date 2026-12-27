@@ -118,7 +118,7 @@ describe('/renor/billing states every rule of the policy', () => {
 
   it('names the seller in the approved words, is dated, and keeps the monthly rules of 31 October 2026', () => {
     expect(policy).toContain(SELLER_IDENTITY);
-    expect(policy).toContain('Last updated 5 December 2026.');
+    expect(policy).toContain('Last updated 26 December 2026.');
     expect(policy).toMatch(
       /The rules in the rest of this page are for the monthly plans, from the billing policy of 31 October 2026, and apply from the day their checkout goes live\./,
     );
@@ -225,7 +225,7 @@ describe('Terms and Privacy agree with the billing page', () => {
     expect(render(TermsPage)).toContain(`href="${BILLING_PATH}"`);
     expect(terms).toContain(BILLING_TITLE);
     expect(terms).toContain(SELLER_IDENTITY);
-    expect(terms).toContain('Last updated 31 October 2026.');
+    expect(terms).toContain('Last updated 26 December 2026.');
     expect(terms).not.toMatch(/will be published before they apply/);
   });
 

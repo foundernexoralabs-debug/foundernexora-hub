@@ -71,7 +71,7 @@ describe('PII redaction', () => {
 
 describe('output checks', () => {
   it.each([
-    'FounderLab is a registered company in England.',
+    'Renor is a registered company in England.',
     'Our VAT number is GB123456789.',
     'We are ISO 27001 certified.',
     'Our registered office is: 1 High Street.',

@@ -9,18 +9,22 @@ import { BILLING_PATH, BILLING_TITLE } from '@/lib/business/billing';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/business/ecosystem';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
   description:
-    'What the FounderLab website collects, what it does not, and how Renor handles your work.',
+    'What the Renor website collects, what it does not, and how Renor handles your work.',
   path: '/privacy',
 });
 
-const UPDATED = '31 October 2026';
+const UPDATED = '26 December 2026';
 
 const SECTIONS: readonly LegalSection[] = [
   { id: 'this-website', title: 'This website' },
   { id: 'guide', title: 'The Renor Guide on this website' },
+  { id: 'videos', title: 'Videos' },
   { id: 'links-to-other-sites', title: 'Links to other sites' },
   { id: 'renor', title: 'Renor' },
   { id: 'the-plugin-store', title: 'The Plugin Store' },
@@ -38,9 +42,9 @@ export default function PrivacyPage() {
       <LegalDocument sections={SECTIONS} dateLabel="Last updated" date={UPDATED}>
         <h2 id="this-website">This website</h2>
         <p>
-          The FounderLab website is for reading. It has no accounts, no sign-up forms and no
-          advertising. The only things you can send us from it are questions and reports through the
-          Renor Guide, described below.
+          The Renor website is for reading. It has no accounts, no sign-up forms and no advertising.
+          The only things you can send us from it are questions and reports through the Renor Guide,
+          described below.
         </p>
         <ul>
           <li>
@@ -81,7 +85,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-foreground">Reports.</strong> A report is stored privately for
-            the FounderLab team and is never posted publicly. By default we keep only the type of
+            the Renor team and is never posted publicly. By default we keep only the type of
             problem, the page it happened on, an automatic guess at its area and severity, and the
             time. Your description is kept only if you tick “The Renor team may read my
             description”, and even then emails, phone numbers, card numbers, postcodes, passwords
@@ -95,6 +99,14 @@ export default function PrivacyPage() {
             not stored.
           </li>
         </ul>
+
+        <h2 id="videos">Videos</h2>
+        <p>
+          The films under “Watch it work” are hosted on YouTube. Their cover pictures are kept on
+          this website, so nothing is requested from YouTube until you press play. When you do, the
+          video loads from YouTube’s privacy-enhanced player (youtube-nocookie.com), and YouTube’s
+          own privacy policy applies to it. Each film also has a plain link to its page on YouTube.
+        </p>
 
         <h2 id="links-to-other-sites">Links to other sites</h2>
         <p>

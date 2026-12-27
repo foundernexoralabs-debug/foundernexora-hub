@@ -1,0 +1,33 @@
+name: Link health (production)
+
+# Every morning, crawl renor.app as visitors see it and check every internal link and every link
+# into the Renor app (scripts/check-links.mjs). A failed run is the alert: GitHub emails the
+# repository's watchers. Read-only: it builds nothing and publishes nothing. Runs on GitHub's
+# included Actions minutes (under a minute a day); no paid service.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: link-health
+  cancel-in-progress: true
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Check every link on renor.app
+        run: node scripts/check-links.mjs --base https://renor.app

@@ -5,14 +5,13 @@
 // keeps to the site's rules (no "bot", no hype, no "four rooms", no generic filler).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CAPABILITIES } from '../../src/lib/business/capabilities';
 import { RELEASE_9_ONLY_PHRASES } from '../../src/lib/business/release-9';
 import {
   CAPTURE,
   CAPTURE_LINE,
+  CAPTURE_LINE_SHORT,
   CAPTURES,
   captureSrc,
   direction,
@@ -21,10 +20,12 @@ import {
   POSITIONING,
   RECEIPTS,
   registryCapabilities,
+  TEST_BUILD,
   WORKFLOWS,
   workflowIndexFromHash,
   workflowStatus,
 } from '../../src/lib/business/workspace-story';
+import { renderPageModule, stubLiveApp } from './helpers/live-app';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../../src/components/custom/founder-orb.css', () => ({}));
@@ -44,8 +45,9 @@ const textOf = (html: string) =>
 
 async function render(page: 'home' | 'renor'): Promise<string> {
   const file = page === 'home' ? '../../src/app/(setup)/page' : '../../src/app/(custom)/renor/page';
-  const mod = (await import(/* @vite-ignore */ file)) as { default: () => React.ReactElement };
-  return renderToStaticMarkup(createElement(mod.default));
+  stubLiveApp();
+  const mod = (await import(/* @vite-ignore */ file)) as Parameters<typeof renderPageModule>[0];
+  return renderPageModule(mod);
 }
 
 describe('statuses come from the registry', () => {
@@ -79,11 +81,13 @@ describe('every picture is a real, dated capture', () => {
     }
   });
 
-  it('says where, when and from which release it was captured', () => {
-    expect(CAPTURE.release).toBe('Release 8');
+  it('says where and when it was captured, and never names a release beside it', () => {
+    // A release name beside a picture reads as "the release live now" once the app moves on
+    // (founder, 15 December 2026). The capture date is the honest, permanent fact.
     expect(CAPTURE_LINE).toContain('app.renor.app');
-    expect(CAPTURE_LINE).toContain('Release 8');
     expect(CAPTURE_LINE).toContain(CAPTURE.label);
+    expect(CAPTURE_LINE).not.toMatch(/Release \d/);
+    expect(CAPTURE_LINE_SHORT).not.toMatch(/Release \d/);
     expect(Number.isNaN(Date.parse(`${CAPTURE.iso}T00:00:00Z`))).toBe(false);
   });
 
@@ -136,6 +140,35 @@ describe('the pages', () => {
       for (const workflow of WORKFLOWS) expect(text).toContain(workflow.title);
     }
     for (const receipt of RECEIPTS) expect(home).toContain(receipt.quote);
+  });
+
+  // The audit of 19 December 2026: "Verified results" beside business names (Harbour Lane Bikes,
+  // Larkspur Cycles, Digital Bookshelf) could be read as customer cases. Every receipt now says
+  // whose work it is, on the card itself, and names its test project for what it is.
+  it('label every receipt as our own test build, and name no project without saying so', async () => {
+    const html = await render('home');
+    const home = textOf(html);
+    expect(home).not.toMatch(/Verified results/i);
+    expect(home).toContain('Receipts from our own test builds');
+    expect(home).toContain(TEST_BUILD.line);
+    expect((html.match(/data-test-build(?!s)/g) ?? []).length).toBe(RECEIPTS.length);
+    const cards = html.split('data-test-build="true"').slice(1);
+    expect(cards).toHaveLength(RECEIPTS.length);
+    for (const [index, receipt] of RECEIPTS.entries()) {
+      const card = textOf(cards[index] ?? '');
+      expect(card, receipt.quote).toContain(TEST_BUILD.label);
+      if (receipt.project) {
+        expect(card, receipt.quote).toContain(`Test project: ${receipt.project.name}`);
+        expect(receipt.project.what, receipt.project.name).toMatch(/invented|as a test/);
+        // The project is named on the capture the quote comes from.
+        expect(receipt.capture.alt, receipt.project.name).toContain(receipt.project.name);
+      } else {
+        expect(card, receipt.quote).toContain('No customer is shown');
+      }
+    }
+    expect(JSON.stringify({ RECEIPTS, TEST_BUILD })).not.toMatch(
+      /\bcustomers? (said|says|told)|case stud|testimonial|client/i,
+    );
   });
 
   it('render every planned capability under Direction, never as available', async () => {

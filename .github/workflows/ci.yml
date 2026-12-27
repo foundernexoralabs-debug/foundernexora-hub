@@ -46,3 +46,17 @@ jobs:
         run: npm run build
         env:
           SKIP_ENV_VALIDATION: '1'
+
+      # Every internal link must answer 2xx or 3xx (scripts/check-links.mjs). Crawls the build
+      # just made, served locally; no paid service. Links into the app are checked daily against
+      # production (link-health.yml), not here: a paused app must not block every pull request.
+      - name: Link health
+        run: |
+          npx next start -p 3100 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:3100/ && break
+            sleep 1
+          done
+          npm run check:links -- --base http://127.0.0.1:3100 --skip-app
+        env:
+          SKIP_ENV_VALIDATION: '1'

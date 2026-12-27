@@ -24,6 +24,7 @@ function commonPathRedirects(): Redirects {
     { source: '/pricing', destination: '/renor/plans', permanent: false },
     { source: '/changelog', destination: '/renor/whats-new', permanent: false },
     { source: '/features', destination: '/renor/capabilities', permanent: false },
+    { source: '/install', destination: '/renor/install', permanent: false },
     { source: '/signup', destination: RENOR_APP, permanent: false },
     { source: '/login', destination: RENOR_APP, permanent: false },
   ];

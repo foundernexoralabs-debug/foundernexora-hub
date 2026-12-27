@@ -6,7 +6,7 @@
 // apart and fails a release build unless SYNC_UNREADABLE=warn says otherwise; development builds
 // never fail. The end-to-end cases run the real script against a local app.
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -247,6 +247,42 @@ describe('the real script against a local app', () => {
     expect(development.code).toBe(0);
   });
 
+  it('the production build itself blocks promotion on a deliberate mismatch', async () => {
+    // Run the exact prebuild command from package.json, as Vercel's production build does.
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    replies = { '/version.json': { status: 200, body: { release: 'Release 99' } } };
+    const snapshot = snapshotFile(snapshotOf('Release 8', 'filtered-from-generated'));
+    const clean = Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([key]) => !/^(VERCEL_ENV|SYNC_|APP_URL|APP_SYNC_SNAPSHOT)/.test(key),
+      ),
+    );
+    const production: Record<string, string> = {
+      VERCEL_ENV: 'production',
+      APP_URL: origin,
+      APP_SYNC_SNAPSHOT: snapshot,
+    };
+    const result = await new Promise<{ code: number; out: string }>((resolve) => {
+      execFile(
+        'sh',
+        ['-c', pkg.scripts.prebuild],
+        {
+          cwd: new URL('../..', import.meta.url).pathname,
+          env: { ...clean, ...production } as NodeJS.ProcessEnv,
+          encoding: 'utf8',
+        },
+        (error: Error | null, stdout: string) =>
+          resolve({
+            code: error ? Number((error as { code?: number }).code ?? 1) : 0,
+            out: stdout,
+          }),
+      );
+    });
+    expect(result.code).toBe(1);
+    expect(result.out).toMatch(/release gate/);
+    expect(result.out).toMatch(/DRIFT release: app "Release 99"/);
+  });
+
   it('the committed snapshot passes against an app on the same release name', async () => {
     const committed = JSON.parse(
       readFileSync(
@@ -294,5 +330,27 @@ describe('replacing the snapshot with production’s manifest', () => {
         fetchedAt: '2026-12-08T10:00:00.000Z',
       },
     });
+  });
+});
+
+describe('one production publisher', () => {
+  const root = new URL('../..', import.meta.url);
+  const workflows = new URL('.github/workflows/', root);
+
+  it('no GitHub workflow publishes: Vercel’s Git integration is the only path to production', () => {
+    const files = readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name));
+    expect(files).not.toContain('deploy.yml');
+    for (const file of files) {
+      const text = readFileSync(new URL(file, workflows), 'utf8');
+      expect(text, file).not.toMatch(
+        /vercel\s+(deploy|build)\b[^\n]*--prod|vercel\s+--prod|VERCEL_TOKEN/,
+      );
+    }
+  });
+
+  it('the build’s prebuild is the gate, with no flag that could turn it off', () => {
+    const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+    expect(pkg.scripts.prebuild).toBe('node scripts/check-app-sync.mjs');
+    expect(pkg.scripts.build).toBe('next build');
   });
 });

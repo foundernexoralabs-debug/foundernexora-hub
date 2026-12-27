@@ -2,8 +2,9 @@
 // and every URL comes from its single source rather than a copy.
 import { describe, expect, it } from 'vitest';
 import { CHANNELS, RENOR_APP_URL } from '../../src/lib/business/ecosystem';
-import { channelUrl, NEEDS } from '../../src/lib/business/guide';
+import { buildNeeds, channelUrl, NEEDS } from '../../src/lib/business/guide';
 import { RENOR_WEB_PREVIEW_URL } from '../../src/lib/business/renor-links';
+import { STORE_OPEN } from '../../src/lib/business/store';
 
 const urlOf = (id: string) => CHANNELS.find((channel) => channel.id === id)?.url;
 const need = (id: string) => NEEDS.find((entry) => entry.id === id);
@@ -42,7 +43,15 @@ describe('What do you need? guide', () => {
   });
 
   it('sends the Plugin Store and Contact cards to their pages', () => {
-    expect(hrefs('plugins')).toEqual(['/plugins', 'https://renorlabs.plugandpay.com/home']);
+    // The Renor Labs shop joins the card only while it is open (store.ts): closed, its pages
+    // lead to a checkout that cannot take an order.
+    const pluginHrefs = (open: boolean) =>
+      buildNeeds(open)
+        .find((entry) => entry.id === 'plugins')
+        ?.actions.map((action) => action.href);
+    expect(pluginHrefs(true)).toEqual(['/plugins', 'https://renorlabs.plugandpay.com/home']);
+    expect(pluginHrefs(false)).toEqual(['/plugins']);
+    expect(hrefs('plugins')).toEqual(pluginHrefs(STORE_OPEN));
     expect(hrefs('contact')).toEqual(['/contact']);
   });
 

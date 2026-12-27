@@ -7,8 +7,17 @@
 // On phones the story is compact: one capture per workflow, the shorter capture line, and
 // secondary lists (capability statuses, Direction) folded into a <Disclosure> row; from 640px
 // up everything is laid out open, as designed.
-import { ArrowRight, Check, Compass, Layers, Play, ShieldCheck, Sparkles } from 'lucide-react';
-import Image from 'next/image';
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  FlaskConical,
+  Layers,
+  Play,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { Disclosure } from '@/components/custom/disclosure';
@@ -34,6 +43,7 @@ import {
   leadSentence,
   RECEIPTS,
   registryCapabilities,
+  TEST_BUILD,
   todayCounts,
   WORKFLOWS,
   type Workflow,
@@ -43,7 +53,20 @@ import { cn } from '@/lib/utils';
 
 /* ── Captures ──────────────────────────────────────────────────────────── */
 
-/** The light capture on the light site and the dark capture on the dark site. */
+const SCHEMES = ['light', 'dark'] as const;
+const SCHEME_CLASS = { light: 'dark:hidden', dark: 'hidden dark:block' } as const;
+
+/**
+ * The light capture on the light site and the dark capture on the dark site.
+ *
+ * Both pictures are in the page, and the theme's class hides one. They load lazily, so the hidden
+ * one is never downloaded. With `preload` (the page's largest picture, above the fold) each
+ * scheme's picture is also preloaded for visitors whose system uses that scheme, at high
+ * priority: the one they will see arrives early, and the other is not fetched at all. Before
+ * 19 December 2026 `preload` fetched both captures eagerly on every visit, so the largest paint
+ * competed with a picture nobody saw. A visitor who has switched the theme against their system
+ * setting still gets the right picture, loaded as it comes into view.
+ */
 function ThemedCapture({
   capture,
   sizes,
@@ -58,12 +81,48 @@ function ThemedCapture({
     width: capture.width,
     height: capture.height,
     sizes,
-    preload,
   } as const;
+  if (!preload)
+    return (
+      <>
+        {SCHEMES.map((scheme) => (
+          <Image
+            key={scheme}
+            {...common}
+            src={captureSrc(capture, scheme)}
+            className={SCHEME_CLASS[scheme]}
+          />
+        ))}
+      </>
+    );
+  const pictures = SCHEMES.map((scheme) => ({
+    scheme,
+    props: getImageProps({ ...common, src: captureSrc(capture, scheme), loading: 'lazy' }).props,
+  }));
   return (
     <>
-      <Image {...common} src={captureSrc(capture, 'light')} className="dark:hidden" />
-      <Image {...common} src={captureSrc(capture, 'dark')} className="hidden dark:block" />
+      {pictures.map(({ scheme, props }) => (
+        <link
+          key={scheme}
+          rel="preload"
+          as="image"
+          href={props.src}
+          imageSrcSet={props.srcSet}
+          imageSizes={props.sizes}
+          media={`(prefers-color-scheme: ${scheme})`}
+          fetchPriority="high"
+        />
+      ))}
+      {pictures.map(({ scheme, props }) => (
+        // biome-ignore lint/performance/noImgElement: the props are next/image's own (getImageProps); the element is written out so its preload can carry a colour-scheme media query.
+        <img
+          key={scheme}
+          {...props}
+          alt={capture.alt}
+          fetchPriority="high"
+          className={SCHEME_CLASS[scheme]}
+        />
+      ))}
     </>
   );
 }
@@ -356,25 +415,48 @@ export function WorkflowShowcase({ deepLinks = false }: { deepLinks?: boolean })
 
 /* ── Receipts ──────────────────────────────────────────────────────────── */
 
-/** Words from the screens above, quoted exactly: what Renor said it did, and what it checked. */
+/**
+ * Words from the screens above, quoted exactly: what Renor said it did, and what it checked.
+ * Every card says whose work it is (ours: a test build) and names the test project for what it
+ * is, so a business name beside a quote is never read as a customer.
+ */
 export function ResultReceipts() {
   return (
-    <ul className="ws-receipts" aria-label="Receipts quoted from the captures">
+    <ul className="ws-receipts" aria-label="Receipts quoted from our own test builds">
       {RECEIPTS.map((receipt) => (
         <li
           key={receipt.quote}
           className="flex flex-col rounded-panel border border-border bg-card p-4 sm:p-6"
         >
-          <p className="text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            {receipt.where}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              {receipt.room}
+            </p>
+            <p className="ws-test-chip" data-test-build>
+              <FlaskConical aria-hidden="true" className="size-3.5 shrink-0" />
+              {TEST_BUILD.label}
+            </p>
+          </div>
           <blockquote className="mt-3 flex gap-3">
             <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-live" />
             <p className="type-mono text-[0.9375rem] leading-relaxed font-medium text-pretty">
               “{receipt.quote}”
             </p>
           </blockquote>
-          <p className="mt-3 type-meta text-pretty text-muted-foreground">{receipt.meaning}</p>
+          <p className="mt-3 flex-1 type-meta text-pretty text-muted-foreground">
+            {receipt.meaning}
+          </p>
+          <p className="mt-3 border-t border-border pt-3 type-meta text-pretty text-muted-foreground">
+            {receipt.project ? (
+              <>
+                Test project:{' '}
+                <span className="font-semibold text-foreground">{receipt.project.name}</span>,{' '}
+                {receipt.project.what}.
+              </>
+            ) : (
+              'From our own test account. No customer is shown.'
+            )}
+          </p>
         </li>
       ))}
     </ul>
@@ -408,9 +490,20 @@ function DirectionList({ planned }: { planned: readonly Capability[] }) {
 }
 
 /** What the registry says works today, beside what is direction and cannot be used yet. */
-export function TodayAndDirection() {
-  const counts = todayCounts();
-  const planned = direction();
+/**
+ * Today versus direction. The page passes the registry lines capped at production's statuses and
+ * a line saying where they were read; without them it falls back to the committed registry and
+ * its check date.
+ */
+export function TodayAndDirection({
+  capabilities,
+  source,
+}: {
+  capabilities?: readonly Capability[];
+  source?: ReactNode;
+} = {}) {
+  const counts = todayCounts(capabilities);
+  const planned = direction(capabilities);
   return (
     <div className="grid gap-3 sm:gap-5 lg:grid-cols-2">
       <section
@@ -429,7 +522,7 @@ export function TodayAndDirection() {
             <dd className="mt-2 sm:mt-3">
               <span className="type-mono text-3xl font-semibold sm:text-4xl">{counts.live}</span>
               <span className="mt-1 block type-meta text-muted-foreground max-sm:text-sm">
-                core workflow passed a real run
+                in the app for everyone
               </span>
             </dd>
           </div>
@@ -446,10 +539,7 @@ export function TodayAndDirection() {
           </div>
         </dl>
         <p className="mt-4 flex-1 type-meta text-pretty text-muted-foreground sm:mt-5">
-          <span className="sm:hidden">Last checked {CAPABILITIES_CHECKED.label}.</span>
-          <span className="hidden sm:inline">
-            Statuses last checked on {CAPABILITIES_CHECKED.label}.
-          </span>
+          {source ?? <>Statuses last checked on {CAPABILITIES_CHECKED.label}.</>}
         </p>
         <Link
           href={CAPABILITIES_PATH}
