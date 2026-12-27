@@ -40,7 +40,9 @@ describe('statuses', () => {
   it('says what each status means, and planned means you cannot use it today', () => {
     expect(CAPABILITY_STATUS.planned.description).toMatch(/not in the app yet/i);
     expect(CAPABILITY_STATUS.preview.description).toMatch(/still being proven/i);
-    expect(CAPABILITY_STATUS.live.description).toMatch(/real run/i);
+    // "Live" means usable by everyone; how far each line is proven is shown beside it and must
+    // not be promised by the word alone (tests/unit/proof.test.tsx).
+    expect(CAPABILITY_STATUS.live.description).toMatch(/in the renor app today, for everyone/i);
   });
 
   it('never describes a planned item as available', () => {
@@ -58,8 +60,46 @@ describe('statuses', () => {
     expect(status('builder-publish')).toBe('planned');
     expect(status('access-desktop')).toBe('planned');
     expect(status('access-extensions')).toBe('planned');
-    expect(status('models-paste-key')).toBe('planned');
-    expect(status('code-computer-engine')).toBe('planned');
+    // Release 9 brought "Paste any key" (the app's chat.key-card): preview, never straight to live.
+    expect(status('models-paste-key')).toBe('preview');
+  });
+
+  it('matches what production really ships (Release 11 on 22 December 2026), and no more', () => {
+    const find = (id: string) => CAPABILITIES.find((c) => c.id === id);
+    // The release the statuses were checked against is the committed snapshot's
+    // (app-sync.test.ts holds the two together); it is never printed as "live now".
+    expect(CAPABILITIES_CHECKED.release).toBe('Release 11');
+    // Mac pairing for background jobs shipped in Release 8: no longer planned, still being proven.
+    const mac = find('code-computer-engine');
+    expect(mac?.status).toBe('preview');
+    expect(mac?.area).toBe('computer');
+    expect(mac?.text).toMatch(/Pair a Mac/);
+    // The part that is not built is still said to be in development.
+    expect(mac?.text).toMatch(/still in development/);
+    for (const id of [
+      'computer-approvals',
+      'computer-continuity',
+      'code-agents',
+      'workspace-notes-ai',
+      'workspace-tasks-plan',
+    ])
+      expect(find(id)?.status, id).toBe('preview');
+    // The app has the model picker verified in production.
+    expect(find('models-picker')?.status).toBe('live');
+    expect(find('access-free-core')?.status).toBe('live');
+    expect(find('access-free-core')?.text).toContain(
+      'Chat, live calls, your own keys and local models are free for everyone.',
+    );
+  });
+
+  it('names every sign-in method the app shows: email and password, Google and GitHub', () => {
+    // Checked on 4 December 2026 by loading https://app.renor.app/ signed out.
+    const account = CAPABILITIES.find((c) => c.id === 'access-account')?.text ?? '';
+    expect(account).toMatch(/email and a password/);
+    expect(account).toMatch(/Google/);
+    expect(account).toMatch(/GitHub/);
+    const access = CAPABILITY_AREAS.find((area) => area.id === 'access')?.summary ?? '';
+    expect(access).toMatch(/email, Google or GitHub/);
   });
 
   it('agrees with the /renor feature cards on what is planned', () => {
@@ -174,7 +214,7 @@ describe('the page', () => {
     vi.stubEnv('SKIP_ENV_VALIDATION', '1');
     const { default: sitemap } = await import('../../src/app/sitemap');
     const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    for (const route of ['/', '/renor', '/renor/plans', CAPABILITIES_PATH])
+    for (const route of ['/', '/renor', '/renor/plans', '/renor/whats-new', CAPABILITIES_PATH])
       expect(paths).toContain(route);
   });
 });

@@ -2,10 +2,11 @@
 //
 // Other products have names close to Renor's. Search engines tell them apart by the entities a
 // site declares, so every Renor page states the same four facts as one linked graph:
-//   - Renor (also "Renor AI" and "Renor by FounderLab") is a web application, an AI workspace;
-//   - FounderLab is the organisation that makes and publishes it;
-//   - renor.app is Renor's website, published by FounderLab;
-//   - the profiles in `sameAs` are FounderLab's own, each opened and checked by a person.
+//   - Renor (also "Renor AI") is a web application, an AI workspace;
+//   - Renor is also the organisation that makes and publishes it (one name since 24 December
+//     2026), declared once with its own id so the app, brand and organisation stay distinct;
+//   - renor.app is Renor's website, published by Renor;
+//   - the profiles in `sameAs` are Renor's own, each opened and checked by a person.
 // Only true things go in: no ratings, reviews or user counts (Renor has none to show yet), and
 // an offer only for a plan people can actually start today. tests/unit/search-identity.test.ts
 // checks the shape against schema.org and those rules.
@@ -18,18 +19,22 @@ import { PLANS } from '@/lib/business/plans';
 import { siteUrl } from '@/lib/site';
 
 /** The names people search for, in order of how often they are used. */
-export const RENOR_ALTERNATE_NAMES = ['Renor AI', `${siteName} by ${companyName}`] as const;
+export const RENOR_ALTERNATE_NAMES = ['Renor AI'] as const;
 
 /**
  * Meta descriptions for the pages people land on from a search for Renor. Each names Renor AI
  * and what it is, in under 160 characters so search results show it whole.
  */
 export const SEARCH_DESCRIPTIONS = {
-  home: 'Renor AI is FounderLab’s AI workspace: chat, Code AI with a live preview, a Website Builder, and notes and tasks that keep projects together. Free to start.',
+  home: 'Renor AI: your intelligent workspace for building, managing and growing. Apps and websites checked before done, notes and tasks kept together.',
   renor:
-    'Renor AI by FounderLab is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
+    'Renor AI is one workspace for chat, code, websites, notes and tasks. It builds apps and sites, then checks them against your brief.',
   capabilities:
     'Everything Renor AI can do today, each with its honest status: live, preview or planned. Chat, Code AI, the Website Builder, voice, notes, tasks and plans.',
+  integrations:
+    'What Renor AI connects to: GitHub, Vercel, Gmail, Google Calendar, Slack, web search and more, each with its real status. Changes wait for your yes.',
+  plans:
+    'Renor AI plans: chat, live calls, your own keys and local models are free for everyone. Lifetime is £149, paid once, and not on sale yet.',
 } as const;
 
 /** Stable node ids, so every page describes the same entities. */
@@ -44,12 +49,18 @@ export const SCHEMA_IDS = {
 const PRICE_CURRENCY = 'GBP';
 
 /**
- * FounderLab's own public profiles. Opened and checked on 31 October 2026: the Zero to Proof
+ * Renor's own public profiles. Opened and checked on 31 October 2026: the Zero to Proof
  * YouTube channel and TikTok account, the official links page ("Renor — Official Links") and the
  * Renor Labs shop. The founder's personal freelance profile is left out: it is a person, not the
  * company.
  */
-const PROFILE_CHANNELS: readonly Channel['id'][] = ['youtube', 'tiktok', 'links', 'renor-labs'];
+const PROFILE_CHANNELS: readonly Channel['id'][] = [
+  'linkedin',
+  'youtube',
+  'tiktok',
+  'links',
+  'renor-labs',
+];
 
 /** The GitHub account that publishes this website's code (public; display name founderlab-AI). */
 export const GITHUB_ACCOUNT_URL = `https://github.com/${new URL(PUBLIC_REPO_URL).pathname.split('/')[1]}`;
@@ -118,7 +129,11 @@ export function websiteNode(): Node {
   };
 }
 
-/** Offers only for plans anyone can start today (Free). Paid plans are not on sale. */
+/**
+ * Offers only for plans anyone can start today (Free). Paid plans are not on sale. Lifetime has an
+ * approved price (£149, one payment) but no Offer, not even availability PreOrder: nothing can be
+ * ordered until its checkout is verified and switched on (tests/unit/why-lifetime.test.tsx).
+ */
 function openOffers(): Node[] {
   return PLANS.filter((plan) => plan.state === 'open').map((plan) => ({
     '@type': 'Offer',
@@ -209,4 +224,24 @@ export function webPageNodes({
       })),
     },
   ];
+}
+
+/**
+ * The integrations people can use today, as a list on /renor/integrations: names only, and never
+ * anything planned (the same rule as the app's featureList). Built from integrations.ts.
+ */
+export function integrationsListNode(names: readonly string[]): Node {
+  const url = `${siteUrl}/renor/integrations`;
+  return {
+    '@type': 'ItemList',
+    '@id': `${url}#integrations`,
+    name: `${siteName} integrations`,
+    url,
+    numberOfItems: names.length,
+    itemListElement: names.map((name, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+    })),
+  };
 }

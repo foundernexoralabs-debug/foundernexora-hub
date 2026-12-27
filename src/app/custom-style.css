@@ -2,6 +2,9 @@
  * styles, and @import your own .css files. Prefer tw-animate-css for motion (animate-in,
  * fade-in, slide-in-from-bottom-N, duration-*). globals.css is framework-owned — edit HERE. */
 
+/* The connected-workspace story (home page and /renor): hero stage, loop, workflow tabs. */
+@import "../components/custom/workspace.css";
+
 /* Anchors land below the sticky header; in-page jumps glide unless motion is reduced. */
 html {
   scroll-padding-top: 5rem;
@@ -52,7 +55,7 @@ html {
 }
 
 /* ---------------------------------------------------------------------------
- * FounderLab / Renor design tokens (website v2).
+ * Renor design tokens (website v2).
  *
  * One palette built around Renor's orb. Surfaces, text and lines change with the theme;
  * the orb, status and accent colours are the same in both. src/lib/design-tokens.ts
@@ -327,6 +330,73 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+ * Disclosure (<Disclosure>, disclosure.tsx): a native <details> that folds secondary detail
+ * away on phones. The whole summary row is the target (48px tall), the chevron turns when it
+ * opens, and the content eases open where the browser can animate to `auto` and motion is
+ * welcome. Without that support it simply opens.
+ * ------------------------------------------------------------------------- */
+.disclosure > summary {
+  display: flex;
+  min-height: 3rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  border-radius: var(--r-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.disclosure-chevron {
+  flex: none;
+  color: var(--text-2);
+}
+.disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-chevron {
+    transition: transform 220ms var(--ease-out);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .disclosure {
+      interpolate-size: allow-keywords;
+    }
+    .disclosure::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 260ms var(--ease-out),
+        content-visibility 260ms allow-discrete;
+    }
+    .disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* A fold opening on a phone (phone-fold.tsx: capability rooms, plan groups): its content fades
+ * in as it appears. Nothing folds from 640px up, so nothing moves there. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 639.98px) {
+  .phone-fold-panel {
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+  @starting-style {
+    .phone-fold-panel {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Keyboard access: the skip link, focus rings on form fields, and a quiet landing on <main>.
  * ------------------------------------------------------------------------- */
 .skip-link {
@@ -440,5 +510,313 @@ body {
   }
   50% {
     transform: translate(-10%, 8%) rotate(-6deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * App status (<AppLinkGuard>, app-link-guard.tsx): the message shown when app.renor.app does not
+ * answer before an "Open Renor" link is followed. A soft glow in the status tone behind the panel
+ * and a status orb: amber, breathing, while the app is unavailable; green once it is back.
+ * ------------------------------------------------------------------------- */
+.app-status-panel {
+  --tone: var(--preview);
+  position: relative;
+  isolation: isolate;
+}
+[data-app-status="back"] .app-status-panel {
+  --tone: var(--live);
+}
+[data-app-status="checking"] .app-status-panel {
+  --tone: var(--orb-violet);
+}
+.app-status-panel::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 15rem;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--tone) 22%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.app-status-orb {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--tone);
+  border: 1px solid color-mix(in oklch, var(--tone) 40%, transparent);
+  background: color-mix(in oklch, var(--tone) 12%, transparent);
+  position: relative;
+}
+.app-status-orb::after {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--tone) 26%, transparent);
+}
+.app-status-orb[data-phase="checking"]::after {
+  display: none;
+}
+.app-status-orb[data-phase="down"]::after {
+  animation: app-status-breathe 2.4s ease-in-out infinite;
+}
+@keyframes app-status-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--tone) 26%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in oklch, var(--tone) 6%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-status-orb[data-phase="down"]::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Proof (proof.tsx): how far a capability is proven, from the app's own records. Five steps
+ * from strongest to none, each with its own tone: production green, preview-build blue,
+ * partial amber, tests a quiet slate, not-yet a hollow outline. Quiet by design: proof sits
+ * under a status, it never competes with it. In the components layer, so utilities such as
+ * max-sm:hidden on a chip still apply.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  [data-proof] {
+    --proof: var(--planned);
+  }
+  [data-proof="verified-production"] {
+    --proof: var(--live);
+  }
+  [data-proof="verified-preview"] {
+    --proof: var(--brand-500);
+  }
+  [data-proof="partial"] {
+    --proof: var(--preview);
+  }
+  [data-proof="tests-only"] {
+    --proof: var(--text-3);
+  }
+  .proof-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .proof-chip > svg {
+    color: color-mix(in oklch, var(--proof) 85%, var(--text-1, currentColor));
+  }
+  .proof-chip[data-proof="verified-production"],
+  .proof-chip[data-proof="verified-preview"] {
+    color: var(--text-2);
+  }
+  .proof-bar {
+    display: flex;
+    gap: 3px;
+    height: 0.75rem;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
+  .proof-bar-segment {
+    flex-basis: 0;
+    min-width: 0.5rem;
+    background: var(--proof);
+  }
+  .proof-bar-segment[data-proof="unverified"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+    border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  }
+  .proof-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--proof);
+  }
+  .proof-dot[data-proof="unverified"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--text-3);
+  }
+  .proof-ledger-figure {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .proof-bar-segment {
+      transform-origin: left center;
+      animation: proof-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+}
+@keyframes proof-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Watch it work (watch.tsx, watch-player.tsx): real films from the Zero to Proof channel.
+ * Each player box keeps its video's aspect ratio from the first paint, so the cover loading and
+ * the player replacing it move nothing. A short is a row at every width (its cover, then its
+ * words). A phone shows the film full width above the shorts; from 640px the film is a row too
+ * and the shorts sit two across; from 1024px the film leads on the left and the shorts stack
+ * beside it. In the components layer, so utilities still apply.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .watch-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .watch-films,
+  .watch-shorts {
+    display: grid;
+    gap: 1rem;
+  }
+  .watch-film {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  .watch-film-copy {
+    min-width: 0;
+    padding-top: 0.75rem;
+  }
+  .watch-film[data-kind="short"] {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .watch-film[data-kind="short"] .watch-player {
+    width: 7.25rem;
+    flex: none;
+    border-radius: var(--radius-tile, 0.875rem);
+  }
+  .watch-film[data-kind="short"] .watch-film-copy {
+    padding-top: 0.125rem;
+  }
+  .watch-film[data-kind="short"] .watch-play-disc {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .watch-player {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-panel, 1.25rem);
+    border: 1px solid var(--line);
+    background: #050814;
+  }
+  .watch-player[data-kind="short"] {
+    aspect-ratio: 9 / 16;
+  }
+  .watch-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: inherit;
+    background: linear-gradient(to top, rgb(5 8 20 / 0.5), transparent 42%);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .watch-play:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -5px;
+  }
+  .watch-play-disc {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 0.96);
+    color: #0b1a4d;
+    box-shadow:
+      0 0 0 1px rgb(5 8 20 / 0.08),
+      0 10px 30px rgb(5 8 20 / 0.45);
+  }
+  .watch-length {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    border-radius: 0.375rem;
+    background: rgb(5 8 20 / 0.82);
+    padding: 0.125rem 0.4375rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .watch-play-disc {
+      transition: transform 200ms var(--ease-out);
+    }
+    .watch-play:hover .watch-play-disc,
+    .watch-play:focus-visible .watch-play-disc {
+      transform: scale(1.07);
+    }
+  }
+  @media (min-width: 640px) {
+    .watch-shorts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .watch-film[data-kind="short"] {
+      gap: 1.25rem;
+    }
+    .watch-film[data-kind="short"] .watch-player {
+      width: 9.5rem;
+      border-radius: var(--radius-panel, 1.25rem);
+    }
+    .watch-film[data-kind="short"] .watch-play-disc {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+    .watch-film[data-kind="film"] {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.75rem;
+    }
+    .watch-film[data-kind="film"] .watch-player {
+      flex: 1 1 58%;
+    }
+    .watch-film[data-kind="film"] .watch-film-copy {
+      flex: 1 1 42%;
+      padding-top: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .watch-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 2.5rem;
+    }
+    .watch-shorts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .watch-film[data-kind="film"] {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .watch-film[data-kind="film"] .watch-film-copy {
+      padding-top: 1rem;
+    }
   }
 }

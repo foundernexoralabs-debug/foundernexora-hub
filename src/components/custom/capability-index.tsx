@@ -38,11 +38,20 @@ function useActiveRoom(ids: readonly string[]): string | null {
   return active;
 }
 
-export function CapabilityIndex({ entries }: { entries: readonly IndexEntry[] }) {
+export function CapabilityIndex({
+  entries,
+  className,
+}: {
+  entries: readonly IndexEntry[];
+  className?: string;
+}) {
   const [ids] = useState(() => entries.map((entry) => entry.id));
   const active = useActiveRoom(ids);
   return (
-    <nav aria-labelledby="index-title" className="lg:sticky lg:top-24 lg:self-start">
+    <nav
+      aria-labelledby="index-title"
+      className={cn('lg:sticky lg:top-24 lg:self-start', className)}
+    >
       <h2
         id="index-title"
         className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase"

@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { userRedirects } from '../../next.user-config';
 import { PluginCard, PurchasePanel } from '../../src/components/custom/plugin-store';
 import { PluginJsonLd } from '../../src/components/custom/structured-data';
-import { RENOR_LABS_STORE_URL, SOCIAL_CHANNELS } from '../../src/lib/business/ecosystem';
-import { NEEDS } from '../../src/lib/business/guide';
+import { RENOR_LABS_STORE_URL, socialChannels } from '../../src/lib/business/ecosystem';
+import { buildNeeds, NEEDS } from '../../src/lib/business/guide';
 import {
   buyHref,
   findPlugin,
@@ -23,9 +23,10 @@ import {
   PURCHASE_NOTE,
   pluginsIn,
   relatedPlugins,
+  salesPageHref,
   VERIFIED_CHECKOUT_HOSTS,
 } from '../../src/lib/business/plugins';
-import { navItems } from '../../src/lib/nav';
+import { buildNavItems, navItems } from '../../src/lib/nav';
 import { seoRoutes } from '../../src/lib/seo-routes';
 
 const KIT = 'tradelaunch-electrician-business-kit';
@@ -191,13 +192,31 @@ describe('buy buttons', () => {
     }
   });
 
-  it('the Kit links to its live sales page; the Pack (draft page) does not', () => {
-    const kitHtml = renderToStaticMarkup(PurchasePanel({ plugin: kit() }));
+  // 19 December 2026: the Kit's sales page had three buy buttons that each led to a 404, because
+  // its checkout is inactive. A sales page is a way into the shop, so it is linked only while the
+  // shop is open (store.ts); closed, no link on the panel leaves for plugandpay.com at all.
+  it('links no sales page while the shop is closed, for either product', () => {
+    for (const plugin of [kit(), pack()]) {
+      expect(salesPageHref(plugin, false), plugin.slug).toBeNull();
+      const html = renderToStaticMarkup(
+        PurchasePanel({ plugin, salesPage: salesPageHref(plugin, false) }),
+      );
+      expect(html, plugin.slug).not.toContain('See full details');
+      expect(html, plugin.slug).not.toContain('plugandpay.com');
+    }
+  });
+
+  it('with the shop open, the Kit links to its sales page; the Pack (draft page) does not', () => {
+    const kitHtml = renderToStaticMarkup(
+      PurchasePanel({ plugin: kit(), salesPage: salesPageHref(kit(), true) }),
+    );
     expect(kitHtml).toContain(
       'href="https://renorlabs.plugandpay.com/electrician-business-kit-uk"',
     );
     expect(kitHtml).toContain('See full details');
-    const packHtml = renderToStaticMarkup(PurchasePanel({ plugin: pack() }));
+    const packHtml = renderToStaticMarkup(
+      PurchasePanel({ plugin: pack(), salesPage: salesPageHref(pack(), true) }),
+    );
     expect(packHtml).not.toContain('See full details');
     expect(packHtml).not.toContain('plugandpay.com');
   });
@@ -279,25 +298,57 @@ describe('the move from /store to /plugins', () => {
       expect(read(file), file).not.toMatch(/["'`]\/store\b/);
   });
 
-  it('keeps a "Plugins" menu in the top bar and the Plugin Store in the footer', () => {
-    const top = navItems.filter((item) => item.group === 'primary' && item.menu === 'Plugins');
+  it('with the shop open, keeps a "Plugins" menu in the top bar; the footer always has the Plugin Store', () => {
+    const top = buildNavItems(true).filter(
+      (item) => item.group === 'primary' && item.menu === 'Plugins',
+    );
     expect(top.map((item) => [item.label, item.href])).toEqual([
       ['Plugin Store', '/plugins'],
       ['Shop on Renor Labs', RENOR_LABS_STORE_URL],
     ]);
-    expect(navItems.some((item) => item.group === 'footer' && item.href === '/plugins')).toBe(true);
+    for (const open of [true, false])
+      expect(
+        buildNavItems(open).some((item) => item.group === 'footer' && item.href === '/plugins'),
+        String(open),
+      ).toBe(true);
   });
 
-  it('links the Renor Labs shop home (never the 404 bare domain) from one constant', () => {
+  it('with the shop closed, the top bar has the Plugin Store as one link and nothing leads into the shop', () => {
+    const closed = buildNavItems(false);
+    const store = closed.filter((item) => item.group === 'primary' && item.href === '/plugins');
+    expect(store.map((item) => [item.label, item.menu])).toEqual([['Plugin Store', undefined]]);
+    expect(closed.some((item) => item.menu === 'Plugins')).toBe(false);
+    expect(closed.some((item) => /plugandpay/.test(item.href))).toBe(false);
+    expect(socialChannels(false).some((channel) => /plugandpay/.test(channel.url))).toBe(false);
+    const card = buildNeeds(false).find((need) => need.id === 'plugins');
+    expect(card?.actions.map((action) => action.href)).toEqual(['/plugins']);
+  });
+
+  it('with the shop open, links the Renor Labs shop home (never the 404 bare domain) from one constant', () => {
     expect(RENOR_LABS_STORE_URL).toBe('https://renorlabs.plugandpay.com/home');
-    const footer = navItems.filter((item) => item.group === 'footer').map((item) => item.href);
+    const footer = buildNavItems(true)
+      .filter((item) => item.group === 'footer')
+      .map((item) => item.href);
     expect(footer).toContain(RENOR_LABS_STORE_URL);
-    expect(SOCIAL_CHANNELS.map((channel) => channel.url)).toContain(RENOR_LABS_STORE_URL);
-    const card = NEEDS.find((need) => need.id === 'plugins');
+    expect(socialChannels(true).map((channel) => channel.url)).toContain(RENOR_LABS_STORE_URL);
+    const card = buildNeeds(true).find((need) => need.id === 'plugins');
     expect(card?.actions.map((action) => action.href)).toContain(RENOR_LABS_STORE_URL);
-    expect(read('src/app/(custom)/plugins/page.tsx')).toContain('RENOR_LABS_STORE_URL');
-    for (const file of ['src/lib/nav.ts', 'src/lib/business/guide.ts'])
-      expect(read(file), file).not.toMatch(/renorlabs\.plugandpay\.com\/?['"]/);
+    // The address is written once, in store.ts; pages ask storeLink() for it.
+    expect(read('src/app/(custom)/plugins/page.tsx')).toContain('storeLink()');
+    for (const file of [
+      'src/lib/nav.ts',
+      'src/lib/business/guide.ts',
+      'src/lib/business/ecosystem.ts',
+      'src/app/(custom)/plugins/page.tsx',
+      'src/app/(custom)/renor/page.tsx',
+      'src/app/(custom)/launch-kit/page.tsx',
+      'src/app/(custom)/contact/page.tsx',
+    ])
+      expect(read(file), file).not.toMatch(/renorlabs\.plugandpay\.com\/?(home)?['"]/);
+  });
+
+  it('the nav the site ships is the one for the shop’s real state', () => {
+    expect(navItems).toEqual(buildNavItems());
   });
 
   it('puts every product page in the sitemap under /plugins', async () => {

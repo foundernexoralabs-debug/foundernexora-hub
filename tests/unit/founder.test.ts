@@ -40,7 +40,7 @@ describe('founder', () => {
 
   it('uses the approved name, alt text and line', () => {
     expect(FOUNDER.name).toBe('Ahmad');
-    expect(FOUNDER.alt).toBe('Ahmad, founder of FounderLab, in front of the Renor blue orb glow');
+    expect(FOUNDER.alt).toBe('Ahmad, Renor’s founder, in front of the Renor blue orb glow');
     expect(FOUNDER.byline).toBe('Ahmad · Founder');
     expect(FOUNDER.line).toBe('Building the next generation of intelligent systems.');
     expect(FOUNDER.intro).toContain('turn intelligence into useful action');
@@ -69,7 +69,9 @@ describe('founder', () => {
 describe('founder name spelling', () => {
   it('no source file uses "Ahmed" or "Ahmet"', async () => {
     const { execSync } = await import('node:child_process');
-    const hits = execSync('git grep -n -I -E "Ahmed|Ahmet" -- src public || true', { encoding: 'utf8' }).trim();
+    const hits = execSync('git grep -n -I -E "Ahmed|Ahmet" -- src public || true', {
+      encoding: 'utf8',
+    }).trim();
     expect(hits).toBe('');
   });
 });

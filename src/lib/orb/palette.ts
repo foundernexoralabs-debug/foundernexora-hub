@@ -4,7 +4,7 @@
 // founder pick the orb colour; the website has no such setting and always uses the app's
 // default, ORB_DEFAULT_HUE (the app's DEFAULT_ACCENT_HUE, electric blue).
 //
-// Each tone keeps the FounderLab plasma recipe: a deep body, veins a little cooler than the
+// Each tone keeps the Renor plasma recipe: a deep body, veins a little cooler than the
 // body, white-hot core and rim, and a corona in the pure hue. Daylight (the light theme) is a
 // different recipe, not a dimmer one: the body is a bright mid-tone gem instead of near-black,
 // and anything drawn outside the sphere (corona, arcs, sparkles) keeps a saturated colour

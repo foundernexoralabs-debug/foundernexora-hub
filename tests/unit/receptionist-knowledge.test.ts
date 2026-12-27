@@ -60,7 +60,17 @@ describe('Renor Guide knowledge base', () => {
         expect(entry.answer, entry.id).toMatch(/not on sale yet/i);
     }
     const overview = KNOWLEDGE.find((entry) => entry.id === 'plans-overview');
-    expect(overview?.answer).toMatch(/open when checkout goes live/);
+    expect(overview?.answer).toMatch(/are paused/);
+    expect(overview?.answer).toMatch(
+      /Lifetime: One payment, no renewal: Code AI and the Website Builder without the weekly limit/,
+    );
+    expect(overview?.answer).toMatch(
+      /Chat, live calls, your own keys and local models are free for everyone\./,
+    );
+    expect(overview?.answer).toMatch(
+      /Hosted AI, Renor’s own online providers, is a separate plan\./,
+    );
+    expect(overview?.answer).not.toMatch(/not included in Lifetime|local models only/);
   });
 
   it('no longer calls the approved prices proposed or unapproved', () => {

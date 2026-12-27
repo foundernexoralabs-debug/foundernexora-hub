@@ -5,14 +5,19 @@
 // the site defaults. pageMetadata() always sets the complete set for the page, plus the
 // search-engine ownership tags when the deploy provides them (siteVerification below).
 import type { Metadata } from 'next';
-import { companyName, siteName } from '@/lib/brand';
+import { siteName } from '@/lib/brand';
 
-/** The framework's file-based social image (src/app/opengraph-image.tsx). */
+/**
+ * The site-wide link preview: the orb card from the official brand kit (brand/renor-official on
+ * the brand branch), served from public/. It replaced the framework's plain text card
+ * (src/app/opengraph-image.tsx, framework-owned and left untouched) on 26 December 2026, so a
+ * renor.app link on LinkedIn, WhatsApp or search shows the same Renor look as the LinkedIn page.
+ */
 const SOCIAL_IMAGE = {
-  url: '/opengraph-image',
+  url: '/og/renor-link-preview.png',
   width: 1200,
   height: 630,
-  alt: `${siteName} by ${companyName}`,
+  alt: `${siteName} — Think it. Build it. Keep it.`,
   type: 'image/png',
 } as const;
 

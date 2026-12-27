@@ -13,6 +13,7 @@
 // stabilizes on the new agent.
 
 import type { NextConfig } from 'next';
+import { buildStaticCsp } from './src/lib/csp';
 
 // Eager-load so @t3-oss validates env on every build (relative path: @/ won't resolve here).
 import './src/lib/env';
@@ -63,12 +64,23 @@ const nextConfig: NextConfig = {
   },
 
   // Security headers — MUST pass on day 1.
-  // CSP is set in `proxy.ts` because the nonce is per-request.
+  // CSP: one fixed policy for every route (buildStaticCsp in src/lib/csp.ts). It is set here,
+  // not per request, so pages are prerendered and served from the CDN with no function run
+  // per view (Vercel free-plan CPU, 15 December 2026). The old per-request nonce in proxy.ts
+  // never ran (Next.js does not load a root proxy.ts when the app is in src/), so renor.app
+  // had no CSP before this. Trade-off: docs/static-rendering-and-csp.md.
   async headers() {
     return [
       {
         source: '/(.*)',
         headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: buildStaticCsp(
+              process.env.NODE_ENV === 'development',
+              process.env.NEXT_PUBLIC_API_URL ?? '',
+            ),
+          },
           {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',

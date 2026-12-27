@@ -14,13 +14,13 @@ export const FOUNDER = {
   intro:
     'Renor began with a simple ambition: turn intelligence into useful action. We’re building an AI-native technology company designed to create, operate and continuously improve powerful digital systems.',
   /** Alt text for every founder photo (they are crops of the same picture). */
-  alt: 'Ahmad, founder of FounderLab, in front of the Renor blue orb glow',
+  alt: 'Ahmad, Renor’s founder, in front of the Renor blue orb glow',
   /** The byline under bylined pages, e.g. Zero to Proof. */
   byline: 'Ahmad · Founder',
 } as const;
 
 // TODO(owner): two or three short story paragraphs for /company, in your own words: why you
-// started FounderLab, what Renor is for, and how you work. They are not shown until you write
+// started Renor, what it is for, and how you work. They are not shown until you write
 // them; add them here as `FOUNDER_STORY: readonly string[]` and render them in FounderHero.
 
 /** The approved photo files, with their exact pixel sizes. */

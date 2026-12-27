@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation';
 import { PartnerPage } from '@/components/custom/partner';
 import { findPartner, listedPartners, partnerMetadata } from '@/lib/business/partners';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
 // Only partners in the registry have a page; any other slug is a 404.
 export const dynamicParams = false;
 

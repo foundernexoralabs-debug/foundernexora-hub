@@ -7,6 +7,9 @@ import { PROGRAM_DESCRIPTION, PROGRAM_NAME } from '@/lib/business/partner-progra
 import { PARTNERS_BASE_PATH, partnerCards } from '@/lib/business/partners';
 import { pageMetadata } from '@/lib/business/seo';
 
+// Static: prerendered at build, served from the CDN (docs/static-rendering-and-csp.md).
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = pageMetadata({
   title: `${PROGRAM_NAME} — for people who turn ambition into action`,
   description: PROGRAM_DESCRIPTION,

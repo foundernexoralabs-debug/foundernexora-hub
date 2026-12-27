@@ -360,7 +360,7 @@ export function ReportPanel({
         <p className="mt-2 text-center text-sm leading-relaxed text-muted-foreground">
           {inboxConnected === false
             ? 'Our private report inbox isn’t switched on yet: sending opens your email app with it filled in.'
-            : 'Stored privately for the FounderLab team, never posted publicly. Emails, phone numbers and card numbers are removed from your text first.'}
+            : 'Stored privately for the Renor team, never posted publicly. Emails, phone numbers and card numbers are removed from your text first.'}
         </p>
       </div>
     </form>

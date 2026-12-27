@@ -1,7 +1,7 @@
 // @polsia:user-owned — the website reads Renor, and the series is spelled Zero to Proof.
 //
-// Founder, 31 October 2026: the header brand is Renor beside the living orb; the footer credits
-// the company ("Renor · by FounderLab"); titles and link previews name Renor; the
+// Founder, 31 October 2026: the header brand is Renor beside the living orb; titles and link
+// previews name Renor; the
 // build-in-public series is "Zero to Proof" everywhere, and the old /zero-to-prove address
 // redirects to /zero-to-proof permanently.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -67,15 +67,17 @@ describe('footer', () => {
   const html = renderToStaticMarkup(createElement(SiteFooter));
   const text = textOf(html);
 
-  it('reads "Renor · by FounderLab" beside the orb, and the home link is named Renor', () => {
-    expect(text.startsWith('Renor · by FounderLab ')).toBe(true);
+  // Founder, 24 December 2026: one public name. The footer says Renor alone, with no "by …".
+  it('reads just "Renor" beside the orb, and the home link is named Renor', () => {
+    expect(text.startsWith('Renor Renor is the AI workspace ')).toBe(true);
+    expect(text).not.toMatch(/FounderLab|\bby Renor\b|Renor ·/);
     expect(html).toMatch(/<a [^>]*aria-label="Renor home"[^>]*><span aria-hidden="true"/);
   });
 
-  it('credits FounderLab as the company and holds the copyright for it', () => {
-    expect(text).toContain('FounderLab builds Renor, the AI workspace');
-    expect(text).toContain(`© ${new Date().getFullYear()} FounderLab. Renor is in preview.`);
-    expect(text).not.toMatch(/Renor builds Renor/);
+  it('describes Renor once and holds the copyright for Renor', () => {
+    expect(text).toContain('Renor is the AI workspace for chat, code, websites and projects');
+    expect(text).toContain(`© ${new Date().getFullYear()} Renor. In preview.`);
+    expect(text).not.toMatch(/Renor builds Renor|Renor\. Renor/);
   });
 
   it('spells the series Zero to Proof and links /zero-to-proof', () => {
@@ -89,7 +91,9 @@ describe('titles and link previews', () => {
   it('append Renor to every page title and name Renor as the Open Graph site', () => {
     const meta = pageMetadata({ title: 'Projects', description: 'All projects.', path: '/x' });
     expect(meta.openGraph).toMatchObject({ siteName: 'Renor', title: 'Projects · Renor' });
-    expect(JSON.stringify(meta.openGraph)).toContain('"alt":"Renor by FounderLab"');
+    expect(JSON.stringify(meta.openGraph)).toContain(
+      '"alt":"Renor — Think it. Build it. Keep it."',
+    );
   });
 
   it('do not repeat Renor when the title already names it', () => {
@@ -104,7 +108,7 @@ describe('titles and link previews', () => {
 
   it('give the home page a Renor title and the series page a Zero to Proof title', () => {
     expect(read('src/app/(setup)/page.tsx')).toContain(
-      "title: 'Renor by FounderLab — an AI workspace for people who make things',",
+      "title: 'Renor — your intelligent workspace for building, managing and growing',",
     );
     const series = read('src/app/(custom)/zero-to-proof/page.tsx');
     expect(series).toContain("title: 'Zero to Proof — building Renor in public',");
@@ -112,12 +116,12 @@ describe('titles and link previews', () => {
     expect(series).toContain('eyebrow="Zero to Proof"');
   });
 
-  it('keep FounderLab, not Renor, as the organisation in structured data', async () => {
+  it('name Renor as the organisation, the brand and the website in structured data', async () => {
     vi.stubEnv('SKIP_ENV_VALIDATION', '1');
     const { organizationNode, websiteNode } = await import(
       '../../src/lib/business/search-identity'
     );
-    expect(organizationNode()).toMatchObject({ '@type': 'Organization', name: 'FounderLab' });
+    expect(organizationNode()).toMatchObject({ '@type': 'Organization', name: 'Renor' });
     expect(websiteNode()).toMatchObject({ '@type': 'WebSite', name: 'Renor' });
     vi.unstubAllEnvs();
   });

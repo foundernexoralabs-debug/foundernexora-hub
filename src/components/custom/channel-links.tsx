@@ -6,6 +6,7 @@ import {
   Briefcase,
   Github,
   Link2,
+  Linkedin,
   type LucideIcon,
   Music2,
   Store,
@@ -15,6 +16,7 @@ import { type Channel, type LinkedChannel, SOCIAL_CHANNELS } from '@/lib/busines
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<Channel['id'], LucideIcon> = {
+  linkedin: Linkedin,
   youtube: Youtube,
   tiktok: Music2,
   links: Link2,
