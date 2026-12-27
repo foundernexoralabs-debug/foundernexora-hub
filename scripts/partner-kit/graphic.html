@@ -67,14 +67,14 @@ h1 span { background: linear-gradient(95deg, #A9C8FF 0%, var(--orb-1) 45%, #8F7B
 .chips span::before { content: ""; width: .45em; height: .45em; border-radius: 50%; background: #2FD98B; box-shadow: 0 0 0 3px rgba(47,217,139,.22); }
 .chips-label { font: 600 calc(var(--chip) * .8)/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin-bottom: 14px; }
 
-.athlete { border: 1px solid var(--line-strong); background: linear-gradient(160deg, rgba(16,25,53,.92), rgba(10,16,36,.85));
+.partner { border: 1px solid var(--line-strong); background: linear-gradient(160deg, rgba(16,25,53,.92), rgba(10,16,36,.85));
   border-radius: 26px; padding: 30px 34px; display: flex; gap: 28px; align-items: center; backdrop-filter: blur(6px); }
-.athlete .who { min-width: 0; }
-.athlete .kicker { font: 600 calc(var(--chip) * .82)/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--orb-1); }
-.athlete .name { font: 600 var(--name)/1.05 var(--display); letter-spacing: -.03em; margin-top: 12px; }
-.athlete .meta { margin-top: 12px; font: 500 var(--chip)/1.4 var(--text); color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.athlete .photo { flex: none; width: var(--photo); aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--line-strong); }
-.athlete .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.partner .who { min-width: 0; }
+.partner .kicker { font: 600 calc(var(--chip) * .82)/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--orb-1); }
+.partner .name { font: 600 var(--name)/1.05 var(--display); letter-spacing: -.03em; margin-top: 12px; }
+.partner .meta { margin-top: 12px; font: 500 var(--chip)/1.4 var(--text); color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.partner .photo { flex: none; width: var(--photo); aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--line-strong); }
+.partner .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .url { font: 600 var(--url)/1 var(--text); color: var(--text-1); letter-spacing: -.005em; }
 .url-note { font: 500 calc(var(--url) * .78)/1.3 var(--text); color: var(--text-3); margin-top: 10px; }
@@ -95,7 +95,7 @@ body.square .orb-art { width: 820px; height: 820px; right: -300px; bottom: -280p
 body.square h1 { margin-top: 64px; }
 body.square .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
 body.square .summary { margin-top: 28px; }
-body.square .athlete { margin-top: 36px; max-width: 760px; }
+body.square .partner { margin-top: 36px; max-width: 760px; }
 
 /* Story 1080 × 1920 */
 body.story { --pad: 96px; --logo: 76px; --pill: 22px; --h1: 104px; --h1-w: 900px; --lede: 34px; --lede-w: 860px;
@@ -106,16 +106,16 @@ body.story .pill { align-self: flex-start; margin-top: 270px; }
 body.story h1 { margin-top: 40px; }
 body.story .summary { margin-top: 36px; }
 body.story .chips-wrap { margin-top: 44px; }
-body.story .athlete { margin-top: 56px; }
+body.story .partner { margin-top: 56px; }
 /* With a partner to introduce, the orb steps back and the type tightens to make room. */
-body.square.has-athlete { --h1: 72px; }
-body.square.has-athlete h1 { margin-top: 52px; }
-body.square.has-athlete .athlete { margin-top: 30px; padding: 24px 28px; }
-body.square.has-athlete .orb-art { width: 620px; height: 620px; right: -260px; bottom: -230px; }
-body.story.has-athlete { --h1: 96px; }
-body.story.has-athlete .pill { margin-top: 64px; }
-body.story.has-athlete .athlete { margin-top: 40px; }
-body.story.has-athlete .orb-art { width: 480px; height: 480px; right: -160px; top: -100px; }
+body.square.has-partner { --h1: 72px; }
+body.square.has-partner h1 { margin-top: 52px; }
+body.square.has-partner .partner { margin-top: 30px; padding: 24px 28px; }
+body.square.has-partner .orb-art { width: 620px; height: 620px; right: -260px; bottom: -230px; }
+body.story.has-partner { --h1: 96px; }
+body.story.has-partner .pill { margin-top: 64px; }
+body.story.has-partner .partner { margin-top: 40px; }
+body.story.has-partner .orb-art { width: 480px; height: 480px; right: -160px; top: -100px; }
 body.story .app { margin-top: 26px; font: 500 calc(var(--url) * .8)/1.35 var(--text); color: var(--text-2); }
 body.story .app b { color: var(--text-1); font-weight: 600; }
 </style>
@@ -134,7 +134,7 @@ document.documentElement.style.setProperty('--w', `${w}px`)
 document.documentElement.style.setProperty('--h', `${h}px`)
 document.body.classList.add(kit.kind)
 if (kit.draft) document.body.classList.add('is-draft')
-if (kit.athlete) document.body.classList.add('has-athlete')
+if (kit.partner) document.body.classList.add('has-partner')
 
 const el = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag)
@@ -144,7 +144,7 @@ const el = (tag, attrs = {}, ...children) => {
 }
 const root = document.getElementById('root')
 const orbArt = document.getElementById('orb-art')
-if (kit.athlete?.photo) orbArt.remove()
+if (kit.partner?.photo) orbArt.remove()
 else orbArt.src = kit.orbSrc
 
 if (kit.draft) document.body.prepend(el('div', { class: 'draft' }, el('i'), 'Draft — awaiting approval · not for publication'))
@@ -152,21 +152,21 @@ if (kit.draft) document.body.prepend(el('div', { class: 'draft' }, el('i'), 'Dra
 const lockup = el('div', { class: 'lockup' },
   el('img', { src: kit.orbSrc, alt: '' }),
   el('div', {}, el('b', {}, 'Renor'), el('small', {}, 'by ', el('em', {}, 'FounderLab'))))
-const pill = el('span', { class: 'pill' }, el('i'), kit.athlete ? `Renor × ${kit.athlete.name}` : kit.partnershipLine)
+const pill = el('span', { class: 'pill' }, el('i'), kit.partner ? `Renor × ${kit.partner.name}` : kit.partnershipLine)
 const headline = el('h1', {}, `${kit.message.lead} `, el('span', {}, kit.message.highlight))
 const summary = el('p', { class: 'summary' }, kit.summary)
 const chips = el('div', { class: 'chips-wrap' },
   el('p', { class: 'chips-label' }, 'In Renor today'),
   el('div', { class: 'chips' }, kit.features.map((label) => el('span', {}, label))))
 
-function athleteCard() {
-  const a = kit.athlete
+function partnerCard() {
+  const a = kit.partner
   if (!a) return null
-  const meta = [a.sport, a.instagram && `@${a.instagram}`, a.fight?.event, a.fight?.date, a.fight?.venue].filter(Boolean)
-  return el('div', { class: 'athlete' },
+  const meta = [a.chip, a.organisation, a.instagram && `@${a.instagram}`, a.event?.name, a.event?.date, a.event?.venue].filter(Boolean)
+  return el('div', { class: 'partner' },
     a.photo ? el('div', { class: 'photo' }, el('img', { src: a.photo.src, alt: '' })) : null,
     el('div', { class: 'who' },
-      el('p', { class: 'kicker' }, 'Renor’s first athlete partner'),
+      el('p', { class: 'kicker' }, a.line),
       el('p', { class: 'name' }, a.name),
       el('p', { class: 'meta' }, meta.map((item) => el('span', {}, item)))))
 }
@@ -176,15 +176,15 @@ if (kit.kind === 'square') {
   place(
     el('div', { class: 'top' }, lockup, pill),
     headline,
-    athleteCard(),
+    partnerCard(),
     el('div', { class: 'spacer' }),
     summary,
     el('div', { class: 'foot' },
       el('div', {}, el('p', { class: 'url' }, kit.url), el('p', { class: 'url-note' }, kit.statusLine)),
     ),
   )
-  summary.style.marginTop = kit.athlete ? '28px' : '0'
-  summary.style.marginBottom = kit.athlete ? '24px' : '34px'
+  summary.style.marginTop = kit.partner ? '28px' : '0'
+  summary.style.marginBottom = kit.partner ? '24px' : '34px'
 } else {
   const qr = el('div', { class: 'qr' })
   qr.innerHTML = kit.qrSvg // generated by the qrcode library from the page URL, not from text input
@@ -194,7 +194,7 @@ if (kit.kind === 'square') {
     headline,
     summary,
     chips,
-    athleteCard(),
+    partnerCard(),
     el('div', { class: 'spacer' }),
     el('div', { class: 'qr-card' }, qr,
       el('div', {},

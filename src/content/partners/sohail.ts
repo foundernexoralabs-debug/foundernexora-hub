@@ -12,24 +12,30 @@
 // GOING LIVE
 //   Set `status: 'approved'` only after the founder and Sohail have both approved the page and
 //   the graphics. Approval needs `publicName` (the build fails without it). It removes the draft
-//   banner, lets search engines index the page and adds it to /sitemap.xml automatically.
+//   banner, lets search engines index the page, lists it on /partners and adds it to
+//   /sitemap.xml automatically.
 import type { PartnerProfile } from '@/lib/business/partners';
 
 export const sohail: PartnerProfile = {
   slug: 'sohail',
   status: 'draft',
+  kind: 'athlete',
   workingName: 'Sohail',
-  sport: 'Boxing',
+  focus: 'Boxing',
   publicName: null,
+  organisation: null,
+  website: null,
   instagramHandle: null,
   intro: null,
   photo: null,
-  fight: {
+  event: {
+    noun: 'Fight',
     date: null,
-    event: null,
+    name: null,
     venue: null,
     officialUrl: null,
   },
+  projects: [],
   charity: {
     name: null,
     url: null,

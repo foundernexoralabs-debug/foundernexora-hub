@@ -10,7 +10,8 @@ export type SeoRoute = { path: string } & Omit<MetadataRoute.Sitemap[number], 'u
 
 /**
  * Every Renor Plugin Store product page, generated from the catalogue, and every approved
- * partner page. Draft partner pages are never listed (src/lib/business/partners.ts).
+ * partner page. Draft partner pages are never listed (src/lib/business/partners.ts). The
+ * Renor Partners program page itself, /partners, comes from the navigation (src/lib/nav.ts).
  */
 export async function seoRoutes(): Promise<SeoRoute[]> {
   return [
